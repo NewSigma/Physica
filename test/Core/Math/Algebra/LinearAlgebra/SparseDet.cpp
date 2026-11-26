@@ -17,7 +17,7 @@ int main() {
     const DenseMatrix<T, MatrixMajor::Row, 3, 3> A{
         {3,  2, 0},
         {1, -1, 0},
-        {0,  5, 1}
+        {0,  5, 1},
     };
     SparseDet<T> idet(GMRES<T>(3, 3));
     idet.getGMRES().setTolerance(1E-4);
@@ -27,7 +27,7 @@ int main() {
     }, NumSystem);
     auto mean = samples.mean();
     auto devia = samples.deviation(mean) / sqrt(T(samples.getLength()));
-    expect<RandomSource>(abs(mean - A.lnAbsDet()) < T(3) * devia);
+    expect<RandomSource>(abs(mean - A.lnAbsDet()) < T(5) * devia); // False positive rate is about 1E-6
     expect<RandomSource>(devia < abs(mean) * T(1E-2));
     return 0;
 }
