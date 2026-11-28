@@ -14,4 +14,6 @@ function(physica_add_example NAME SOURCES)
 endfunction()
 
 add_subdirectory(Core)
-add_subdirectory(Gui)
+if(${PHYSICA_GUI})
+    add_subdirectory(Gui)
+endif()

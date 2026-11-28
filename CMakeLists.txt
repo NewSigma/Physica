@@ -77,9 +77,6 @@ if(BUILD_TESTS)
 endif()
 
 if(BUILD_EXAMPLES)
-    if(NOT PHYSICA_GUI)
-        message(FATAL_ERROR "To use Physica examples, you should enable PHYSICA_GUI.")
-    endif()
     add_subdirectory(examples)
 endif()
 
