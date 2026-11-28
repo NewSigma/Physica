@@ -95,4 +95,6 @@ namespace Physica {
 #include "LValueVectorImpl/View.h"
 #include "LValueVectorImpl/VectorConvert/RealVector.h"
 #include "LValueVectorImpl/VectorConvert/ImagVector.h"
+#include "LValueVectorImpl/VectorConvert/ValueVector.h"
+#include "LValueVectorImpl/VectorConvert/GradVector.h"
 #include "LValueVectorImpl/Sincos.h"
