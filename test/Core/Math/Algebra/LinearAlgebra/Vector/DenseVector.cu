@@ -43,19 +43,19 @@ int main() {
         expect(vectorNear(result, answer, 1E-15));
     }
     {
-        constexpr size_t len = 32;
+        constexpr size_t N = 32;
         const ScalarType factor = 1.4;
-        const auto a = VectorType::random_uniform<RandomSource>(len);
-        const auto b = VectorType::random_uniform<RandomSource>(len);
+        const auto a = VectorType::random_uniform<RandomSource>(N);
+        const auto b = VectorType::random_uniform<RandomSource>(N);
         const VectorType answer = a + b * factor;
         auto d_a = a.toDevice();
         auto d_b = b.toDevice();
-        VectorType result(len);
-        DeviceVector d_result(len);
-        CUDAExecutor::launch([a = asStruct(d_a), b = asStruct(d_b), result = asStruct(d_result), factor] __device__() mutable {
+        VectorType result(N);
+        DeviceVector d_result(N);
+        CUDAExecutor::launch<N>([a = asStruct(d_a), b = asStruct(d_b), result = asStruct(d_result), factor] __device__() mutable {
             int i = static_cast<int>(threadIdx.x);
             result.getDerived()[i] = a.getDerived()[i] + b.getDerived()[i] * factor;
-        }, KernelConfig(1, len));
+        }, KernelConfig(1, N));
         CUDAExecutor::wait();
 
         d_result.toHost(result);

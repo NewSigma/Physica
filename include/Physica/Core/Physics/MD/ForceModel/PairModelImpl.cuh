@@ -79,12 +79,12 @@ namespace Physica {
                 forceBuffer.resize(cell.getDOF(), 1);
         }
 
-        CUDAExecutor::launch([pair = asStruct(Base::getDerived())] __device__() mutable {
+        CUDAExecutor::launch<CUDADevAttr::MaxThreadsPerBlock>([pair = asStruct(Base::getDerived())] __device__() mutable {
             pair.getDerived().forceKernel();
         }, KernelConfig(gridDims, numThread), numThread * sizeof(DeviceVector3D));
 
         if constexpr (IsSmallCell) {
-            CUDAExecutor::launch([pair = asStruct(Base::getDerived())] __device__() mutable {
+            CUDAExecutor::launch<CUDADevAttr::MaxThreadsPerBlock>([pair = asStruct(Base::getDerived())] __device__() mutable {
                 pair.getDerived().postForceKernel();
             }, KernelConfig(gridDims.x, numThread), numThread * sizeof(DeviceVector3D));
         }
@@ -120,11 +120,11 @@ namespace Physica {
         const size_t numParticle = cartesianPos.getRow();
         virialBuffer.resize(NumVirialElem, numParticle);
 
-        CUDAExecutor::launch([pair = asStruct(Base::getDerived())] __device__() mutable {
+        CUDAExecutor::launch<CUDADevAttr::MaxThreadsPerBlock>([pair = asStruct(Base::getDerived())] __device__() mutable {
             pair.getDerived().virialKernel();
         }, KernelConfig(gridDims, numThread), numThread * sizeof(DeviceVector3D));
 
-        CUDAExecutor::launch([pair = asStruct(Base::getDerived())] __device__() mutable {
+        CUDAExecutor::launch<NumVirialElem>([pair = asStruct(Base::getDerived())] __device__() mutable {
             pair.getDerived().postVirialKernel();
         }, KernelConfig(1, NumVirialElem));
 

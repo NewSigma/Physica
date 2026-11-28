@@ -34,7 +34,7 @@ namespace Physica {
                     }
                     return true;
                 };
-                return CUDAExecutor::launch(kernel, KernelConfig(1, CUDADevAttr::DefaultThreadsPerBlock));
+                return CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>(kernel, KernelConfig(1, CUDADevAttr::DefaultThreadsPerBlock));
             }
 
             if constexpr (IsDevice()) {

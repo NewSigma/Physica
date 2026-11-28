@@ -13,6 +13,10 @@ void KernelConfig::dump() {
     std::println("{}", *this);
 }
 
+__host__ __device__ unsigned int KernelConfig::getNumThreads() const noexcept {
+    return threads.x * threads.y * threads.z;
+}
+
 namespace std {
     auto formatter<KernelConfig, char>::format(
             const KernelConfig& obj, std::format_context& ctx) -> std::format_context::iterator{

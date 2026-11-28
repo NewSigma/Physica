@@ -68,7 +68,7 @@ namespace Physica {
 
         constexpr int WarpSize = CUDADevAttr::WarpSize;
         const int numBlock = (getOrder() + (WarpSize - 1)) / WarpSize;
-        CUDAExecutor::launch(setones, {numBlock, WarpSize});
+        CUDAExecutor::launch<WarpSize>(setones, {numBlock, WarpSize});
     }
 
     template<Scalar T, size_t Order>

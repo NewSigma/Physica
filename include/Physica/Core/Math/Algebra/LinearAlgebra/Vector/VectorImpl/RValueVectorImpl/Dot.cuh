@@ -60,7 +60,7 @@ namespace Physica {
                 }
                 return block.sync_sum(local);
             };
-            return CUDAExecutor::launch(kernel, KernelConfig(1, CUDADevAttr::DefaultThreadsPerBlock));
+            return CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>(kernel, KernelConfig(1, CUDADevAttr::DefaultThreadsPerBlock));
         }
 
         if constexpr (IsDevice())

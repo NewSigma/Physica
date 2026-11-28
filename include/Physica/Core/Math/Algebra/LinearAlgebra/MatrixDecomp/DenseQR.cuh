@@ -92,7 +92,7 @@ namespace Physica {
         vecD.resize(length);
 
         const int numThread = std::min<size_t>(length, CUDADevAttr::DefaultThreadsPerBlock);
-        CUDAExecutor::launch([working_ = asStruct(working), vecD_ = asStruct(vecD)] __device__() mutable {
+        CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>([working_ = asStruct(working), vecD_ = asStruct(vecD)] __device__() mutable {
             auto& working = working_.getDerived();
             auto& vecD = vecD_.getDerived();
             const int row = blockIdx.x;

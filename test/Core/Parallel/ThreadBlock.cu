@@ -23,7 +23,7 @@ namespace {
         auto kernel = [x = asStruct(d_data)] __device__() mutable {
             add1D(x.getDerived());
         };
-        CUDAExecutor::launch(kernel, KernelConfig(1, {32, 2}));
+        CUDAExecutor::launch<64>(kernel, KernelConfig(1, {32, 2}));
         CUDAContext::getInstance().wait();
         VectorND<T> data1 = d_data.toHost();
         for (size_t i = 0; i < data.getLength(); ++i)
@@ -35,7 +35,7 @@ namespace {
         const auto d_result = device_obj<VectorND<T>>(6);
         auto kernel = [r_ = asStruct(d_result)] __device__() mutable {
             ThreadBlock<NumThread> block{};
-            auto& r = r_.getDerived();
+            const auto& r = r_.getDerived();
             const T index = T(block.tid());
             r[0] = block.sync_sum(index);
             r[1] = block.sync_max(index);
@@ -46,7 +46,7 @@ namespace {
             r[4] = T(block.sync_or(predicate));
             r[5] = T(block.sync_xor(predicate));
         };
-        CUDAExecutor::launch(kernel, KernelConfig(1, NumThread));
+        CUDAExecutor::launch<NumThread>(kernel, KernelConfig(1, NumThread));
         CUDAContext::getInstance().wait();
         const auto result = d_result.toHost();
         expect(result[0] == T(NumThread - 1) * T(NumThread) / T(2));

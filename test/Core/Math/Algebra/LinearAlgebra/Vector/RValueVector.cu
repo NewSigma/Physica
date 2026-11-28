@@ -26,7 +26,7 @@ namespace {
         using T = float32;
         const auto v = VectorND<T>::random_uniform<RandomSource>(NumThread);
         auto d_v = v.toDevice();
-        CUDAExecutor::launch([v_ = asStruct(d_v)] __device__() mutable {
+        CUDAExecutor::launch<NumThread>([v_ = asStruct(d_v)] __device__() mutable {
             auto& v = v_.getDerived();
             T v2 = dot(v, v).calc(ThreadBlock<NumThread>{});
             v[threadIdx.x] = v2;

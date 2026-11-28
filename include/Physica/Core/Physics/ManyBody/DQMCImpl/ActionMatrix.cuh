@@ -104,7 +104,7 @@ namespace Physica {
         const unsigned int numBlockX = 1;
         const unsigned int numBlockY = getNumFreq() * 2;
         const unsigned int numBlockZ = getNumFreq() * 2;
-        CUDAExecutor::launch([auxField_ = asStruct(auxField),
+        CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>([auxField_ = asStruct(auxField),
                               target_ = asStruct(target),
                               maxBoson = getMaxBoson(),
                               shift = beta * fma(repelU, Tr(-0.5), chemMu)] __device__() mutable {

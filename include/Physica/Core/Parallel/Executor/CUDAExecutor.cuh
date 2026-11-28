@@ -28,7 +28,7 @@ namespace Physica {
      */
     class CUDAExecutor final {
     public:
-        template<int MaxThreadsPerBlock = Dynamic, int MinBlocksPerMultiprocessor = Dynamic>
+        template<int MaxThreadsPerBlock = CUDADevAttr::MaxThreadsPerBlock, int MinBlocksPerMultiprocessor = Dynamic>
         [[nodiscard]] __host__ __device__ static auto launch(cuda::std::invocable<> auto fn, KernelConfig config, size_t sharedMem = 0);
         [[gnu::nodebug]] static inline void wait();
     private:
@@ -41,6 +41,8 @@ namespace Physica {
 
     template<int MaxThreadsPerBlock, int MinBlocksPerMultiprocessor>
     __host__ __device__ auto CUDAExecutor::launch(cuda::std::invocable<> auto fn, KernelConfig config, size_t sharedMem) {
+        static_assert(0 < MaxThreadsPerBlock && MaxThreadsPerBlock <= CUDADevAttr::MaxThreadsPerBlock);
+        assert(config.getNumThreads() <= MaxThreadsPerBlock);
         using RtnTy = cuda::std::invoke_result_t<decltype(fn)>;
         if constexpr (std::same_as<RtnTy, void>)
             return launch_void<MaxThreadsPerBlock, MinBlocksPerMultiprocessor>(std::forward<decltype(fn)>(fn), config, sharedMem);

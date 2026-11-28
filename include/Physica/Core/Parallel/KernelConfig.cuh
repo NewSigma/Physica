@@ -25,6 +25,8 @@ namespace Physica {
         constexpr This& operator=(This&&) noexcept = default;
         /* Operations */
         PHYSICA_API void dump();
+        /* Getters */
+        [[nodiscard]] __host__ __device__ unsigned int getNumThreads() const noexcept;
     };
 }
 

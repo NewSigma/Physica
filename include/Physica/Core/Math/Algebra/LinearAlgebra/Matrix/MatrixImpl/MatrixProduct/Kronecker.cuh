@@ -74,7 +74,7 @@ namespace Physica {
             const unsigned int numBlockX = 1;
             const unsigned int numBlockY = lhs.getRow();
             const unsigned int numBlockZ = lhs.getCol();
-            CUDAExecutor::launch(assign_general, KernelConfig({numBlockX, numBlockY, numBlockZ}, numThread));
+            CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>(assign_general, KernelConfig({numBlockX, numBlockY, numBlockZ}, numThread));
         }
     }
 
@@ -101,7 +101,7 @@ namespace Physica {
             const unsigned int numBlockX = 1;
             const unsigned int numBlockY = lhs.getRow();
             const unsigned int numBlockZ = lhs.getCol();
-            CUDAExecutor::launch(assign_add_general, KernelConfig({numBlockX, numBlockY, numBlockZ}, numThread));
+            CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>(assign_add_general, KernelConfig({numBlockX, numBlockY, numBlockZ}, numThread));
         }
     }
 

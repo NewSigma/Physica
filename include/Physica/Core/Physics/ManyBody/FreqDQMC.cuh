@@ -200,7 +200,7 @@ namespace Physica {
 
             int numThread = std::min<int>(numSite, CUDADevAttr::DefaultThreadsPerBlock);
             int numBlockX = getMaxBoson();
-            CUDAExecutor::launch([spinF_ = asStruct(forceBuffer),
+            CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>([spinF_ = asStruct(forceBuffer),
                                   inv_ = asStruct(solBuffer),
                                   factor = Trv(spin == 0 ? 1 : -1),
                                   numSite,
@@ -258,7 +258,7 @@ namespace Physica {
                         ptrace[i] += inv.block(site * numFreq2, numFreq2, site * numFreq2, numFreq2).diag().imags().calc(i);
                 }
             };
-            CUDAExecutor::launch(kernel, ptrace.makeKernelConfig());
+            CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>(kernel, ptrace.makeKernelConfig());
             result -= ptrace * action.getMatsubara().diag();
         }
         const Tr background = reciprocal(Trv(1) + square(divide(params.calcBetaMu(), action.getMatsubara().diag().head(getNumFreq())))).sum() * (4 * numSite);
@@ -315,7 +315,7 @@ namespace Physica {
             uint32_t numThread = std::min<uint32_t>(numSite, CUDADevAttr::WarpSize);
             uint32_t numBlockX = (numSite + numThread - 1) / numThread;
             uint32_t numBlockY = numSite;
-            CUDAExecutor::launch(kernel, KernelConfig({numBlockX, numBlockY}, numThread));
+            CUDAExecutor::launch<CUDADevAttr::WarpSize>(kernel, KernelConfig({numBlockX, numBlockY}, numThread));
 
             greensD[spin].toHostAsync(greensH[spin]);
         }

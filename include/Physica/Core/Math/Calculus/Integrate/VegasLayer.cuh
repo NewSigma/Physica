@@ -79,7 +79,7 @@ namespace Physica {
                 row[i] -= mean;
         };
         const int numThreads = std::min(getNumBin(), CUDADevAttr::DefaultThreadsPerBlock);
-        CUDAExecutor::launch(func, KernelConfig(getDim(), numThreads), numThreads * sizeof(Tv));
+        CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>(func, KernelConfig(getDim(), numThreads), numThreads * sizeof(Tv));
     }
 
     template<Scalar T>
