@@ -36,7 +36,7 @@ namespace Physica {
             return RValueWrapper(this);
         }
         auto initial_suspend() noexcept { return suspend_never{}; }
-        void await_transform(auto&&) noexcept = delete("[Error]: CRCoro never suspends");
+        void await_transform(auto&&) noexcept = delete; // TODO: CXX26 = delete("[Error]: CRCoro never suspends");
         auto final_suspend() noexcept { return suspend_never{}; }
         void return_value(auto&& x) noexcept { Base::getDerived() = std::forward<decltype(x)>(x); }
         [[noreturn]] void unhandled_exception() { throw; }

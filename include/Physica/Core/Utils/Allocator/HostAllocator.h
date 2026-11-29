@@ -14,6 +14,7 @@
 #include <limits>
 #include "Physica/Macro.h"
 #include "Physica/Core/Utils/Builtin.h"
+#include "Physica/Core/Utils/BuiltinNewDelete.h"
 
 namespace Physica {
     namespace Internal {
@@ -52,9 +53,9 @@ namespace Physica {
             size_t size = ckd_mul(n, sizeof(T));
             void* p{};
             if constexpr (OverAlign)
-                p = __builtin_operator_new(size, std::align_val_t(Align), std::nothrow);
+                p = BuiltinNewDelete::operator new(size, std::align_val_t(Align));
             else
-                p = __builtin_operator_new(size, std::nothrow);
+                p = BuiltinNewDelete::operator new(size);
             assert(p != nullptr); // null return value is rare in reality
             return reinterpret_cast<T*>(p);
         }
@@ -68,9 +69,9 @@ namespace Physica {
         }
         else {
             if constexpr (OverAlign)
-                __builtin_operator_delete(p, std::align_val_t(Align));
+                BuiltinNewDelete::operator delete(p, std::align_val_t(Align));
             else
-                __builtin_operator_delete(p);
+                BuiltinNewDelete::operator delete(p);
         }
     }
 

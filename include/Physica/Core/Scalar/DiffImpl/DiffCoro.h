@@ -9,6 +9,7 @@
 #include <format>
 #include <new>
 #include "Physica/Core/Utils/Builtin.h"
+#include "Physica/Core/Utils/BuiltinNewDelete.h"
 #include "Physica/Core/Scalar/Scalar.h"
 
 namespace Physica {
@@ -67,7 +68,7 @@ namespace Physica {
         auto get_return_object() noexcept;
         static DiffCoro<T> get_return_object_on_allocation_failure() noexcept { unreachable("Expect coro frame is small"); }
         auto initial_suspend() noexcept { return suspend_never{}; }
-        void await_transform(auto&&) noexcept = delete("[Error]: Differential coroutines that return non-void values are required to suspend by yielding");
+        void await_transform(auto&&) noexcept = delete; // TODO: CXX26 = delete("[Error]: Differential coroutines that return non-void values are required to suspend by yielding")
         auto final_suspend() noexcept { return suspend_never{}; }
         auto& yield_value(auto&& arg) noexcept;
         void return_void() noexcept {}
