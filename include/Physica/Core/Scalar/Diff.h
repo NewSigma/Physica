@@ -94,6 +94,7 @@ namespace Physica {
     class Traits<Diff<T, Mode, Order_>> {
         static_assert(!T::isDiffable(), "[Error]: Nested Diff<> is not allowed");
         static_assert(Order_ > 0, "[Error]: Use plain type instead of 0 order differentiable");
+        static_assert(Mode == DiffMode::Forward || Order_ == 1, "[Error]: Reverse mode supports first order only");
         using RealT = T::RealType;
         using ComplexT = T::ComplexType;
     public:

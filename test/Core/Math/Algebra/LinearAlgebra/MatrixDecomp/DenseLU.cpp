@@ -69,8 +69,11 @@ namespace {
         const Vector4D<T> b{4.316511702487202E-1, 1.548712563601895E-2, 9.840637243791538E-1, 1.671684099146560E-1};
         const Vector4D<T> answer{0.06910464034803039, 0.6682416388355244, 0.5106380624075890, 1.413471488683768};
         auto lu = DenseLU<T, Pivot>(A);
-        const Vector4D<T> result = lu.inv() * b;
+        const auto expr = lu.inv() * b;
+        const Vector4D<T> result = expr;
         expect(vectorNear(result, answer, prec));
+        const Vector4D<T> values = expr.values();
+        expect(result == values); // Regression test that values() is correct
     }
 
     template<bool Pivot>

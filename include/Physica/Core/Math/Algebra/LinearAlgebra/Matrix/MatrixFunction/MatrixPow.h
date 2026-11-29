@@ -51,6 +51,7 @@ namespace Physica {
     template<Matrix M>
     MatrixPow<M>::MatrixPow(M m_, int power_) : m(std::forward<M>(m_)), power(power_) {
         assert(m.isSquare());
+        assert(power > 0 && "[Error]: Invalid power");
     }
 
     template<Matrix M>

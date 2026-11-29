@@ -171,7 +171,7 @@ namespace Physica {
                 for (size_t minor = 0; minor < self.getMaxMinor(); ++minor) {
                     size_t r = rowFromMajorMinor(major, minor);
                     size_t c = colFromMajorMinor(major, minor);
-                    self.calc(major, minor).reverse(grad.calc(r, c));
+                    self.calc(r, c).reverse(grad.calc(r, c));
                 }
             }
         }
@@ -364,12 +364,12 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    auto RValueMatrix<Derived, ScalarT>::max() const -> T {
+    auto RValueMatrix<Derived, ScalarT>::max() const -> CoDiff<T> {
         return Base::getDerived().flatten().max();
     }
 
     template<class Derived, Scalar ScalarT>
-    auto RValueMatrix<Derived, ScalarT>::min() const -> T {
+    auto RValueMatrix<Derived, ScalarT>::min() const -> CoDiff<T> {
         return Base::getDerived().flatten().min();
     }
 
@@ -400,12 +400,15 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    auto RValueMatrix<Derived, ScalarT>::trace() const -> T {
+    auto RValueMatrix<Derived, ScalarT>::trace() const -> CoDiff<T> {
         assert(isSquare());
-        T result = T(0);
-        for (size_t i = 0; i < getRow(); ++i)
-            result += calc(i, i);
-        return result;
+        const auto& x = Base::getDerived();
+        if constexpr (isReverseDiff()) {
+            auto& result = co_yield x.values().trace();
+            x.diag().reverse(result.grad());
+        }
+        else
+            co_return x.values().diag().sum();
     }
 
     template<class Derived, Scalar ScalarT>
@@ -428,7 +431,7 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    auto RValueMatrix<Derived, ScalarT>::lnAbsDet() const -> Tr {
+    auto RValueMatrix<Derived, ScalarT>::lnAbsDet() const -> CoDiff<Tr> {
         constexpr size_t Order = std::max(Derived::getRowAtCompile(), Derived::getColAtCompile());
         if constexpr (Order <= 3)
             return ln(abs(Base::getDerived().det()));

@@ -39,8 +39,9 @@ namespace Physica {
         void swap(This& __restrict obj) noexcept;
         /* Getters */
         [[nodiscard]] size_t getLength() const noexcept { return chain.getLength(); }
+        [[nodiscard]] size_t getPrice() const noexcept { return price[0, getLength() - 1]; }
     private:
-        [[nodiscard]] size_t deltaPrice(size_t n) const noexcept;
+        [[nodiscard]] size_t deltaPrice(size_t from, size_t n, size_t to) const noexcept;
         [[nodiscard]] bool isCheaper(size_t new_p, size_t old_p, size_t n, size_t middle) const noexcept;
     };
 
@@ -65,12 +66,12 @@ namespace Physica {
                 // Cut (m ... m_end) into (m ... n) and (n + 1 ... m_end).
                 size_t n = m;
                 /* Handle n = m */ {
-                    price_m = deltaPrice(n) + price[n + 1, m_end];
+                    price_m = deltaPrice(m, n, m_end) + price[n + 1, m_end];
                     point_m = n;
                     ++n;
                 }
                 for (; n < m_end; ++n) {
-                    size_t p = price[m, n] + deltaPrice(n) + price[n + 1, m_end];
+                    size_t p = price[m, n] + deltaPrice(m, n, m_end) + price[n + 1, m_end];
                     if (isCheaper(p, price_m, n, middle)) {
                         price_m = p;
                         point_m = n;
@@ -108,14 +109,14 @@ namespace Physica {
     }
 
     template<Scalar T>
-    size_t MatrixChain<T>::deltaPrice(size_t n) const noexcept {
-        return chain[n].getSize() * chain[n + 1].getRow();
+    size_t MatrixChain<T>::deltaPrice(size_t from, size_t n, size_t to) const noexcept {
+        return chain[from].getRow() * chain[n].getCol() * chain[to].getCol();
     }
 
     template<Scalar T>
     bool MatrixChain<T>::isCheaper(size_t new_p, size_t old_p, size_t n, size_t middle) const noexcept {
         bool flag1 = new_p < old_p;
         bool flag2 = (new_p == old_p) && (n <= middle); // if price is equal, use bisection method to keep stability
-        return flag1 == flag2;
+        return flag1 || flag2;
     }
 }

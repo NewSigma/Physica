@@ -86,7 +86,7 @@ namespace Physica {
 
     template<Scalar T> using Tensor3D = DenseTensor<T, 3>;
     template<Scalar T> using Tensor4D = DenseTensor<T, 4>;
-    template<Scalar T> using TensorND = DenseTensor<T>;
+    template<Scalar T> using Tensor5D = DenseTensor<T, 5>;
 }
 
 namespace Physica {

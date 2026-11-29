@@ -98,17 +98,19 @@ namespace Physica {
             zero_grad();
         return *this;
     }
-
+    /**
+     * Syntactic sugar
+     */
     template<Scalar T> requires(instanceof_tx<T, Diff>)
     __host__ __device__ auto ScalarRef<T>::operator=(int x) -> This& {
-        operator=(T(x));
-        return *this;
+        return operator=(Tv(x));
     }
-
+    /**
+     * Syntactic sugar
+     */
     template<Scalar T> requires(instanceof_tx<T, Diff>)
     __host__ __device__ auto ScalarRef<T>::operator=(double x) -> This& {
-        operator=(T(x));
-        return *this;
+        return operator=(Tv(x));
     }
 
     template<Scalar T> requires(instanceof_tx<T, Diff>)
@@ -244,7 +246,7 @@ namespace std {
         }
 
         static auto format(const Physica::ScalarRef<T>& obj, auto& ctx) {
-            return std::format_to(ctx.out(), "{}", T(obj));
+            return std::format_to(ctx.out(), "{}", obj.value());
         }
     };
 }

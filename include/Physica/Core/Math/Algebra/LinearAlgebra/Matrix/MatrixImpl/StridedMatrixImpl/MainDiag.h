@@ -26,6 +26,7 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         void resize([[maybe_unused]] size_t size) { assert(getLength() == size); }
+        void reverse(const auto& grad) const noexcept;
         /* Getters */
         [[nodiscard]] auto&& getExpr(this auto&&) noexcept;
         [[nodiscard]] auto data_handle(this auto&& self) noexcept;
@@ -34,6 +35,14 @@ namespace Physica {
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static size_t getSizeAtCompile() noexcept;
     };
+
+    template<Matrix M> requires(std::remove_cvref_t<M>::isStrided())
+    void MainDiag<M>::reverse(const auto& grad) const noexcept {
+        if constexpr (std::is_const_v<std::remove_reference_t<decltype(mat)>>)
+            const_cast<std::remove_cvref_t<decltype(mat)>&>(mat).diag().reverse(grad);
+        else
+            Base::reverse(grad);
+    }
 
     template<Matrix M> requires(std::remove_cvref_t<M>::isStrided())
     auto&& MainDiag<M>::getExpr(this auto&& self) noexcept {

@@ -22,7 +22,7 @@ namespace Physica {
         using Base::Base;
         using Base::isReverseDiff;
         /* Operations */
-        [[nodiscard]] T calc(size_t row, size_t col) const;
+        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
         void reverse(const auto& grad) const noexcept;
         using Base::reverse;
@@ -38,7 +38,7 @@ namespace Physica {
     };
 
     template<Matrix M>
-    auto MatrixExpr<ExprID::Ln1p, M>::calc(size_t row, size_t col) const -> T {
+    auto MatrixExpr<ExprID::Ln1p, M>::calc(size_t row, size_t col) const -> CoDiff<T> {
         return ln1p(getExpr().calc(row, col));
     }
 

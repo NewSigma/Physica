@@ -30,6 +30,7 @@ int main() {
     for (int i = 0; i < 6; ++i)
         chain[i] = std::move(a[i]);
     chain.dynamicProgram();
+    expect(chain.getPrice() == 15125);
     const auto result = chain.multiply();
     expect(matrixNear(result, answer, 1E-15));
     return 0;

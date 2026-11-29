@@ -19,7 +19,7 @@ namespace Physica {
     public:
         using Base::Base;
         /* Operations */
-        [[nodiscard]] T calc(size_t row, size_t col) const {
+        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const {
             return abs(Base::getExpr().calc(row, col));
         }
 

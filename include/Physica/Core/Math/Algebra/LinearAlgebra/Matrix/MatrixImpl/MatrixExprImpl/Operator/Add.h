@@ -21,7 +21,7 @@ namespace Physica {
         /* Operations */
         void assign(Matrix auto& target) const;
 
-        [[nodiscard]] T calc(size_t row, size_t col) const;
+        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
         void reverse(const Matrix auto& grad) const noexcept;
         using Base::reverse;
@@ -41,7 +41,7 @@ namespace Physica {
     }
 
     template<Matrix M, Scalar U>
-    auto MatrixExpr<ExprID::Add, M, U>::calc(size_t row, size_t col) const -> T {
+    auto MatrixExpr<ExprID::Add, M, U>::calc(size_t row, size_t col) const -> CoDiff<T> {
         return getLHS().calc(row, col) + getRHS();
     }
 
@@ -72,13 +72,13 @@ namespace Physica {
     public:
         using Base::Base;
         /* Operations */
-        [[nodiscard]] T calc(size_t row, size_t col) const;
+        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
     };
 
     template<Matrix M, Vector V>
-    auto MatrixExpr<ExprID::Add, M, V>::calc(size_t row, size_t col) const -> T {
+    auto MatrixExpr<ExprID::Add, M, V>::calc(size_t row, size_t col) const -> CoDiff<T> {
         return Base::getLHS().calc(row, col) + Base::getRHS().calc(row);
     }
 
@@ -102,7 +102,7 @@ namespace Physica {
         /* Operations */
         void assign(Matrix auto& target) const;
 
-        [[nodiscard]] T calc(size_t row, size_t col) const;
+        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
         void reverse(const Matrix auto& grad) const noexcept;
         using Base::reverse;
@@ -124,7 +124,7 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2>
-    auto MatrixExpr<ExprID::Add, M1, M2>::calc(size_t row, size_t col) const -> T {
+    auto MatrixExpr<ExprID::Add, M1, M2>::calc(size_t row, size_t col) const -> CoDiff<T> {
         return Base::getLHS().calc(row, col) + Base::getRHS().calc(row, col);
     }
 

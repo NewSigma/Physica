@@ -177,7 +177,9 @@ namespace Physica {
     template<Scalar T, size_t Order>
     auto DenseHermiteMatrix<T, Order>::identity(size_t order) -> This {
         This result(order);
-        result.toIdentity();
+        result.zeros();
+        for (size_t i = 0; i < order; ++i)
+            result[i, i] = T(1);
         return result;
     }
 

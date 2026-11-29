@@ -72,7 +72,7 @@ namespace Physica {
     template<Matrix M, Vector V> requires(instanceof_tx<M, Inverse> && instanceof_tx<typename Traits<M>::ExprType, DenseLU>)
     auto GEMV<M, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().values();
+        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
     }
 
     template<Matrix M, Vector V> requires(instanceof_tx<M, Inverse> && instanceof_tx<typename Traits<M>::ExprType, DenseLU>)

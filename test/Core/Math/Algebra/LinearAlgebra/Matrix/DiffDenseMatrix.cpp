@@ -24,6 +24,12 @@ namespace {
 }
 
 int main() {
+    // Regression test that we do not forget sizes at compile
+    using Mat3D = DenseMatrix<Diff<T, DiffMode::Reverse, 1>, MatrixMajor::Col, 3, 3>;
+    static_assert(Mat3D::getRowAtCompile() == 3);
+    static_assert(Mat3D::getColAtCompile() == 3);
+    static_assert(Mat3D::getSizeAtCompile() == 9);
+
     sum();
     return 0;
 }

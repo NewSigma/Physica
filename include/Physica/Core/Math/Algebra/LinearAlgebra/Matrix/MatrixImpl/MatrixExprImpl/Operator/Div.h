@@ -23,7 +23,7 @@ namespace Physica {
                 assert(!Base::getRHS().isSubNormal() && "[Error]: Division overflow");
         }
         /* Operations */
-        [[nodiscard]] ScalarType calc(size_t row, size_t col) const {
+        [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const {
             if constexpr (Matrix<T>)
                 return Base::getLHS().calc(row, col) / Base::getRHS();
             else
@@ -53,7 +53,7 @@ namespace Physica {
     public:
         using Base::Base;
         /* Operations */
-        [[nodiscard]] ScalarType calc(size_t row, size_t col) const {
+        [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const {
             if constexpr (Matrix<T>)
                 return Base::getLHS().calc(row, col) / Base::getRHS().calc(row);
             else

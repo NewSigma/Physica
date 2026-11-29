@@ -6,7 +6,6 @@
  */
 #pragma once
 
-#include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/MatrixImpl/CompactMatrix.cuh"
 #include "DenseMatrix.cuh"
 #include "DiffDenseMatrix.h"
 
@@ -88,8 +87,8 @@ namespace Physica {
 
 namespace Physica {
     template<Scalar T, DiffMode Mode, int Order, int Major>
-    class Traits<device_obj<Diff<DenseMatrix<T, Major>, Mode, Order>>>
-            : public Traits<DenseMatrix<T, Major>> {
+    class Traits<device_obj<DenseMatrix<Diff<T, Mode, Order>, Major>>>
+            : public Traits<DenseMatrix<Diff<T, Mode, Order>, Major>> {
     public:
         using ScalarType = device_obj<Diff<T, Mode, Order>>;
     };

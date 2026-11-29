@@ -20,7 +20,7 @@ namespace Physica {
     public:
         using Base::Base;
         /* Operations */
-        [[nodiscard]] T calc(size_t row, size_t col) const { return ln(Base::getExpr().calc(row, col)); }
+        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const { return ln(Base::getExpr().calc(row, col)); }
 
         void reverse(const Vector auto& grad) const noexcept;
 

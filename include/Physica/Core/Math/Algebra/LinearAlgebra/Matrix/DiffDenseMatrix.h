@@ -87,6 +87,8 @@ namespace Physica {
         template<int GradOrder = 1>
         [[nodiscard]] auto&& grads(this auto&&) noexcept;
         /* Static members */
+        [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept { return Row; }
+        [[nodiscard]] __host__ __device__ consteval static size_t getColAtCompile() noexcept { return Col; }
         [[nodiscard]] __host__ __device__ consteval static int getMajor() noexcept { return Major; }
         [[nodiscard]] static This junk(size_t order) { return junk(order, order); }
         [[nodiscard]] static This junk(size_t row, size_t col);

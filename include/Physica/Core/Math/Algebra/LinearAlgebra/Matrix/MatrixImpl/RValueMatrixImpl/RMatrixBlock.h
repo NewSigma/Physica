@@ -34,7 +34,7 @@ namespace Physica {
         RMatrixBlock(This&&) noexcept = default;
         ~RMatrixBlock() = default;
         /* Operations */
-        [[nodiscard]] T calc(size_t index) const;
+        [[nodiscard]] CoDiff<T> calc(size_t index) const;
 
         [[nodiscard]] auto values(this auto&&) noexcept;
         /* Getters */
@@ -61,7 +61,7 @@ namespace Physica {
     }
 
     template<Matrix M, size_t Row, size_t Col> requires(Row == 1 || Col == 1)
-    auto RMatrixBlock<M, Row, Col>::calc(size_t index) const -> T {
+    auto RMatrixBlock<M, Row, Col>::calc(size_t index) const -> CoDiff<T> {
         assert(index < getLength());
         if constexpr (Row == 1)
             return mat.calc(fromRow, fromCol + index);

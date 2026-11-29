@@ -26,6 +26,7 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         void resize([[maybe_unused]] size_t size) { assert(getLength() == size); }
+        void reverse(const auto& grad) const noexcept;
         /* Getters */
         [[nodiscard]] auto data_ptr(this auto&& self, size_t index) noexcept;
         [[nodiscard]] constexpr size_t getLength() const noexcept { return mat.getRow() - (offset < 0 ? -offset : offset); } // FIXME: std::abs() is not constexpr, hence manual abs
@@ -38,6 +39,14 @@ namespace Physica {
     OffsetDiag<M>::OffsetDiag(M mat, ssize_t offset) : mat(std::forward<M>(mat)), offset(offset) {
         assert(mat.isSquare());
         assert(std::abs(offset) < mat.getRow());
+    }
+
+    template<Matrix M> requires(std::remove_cvref_t<M>::isLValueMatrix() && !std::remove_cvref_t<M>::isStrided())
+    void OffsetDiag<M>::reverse(const auto& grad) const noexcept {
+        if constexpr (std::is_const_v<std::remove_reference_t<decltype(mat)>>)
+            const_cast<std::remove_cvref_t<decltype(mat)>&>(mat).diag(offset).reverse(grad);
+        else
+            Base::reverse(grad);
     }
 
     template<Matrix M> requires(std::remove_cvref_t<M>::isLValueMatrix() && !std::remove_cvref_t<M>::isStrided())

@@ -93,7 +93,7 @@ namespace Physica {
     class Traits<BlockMatrix<M>> {
     public:
         using ScalarType = M::ScalarType;
-        constexpr static int Prec = M::Prec;
+        constexpr static int Prec = ScalarType::Prec;
     };
 }
 

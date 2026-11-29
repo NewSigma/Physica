@@ -49,6 +49,7 @@ namespace Physica {
 
     template<class Derived, Scalar ScalarT>
     __host__ __device__ void device_obj<RValueTensor<Derived, ScalarT>>::assert_assign(const Tensor auto& source) const noexcept {
+        static_assert_assign(source);
         if constexpr (std::same_as<device_obj<Derived>, std::remove_cvref_t<decltype(source)>>)
             assert(this != &source && "[Error]: Self assign is likely a bug");
         assert(getShape() == source.getShape() && "[Error]: Shape mismatch between two tensors");

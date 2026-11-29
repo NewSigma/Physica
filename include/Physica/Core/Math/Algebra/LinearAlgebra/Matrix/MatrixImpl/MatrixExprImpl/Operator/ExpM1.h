@@ -21,7 +21,7 @@ namespace Physica {
     public:
         using Base::Base;
         /* Operations */
-        [[nodiscard]] T calc(size_t row, size_t col) const;
+        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
         [[nodiscard]] auto values(this auto&&) noexcept;
         /* Getters */
@@ -29,7 +29,7 @@ namespace Physica {
     };
 
     template<Matrix M>
-    auto MatrixExpr<ExprID::ExpM1, M>::calc(size_t row, size_t col) const -> T {
+    auto MatrixExpr<ExprID::ExpM1, M>::calc(size_t row, size_t col) const -> CoDiff<T> {
         return expm1(getExpr().calc(row, col));
     }
 

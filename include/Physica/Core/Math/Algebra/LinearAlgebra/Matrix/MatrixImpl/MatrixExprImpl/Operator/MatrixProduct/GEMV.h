@@ -35,7 +35,7 @@ namespace Physica {
         template<ExecutePolicy P = Sequential>
         void assign_add(Vector auto& target) const;
 
-        [[nodiscard]] T calc(size_t index) const;
+        [[nodiscard]] CoDiff<T> calc(size_t index) const;
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
         /* Getters */
@@ -118,7 +118,7 @@ namespace Physica {
     }
 
     template<Matrix M, Vector V> requires(instanceof_x<M, MatrixExpr>)
-    auto GEMV<M, V>::calc(size_t index) const -> T {
+    auto GEMV<M, V>::calc(size_t index) const -> CoDiff<T> {
         return expr.row(index) * vec;
     }
 

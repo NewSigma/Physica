@@ -4,6 +4,7 @@
  * SPDX-FileCopyrightText: 2025-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
+#include <concepts>
 #include <limits>
 #include "Physica/Core/Scalar/Real.h"
 #include "Test.h"
@@ -43,6 +44,14 @@ namespace {
         float64 x = 0;
         x.real() += T(1);
         expect(x == T(1));
+    }
+
+    void literal() {
+        // These syntactic sugar works
+        expect(float32(1).toMachine() == 1.0F);
+        expect(float32(2.5).toMachine() == 2.5F);
+        expect(float64(1).toMachine() == 1.0);
+        expect(float64(2.5).toMachine() == 2.5);
     }
 
     void trig() {
@@ -85,6 +94,7 @@ int main() {
     infiniteCompare(float32(0), float64(0)); // Always x = y = 0, we make it a function to silent useless comparison warning
     constant_evaluation();
     real();
+    literal();
     trig();
     subnormal<Float32>();
     subnormal<Float64>();

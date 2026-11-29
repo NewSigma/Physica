@@ -323,7 +323,7 @@ namespace Physica {
         const auto x_mean = mean();
         const auto expr = x - x_mean;
         const auto expr2 = square(expr);
-        return expr2.sum() / Trv(length - 1);
+        return expr2.sum() / Trv(length);
     }
 
     template<class Derived, Scalar ScalarT>
