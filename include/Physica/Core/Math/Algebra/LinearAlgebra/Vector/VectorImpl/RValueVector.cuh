@@ -34,9 +34,9 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         [[nodiscard]] __host__ __device__ bool operator==(this const auto& self, const Vector auto& other) noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ auto operator*(this auto&&, Scalar auto&& x) noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto operator*(this auto&&, Scalar auto&& x) noexcept;
         [[nodiscard]] __host__ __device__ auto operator*(this auto&&, Matrix auto&& m) noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ auto operator-(this auto&&) noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto operator-(this auto&&) noexcept;
         /* Operations */
         __host__ __device__ void assign(this const auto& self, Vector auto&& target);
         __device__ void assign(this const auto&, Vector auto&& target, instanceof_x<ThreadBlock> auto block);

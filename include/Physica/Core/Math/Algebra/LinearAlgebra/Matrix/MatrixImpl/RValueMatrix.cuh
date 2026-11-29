@@ -35,7 +35,7 @@ namespace Physica {
         This& operator=(This&&) noexcept = delete;
         [[nodiscard]] __host__ __device__ auto operator*(this auto&&, Vector auto&& v) noexcept;
         [[nodiscard]] __host__ __device__ auto operator*(this auto&&, Matrix auto&& m) noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ auto operator-(this auto&&) noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto operator-(this auto&&) noexcept;
         /* Operations */
         __host__ __device__ void assign(Matrix auto&& target) const;
         __host__ __device__ void assign_add(Matrix auto&& target) const;

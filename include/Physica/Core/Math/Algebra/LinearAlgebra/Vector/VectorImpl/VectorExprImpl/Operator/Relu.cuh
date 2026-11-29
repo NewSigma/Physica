@@ -51,7 +51,7 @@ namespace Physica {
     }
 
     template<Vector V>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto relu(V&& v) noexcept requires(DeviceObj<V>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto relu(V&& v) noexcept requires(DeviceObj<V>) {
         return device_obj<VectorExpr<ExprID::Relu, remove_device_obj_t<V&&>>>(std::forward<V>(v));
     }
 }

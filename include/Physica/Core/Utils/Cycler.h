@@ -39,7 +39,7 @@ namespace Physica {
          * Because of out of order execution, the result may be less  or more than several cycles.
          * Use tic() and toc() to avoid this problem.
          */
-        [[nodiscard, gnu::always_inline]] static uint64_t now() noexcept {
+        [[nodiscard, gnu::always_inline]] inline static uint64_t now() noexcept {
             return __rdtsc();
         }
         /**
@@ -48,7 +48,7 @@ namespace Physica {
          *
          * This function is slower than now().
          */
-        [[nodiscard, gnu::always_inline]] static uint64_t tic() noexcept {
+        [[nodiscard, gnu::always_inline]] inline static uint64_t tic() noexcept {
             uint32_t lo{};
             uint32_t hi{};
         #ifdef __GNUC__
@@ -69,7 +69,7 @@ namespace Physica {
          *
          * This function is slower than now().
          */
-        [[nodiscard, gnu::always_inline]] static uint64_t toc() noexcept {
+        [[nodiscard, gnu::always_inline]] inline static uint64_t toc() noexcept {
             uint32_t lo{};
             uint32_t hi{};
         #ifdef __GNUC__

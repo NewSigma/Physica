@@ -76,7 +76,7 @@ namespace Physica {
     }
 
     template<Vector V>
-    [[nodiscard, gnu::always_inline]] auto ln(V&& v) noexcept requires(!DeviceObj<V>) {
+    [[nodiscard, gnu::always_inline]] inline auto ln(V&& v) noexcept requires(!DeviceObj<V>) {
         return VectorExpr<ExprID::Ln, V&&>(std::forward<V>(v));
     }
 }

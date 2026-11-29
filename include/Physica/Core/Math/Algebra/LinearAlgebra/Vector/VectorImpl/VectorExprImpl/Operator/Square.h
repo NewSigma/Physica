@@ -95,7 +95,7 @@ namespace Physica {
     }
 
     template<Vector V>
-    [[nodiscard, gnu::always_inline]] auto square(V&& v) noexcept requires(!DeviceObj<V>) {
+    [[nodiscard, gnu::always_inline]] inline auto square(V&& v) noexcept requires(!DeviceObj<V>) {
         return VectorExpr<ExprID::Square, V&&>(std::forward<V>(v));
     }
 }

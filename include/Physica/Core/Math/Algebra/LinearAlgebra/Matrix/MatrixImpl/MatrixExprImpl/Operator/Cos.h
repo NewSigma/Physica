@@ -30,9 +30,8 @@ namespace Physica {
         return cos_elem(std::forward<Self>(self).getExpr().values());
     }
 
-
     template<Matrix M>
-    [[nodiscard, gnu::always_inline]] auto cos_elem(M&& m) noexcept requires(!DeviceObj<M>) {
+    [[nodiscard, gnu::always_inline]] inline auto cos_elem(M&& m) noexcept requires(!DeviceObj<M>) {
         return MatrixExpr<ExprID::Cos, M&&>(std::forward<M>(m));
     }
 }

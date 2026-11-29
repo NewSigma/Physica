@@ -62,7 +62,7 @@ namespace Physica {
     /**
      * TODO: use std::ckd_mul once we bump to CXX26
      */
-    [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr size_t ckd_mul(size_t a, size_t b) noexcept {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline size_t ckd_mul(size_t a, size_t b) noexcept {
         size_t result{};
         [[maybe_unused]] bool overflow = false;
         overflow = __builtin_mul_overflow(a, b, &result);

@@ -53,7 +53,7 @@ namespace Physica {
     }
 
     template<Vector V>
-    [[nodiscard, gnu::always_inline]] auto cbrt(V&& v) noexcept {
+    [[nodiscard, gnu::always_inline]] inline auto cbrt(V&& v) noexcept {
         return VectorExpr<ExprID::Cbrt, V&&>(std::forward<V>(v));
     }
 }

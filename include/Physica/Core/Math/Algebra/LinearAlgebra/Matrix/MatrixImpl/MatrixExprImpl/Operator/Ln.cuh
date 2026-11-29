@@ -51,7 +51,7 @@ namespace Physica {
     }
 
     template<Matrix M>
-    [[nodiscard, gnu::always_inline]] auto ln_elem(M&& m) noexcept requires(DeviceObj<M>) {
+    [[nodiscard, gnu::always_inline]] inline auto ln_elem(M&& m) noexcept requires(DeviceObj<M>) {
         return device_obj<MatrixExpr<ExprID::Ln, remove_device_obj_t<M&&>>>(std::forward<M>(m));
     }
 }

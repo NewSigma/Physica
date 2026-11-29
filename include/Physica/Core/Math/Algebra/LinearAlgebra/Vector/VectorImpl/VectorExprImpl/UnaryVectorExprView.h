@@ -18,7 +18,7 @@ namespace Physica {
 
         Operand operand;
     public:
-        [[gnu::always_inline]] constexpr View(Operand operand);
+        [[gnu::always_inline]] constexpr inline View(Operand operand);
         constexpr View(const This&) = default;
         constexpr View(This&&) noexcept = default;
         constexpr ~View() = default;
@@ -26,10 +26,10 @@ namespace Physica {
         constexpr This& operator=(const This&) = default;
         constexpr This& operator=(This&&) noexcept = default;
         /* Operations */
-        [[nodiscard, gnu::always_inline]] constexpr auto begin(this auto&&) noexcept;
-        [[nodiscard, gnu::always_inline]] constexpr auto end(this auto&&) noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline auto begin(this auto&&) noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline auto end(this auto&&) noexcept;
         /* Getters */
-        [[nodiscard, gnu::always_inline]] constexpr size_t size() const noexcept { return operand.size(); }
+        [[nodiscard, gnu::always_inline]] constexpr inline size_t size() const noexcept { return operand.size(); }
     };
 
     template<ExprID ID, Vector V>
@@ -64,33 +64,33 @@ namespace Physica {
         std::ranges::iterator_t<Operand> it;
     public:
         constexpr Iterator() = default;
-        [[gnu::always_inline]] constexpr Iterator(std::ranges::iterator_t<Operand> it) noexcept;
+        [[gnu::always_inline]] constexpr inline Iterator(std::ranges::iterator_t<Operand> it) noexcept;
         constexpr Iterator(const This&) = default;
         constexpr Iterator(This&&) noexcept = default;
         constexpr ~Iterator() = default;
         /* Operators */
         constexpr This& operator=(const This&) = default;
         constexpr This& operator=(This&&) noexcept = default;
-        [[gnu::always_inline]] constexpr This& operator++() noexcept;
-        [[gnu::always_inline]] constexpr This& operator--() noexcept;
-        [[gnu::always_inline]] constexpr This& operator+=(difference_type n) noexcept;
-        [[gnu::always_inline]] constexpr This& operator-=(difference_type n) noexcept;
-        [[nodiscard, gnu::always_inline]] constexpr This operator++(int) noexcept;
-        [[nodiscard, gnu::always_inline]] constexpr This operator--(int) noexcept;
-        [[nodiscard, gnu::always_inline]] constexpr reference operator*() const noexcept;
-        [[nodiscard, gnu::always_inline]] constexpr reference operator[](difference_type n) const noexcept;
-        [[nodiscard, gnu::always_inline]] constexpr bool operator==(const This& other) const noexcept;
-        [[nodiscard, gnu::always_inline]] constexpr auto operator<=>(const This& other) const noexcept;
-        [[nodiscard, gnu::always_inline]] constexpr This operator+(difference_type n) const noexcept;
-        [[nodiscard, gnu::always_inline]] constexpr This operator-(difference_type n) const noexcept;
-        [[nodiscard, gnu::always_inline]] constexpr difference_type operator-(const This& other) const noexcept;
+        [[gnu::always_inline]] constexpr inline This& operator++() noexcept;
+        [[gnu::always_inline]] constexpr inline This& operator--() noexcept;
+        [[gnu::always_inline]] constexpr inline This& operator+=(difference_type n) noexcept;
+        [[gnu::always_inline]] constexpr inline This& operator-=(difference_type n) noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline This operator++(int) noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline This operator--(int) noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline reference operator*() const noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline reference operator[](difference_type n) const noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline bool operator==(const This& other) const noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline auto operator<=>(const This& other) const noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline This operator+(difference_type n) const noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline This operator-(difference_type n) const noexcept;
+        [[nodiscard, gnu::always_inline]] constexpr inline difference_type operator-(const This& other) const noexcept;
         /* Operations */
         template<int Size>
-        [[nodiscard, gnu::always_inline]] SIMD<value_type, Size> load() const noexcept;
+        [[nodiscard, gnu::always_inline]] inline SIMD<value_type, Size> load() const noexcept;
         template<int Size>
-        [[nodiscard, gnu::always_inline]] SIMD<value_type, Size> load(size_t count) const noexcept;
+        [[nodiscard, gnu::always_inline]] inline SIMD<value_type, Size> load(size_t count) const noexcept;
         /* Friends */
-        [[gnu::always_inline]] friend constexpr This operator+(difference_type n, const This& ite) noexcept { return ite + n; }
+        [[gnu::always_inline]] friend constexpr inline This operator+(difference_type n, const This& ite) noexcept { return ite + n; }
     };
 
     template<ExprID ID, Vector V>

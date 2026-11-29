@@ -78,7 +78,7 @@ namespace Physica {
     }
 
     template<Vector V>
-    [[nodiscard, gnu::always_inline]] auto expm1(V&& v) noexcept requires(!DeviceObj<V>) {
+    [[nodiscard, gnu::always_inline]] inline auto expm1(V&& v) noexcept requires(!DeviceObj<V>) {
         return VectorExpr<ExprID::ExpM1, V&&>(std::forward<V>(v));
     }
 }

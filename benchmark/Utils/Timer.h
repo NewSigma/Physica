@@ -27,8 +27,8 @@ namespace Physica {
         HostTimer& operator=(const This&) = delete;
         HostTimer& operator=(This&&) noexcept = delete;
         /* Operations */
-        [[gnu::always_inline]] void tic() noexcept;
-        [[nodiscard, gnu::always_inline]] double toc() const noexcept;
+        [[gnu::always_inline]] inline void tic() noexcept;
+        [[nodiscard, gnu::always_inline]] inline double toc() const noexcept;
     };
 
     inline HostTimer::HostTimer() noexcept {
@@ -58,8 +58,8 @@ namespace Physica {
         DeviceTimer& operator=(const This&) = delete;
         DeviceTimer& operator=(This&&) noexcept = delete;
         /* Operations */
-        [[gnu::always_inline]] void tic();
-        [[nodiscard, gnu::always_inline]] double toc();
+        [[gnu::always_inline]] inline void tic();
+        [[nodiscard, gnu::always_inline]] inline double toc();
     };
 
     [[gnu::always_inline]] inline void DeviceTimer::tic() {

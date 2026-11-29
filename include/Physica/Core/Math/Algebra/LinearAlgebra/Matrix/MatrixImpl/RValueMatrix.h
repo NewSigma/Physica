@@ -72,7 +72,7 @@ namespace Physica {
         [[nodiscard]] bool operator==(this const auto&, const Matrix auto& other) noexcept;
         [[nodiscard]] auto operator*(this auto&&, Vector auto&& v) noexcept;
         [[nodiscard]] auto operator*(this auto&&, Matrix auto&& m) noexcept;
-        [[nodiscard, gnu::always_inline]] auto operator-(this auto&&) noexcept;
+        [[nodiscard, gnu::always_inline]] inline auto operator-(this auto&&) noexcept;
         /* Operations */
         template<ExecutePolicy P = Sequential>
         void assign(Matrix auto&& target) const noexcept;

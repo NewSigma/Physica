@@ -52,7 +52,7 @@ namespace Physica {
     }
 
     template<Matrix M>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto square_elem(M&& m) noexcept requires(DeviceObj<M>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto square_elem(M&& m) noexcept requires(DeviceObj<M>) {
         return device_obj<MatrixExpr<ExprID::Square, remove_device_obj_t<M&&>>>(std::forward<M>(m));
     }
 }

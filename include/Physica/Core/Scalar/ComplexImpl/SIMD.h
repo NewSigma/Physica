@@ -96,7 +96,7 @@ namespace Physica {
         [[nodiscard]] static SIMD zeros() noexcept;
         template<RNG R>
         [[nodiscard]] static SIMD random_uniform() { return asComplex(FullRealType::template random_uniform<R>()); }
-        [[nodiscard, gnu::always_inline]] static SIMD asComplex(FullRealType storage) noexcept;
+        [[nodiscard, gnu::always_inline]] inline static SIMD asComplex(FullRealType storage) noexcept;
     };
 }
 

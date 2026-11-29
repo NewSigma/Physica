@@ -45,6 +45,7 @@ Checks: >
   -readability-math-missing-parentheses,
   -readability-named-parameter,
   -readability-redundant-access-specifiers,
+  -readability-redundant-inline-specifier,
   -readability-static-accessed-through-instance
 #portability-simd-intrinsics,
 

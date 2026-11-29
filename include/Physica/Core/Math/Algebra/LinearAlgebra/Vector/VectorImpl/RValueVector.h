@@ -99,9 +99,9 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         [[nodiscard]] bool operator==(this const auto& self, const Vector auto& other) noexcept;
-        [[nodiscard, gnu::always_inline]] auto operator*(this auto&&, Scalar auto&& x) noexcept;
+        [[nodiscard, gnu::always_inline]] inline auto operator*(this auto&&, Scalar auto&& x) noexcept;
         [[nodiscard]] auto operator*(this auto&&, Matrix auto&& m) noexcept;
-        [[nodiscard, gnu::always_inline]] auto operator-(this auto&&) noexcept;
+        [[nodiscard, gnu::always_inline]] inline auto operator-(this auto&&) noexcept;
         /* Operations */
         template<ExecutePolicy P = Sequential>
         void assign(Vector auto&& v) const noexcept;
@@ -252,7 +252,7 @@ namespace Physica {
         return os << std::format("{}", v.format());
     }
 
-    [[nodiscard, gnu::always_inline]] auto operator*(Scalar auto&& x, Vector auto&& v) noexcept {
+    [[nodiscard, gnu::always_inline]] inline auto operator*(Scalar auto&& x, Vector auto&& v) noexcept {
         return std::forward<decltype(v)>(v) * std::forward<decltype(x)>(x);
     }
 }

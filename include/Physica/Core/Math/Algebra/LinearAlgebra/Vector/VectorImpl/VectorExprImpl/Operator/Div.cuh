@@ -58,17 +58,17 @@ namespace Physica {
     }
 
     template<Vector V, Scalar U>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto operator/(V&& v, U&& x) noexcept requires(DeviceObj<V>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto operator/(V&& v, U&& x) noexcept requires(DeviceObj<V>) {
         return device_obj<VectorExpr<ExprID::Div, remove_device_obj_t<V&&>, U&&>>(std::forward<V>(v), std::forward<U>(x));
     }
 
     template<Vector V, Scalar U>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto divide(U&& x, V&& v) noexcept requires(DeviceObj<V>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto divide(U&& x, V&& v) noexcept requires(DeviceObj<V>) {
         return device_obj<VectorExpr<ExprID::Div, U&&, remove_device_obj_t<V&&>>>(std::forward<U>(x), std::forward<V>(v));
     }
 
     template<Vector V1, Vector V2>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto divide(V1&& v1, V2&& v2) noexcept requires(DeviceObj<V1> && DeviceObj<V2>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto divide(V1&& v1, V2&& v2) noexcept requires(DeviceObj<V1> && DeviceObj<V2>) {
         return device_obj<VectorExpr<ExprID::Div, remove_device_obj_t<V1&&>, remove_device_obj_t<V2&&>>>(std::forward<V1>(v1), std::forward<V2>(v2));
     }
 }

@@ -30,9 +30,8 @@ namespace Physica {
         return relu_elem(std::forward<Self>(self).getExpr().values());
     }
 
-
     template<Matrix M>
-    [[nodiscard, gnu::always_inline]] auto relu_elem(M&& m) noexcept requires(!DeviceObj<M>) {
+    [[nodiscard, gnu::always_inline]] inline auto relu_elem(M&& m) noexcept requires(!DeviceObj<M>) {
         return MatrixExpr<ExprID::Relu, M&&>(std::forward<M>(m));
     }
 }

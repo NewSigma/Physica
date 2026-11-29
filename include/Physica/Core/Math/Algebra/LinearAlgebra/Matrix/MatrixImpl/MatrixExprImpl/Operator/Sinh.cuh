@@ -51,7 +51,7 @@ namespace Physica {
     }
 
     template<Matrix M>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto sinh_elem(M&& m) noexcept requires(DeviceObj<M>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto sinh_elem(M&& m) noexcept requires(DeviceObj<M>) {
         return device_obj<MatrixExpr<ExprID::Sinh, remove_device_obj_t<M&&>>>(std::forward<M>(m));
     }
 }

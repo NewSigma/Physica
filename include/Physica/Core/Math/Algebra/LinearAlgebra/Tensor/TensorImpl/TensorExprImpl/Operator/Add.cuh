@@ -24,7 +24,7 @@ namespace Physica {
     };
 
     template<Tensor X, Tensor Y>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto operator+(X&& x, Y&& y) noexcept requires(DeviceObj<X> && DeviceObj<Y>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto operator+(X&& x, Y&& y) noexcept requires(DeviceObj<X> && DeviceObj<Y>) {
         if constexpr (!canonicalized(x, y))
             return std::forward<Y>(y) + std::forward<X>(x);
         else

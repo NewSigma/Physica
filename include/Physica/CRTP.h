@@ -17,9 +17,9 @@ namespace Physica {
     class CRTP {
         using U = Traits<T>::Derived;
     public:
-        [[nodiscard, gnu::always_inline, gnu::nodebug]] __host__ __device__ constexpr U& getDerived() noexcept { return *static_cast<U*>(this); }
-        [[nodiscard, gnu::always_inline, gnu::nodebug]] __host__ __device__ constexpr const U& getDerived() const noexcept { return *static_cast<const U*>(this); }
-        [[nodiscard, gnu::always_inline, gnu::nodebug]] __host__ __device__ constexpr U& getConstCastDerived() const noexcept { return *static_cast<U*>(const_cast<CRTP*>(this)); }
+        [[nodiscard, gnu::always_inline, gnu::nodebug]] __host__ __device__ constexpr inline U& getDerived() noexcept { return *static_cast<U*>(this); }
+        [[nodiscard, gnu::always_inline, gnu::nodebug]] __host__ __device__ constexpr inline const U& getDerived() const noexcept { return *static_cast<const U*>(this); }
+        [[nodiscard, gnu::always_inline, gnu::nodebug]] __host__ __device__ constexpr inline U& getConstCastDerived() const noexcept { return *static_cast<U*>(const_cast<CRTP*>(this)); }
     protected:
         constexpr CRTP() = default;
         constexpr CRTP(const CRTP&) = default;

@@ -33,7 +33,7 @@ namespace Physica {
     }
 
     template<Matrix M>
-    [[nodiscard, gnu::always_inline]] auto unit_elem(M&& m) noexcept requires(!DeviceObj<M>) {
+    [[nodiscard, gnu::always_inline]] inline auto unit_elem(M&& m) noexcept requires(!DeviceObj<M>) {
         return MatrixExpr<ExprID::Unit, M&&>(std::forward<M>(m));
     }
 }

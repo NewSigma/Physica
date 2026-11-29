@@ -93,29 +93,29 @@ namespace Physica {
         pointer p;
     public:
         constexpr Iterator() = default;
-        [[gnu::always_inline]] __host__ __device__ constexpr explicit Iterator(pointer p) noexcept;
+        [[gnu::always_inline]] __host__ __device__ constexpr inline explicit Iterator(pointer p) noexcept;
         constexpr Iterator(const This&) noexcept = default;
         constexpr Iterator(This&&) noexcept = default;
         constexpr ~Iterator() = default;
         /* Operators */
         constexpr This& operator=(const This&) = default;
         constexpr This& operator=(This&&) noexcept = default;
-        [[gnu::always_inline]] __host__ __device__ constexpr This& operator++() noexcept;
-        [[gnu::always_inline]] __host__ __device__ constexpr This& operator--() noexcept;
-        [[gnu::always_inline]] __host__ __device__ constexpr This& operator+=(difference_type n) noexcept;
-        [[gnu::always_inline]] __host__ __device__ constexpr This& operator-=(difference_type n) noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr This operator++(int) noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr This operator--(int) noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr reference operator*() const noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr pointer operator->() const noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr reference operator[](difference_type n) const noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr bool operator==(const This& other) const noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr auto operator<=>(const This& other) const noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr This operator+(difference_type n) const noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr This operator-(difference_type n) const noexcept;
-        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr difference_type operator-(const This& other) const noexcept;
+        [[gnu::always_inline]] __host__ __device__ constexpr inline This& operator++() noexcept;
+        [[gnu::always_inline]] __host__ __device__ constexpr inline This& operator--() noexcept;
+        [[gnu::always_inline]] __host__ __device__ constexpr inline This& operator+=(difference_type n) noexcept;
+        [[gnu::always_inline]] __host__ __device__ constexpr inline This& operator-=(difference_type n) noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline This operator++(int) noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline This operator--(int) noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline reference operator*() const noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline pointer operator->() const noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline reference operator[](difference_type n) const noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline bool operator==(const This& other) const noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline auto operator<=>(const This& other) const noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline This operator+(difference_type n) const noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline This operator-(difference_type n) const noexcept;
+        [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline difference_type operator-(const This& other) const noexcept;
         /* Friends */
-        [[gnu::always_inline]] __host__ __device__ friend constexpr This operator+(difference_type n, const This& ite) noexcept { return ite + n; }
+        [[gnu::always_inline]] __host__ __device__ friend constexpr inline This operator+(difference_type n, const This& ite) noexcept { return ite + n; }
     };
 }
 

@@ -43,17 +43,17 @@ namespace Physica {
     };
 
     template<Tensor X, Scalar U>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto operator*(X&& x, U&& y) noexcept requires(DeviceObj<X>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto operator*(X&& x, U&& y) noexcept requires(DeviceObj<X>) {
         return device_obj<TensorExpr<ExprID::Mul, remove_device_obj_t<X&&>, U&&>>(std::forward<X>(x), std::forward<U>(y));
     }
 
     template<Tensor X, Scalar U>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto operator*(U&& y, X&& x) noexcept requires(DeviceObj<X>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto operator*(U&& y, X&& x) noexcept requires(DeviceObj<X>) {
         return std::forward<X>(x) * std::forward<U>(y);
     }
 
     template<Tensor X, Tensor Y>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto hadamard(X&& x, Y&& y) noexcept requires(DeviceObj<X> && DeviceObj<Y>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto hadamard(X&& x, Y&& y) noexcept requires(DeviceObj<X> && DeviceObj<Y>) {
         if constexpr (!canonicalized(x, y))
             return hadamard(std::forward<Y>(y), std::forward<X>(x));
         else

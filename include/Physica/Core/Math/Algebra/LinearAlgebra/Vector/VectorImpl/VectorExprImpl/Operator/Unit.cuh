@@ -29,7 +29,7 @@ namespace Physica {
     }
 
     template<Vector V>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto unit(V&& v) noexcept requires(DeviceObj<V>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto unit(V&& v) noexcept requires(DeviceObj<V>) {
         return device_obj<VectorExpr<ExprID::Unit, remove_device_obj_t<V&&>>>(std::forward<V>(v));
     }
 }

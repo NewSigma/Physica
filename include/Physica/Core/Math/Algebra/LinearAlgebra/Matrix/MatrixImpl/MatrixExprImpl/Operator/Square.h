@@ -47,9 +47,8 @@ namespace Physica {
         return square_elem(std::forward<Self>(self).getExpr().values());
     }
 
-
     template<Matrix M>
-    [[nodiscard, gnu::always_inline]] auto square_elem(M&& m) noexcept requires(!DeviceObj<M>) {
+    [[nodiscard, gnu::always_inline]] inline auto square_elem(M&& m) noexcept requires(!DeviceObj<M>) {
         return MatrixExpr<ExprID::Square, M&&>(std::forward<M>(m));
     }
 }

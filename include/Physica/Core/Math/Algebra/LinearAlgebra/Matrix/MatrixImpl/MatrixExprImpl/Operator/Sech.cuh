@@ -40,7 +40,7 @@ namespace Physica {
     }
 
     template<Matrix M>
-    [[nodiscard, gnu::always_inline]] __host__ __device__ auto sech_elem(M&& m) noexcept requires(DeviceObj<M>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto sech_elem(M&& m) noexcept requires(DeviceObj<M>) {
         return device_obj<MatrixExpr<ExprID::Sech, remove_device_obj_t<M&&>>>(std::forward<M>(m));
     }
 }
