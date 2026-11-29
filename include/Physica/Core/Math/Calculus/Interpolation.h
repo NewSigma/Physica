@@ -103,7 +103,7 @@ namespace Physica {
         constexpr bool isComplex = T::isComplex();
 
         const size_t rSpaceSize = data.getLength();
-        FFT<T, 1> fft(rSpaceSize, PlanFlag::Estimate);
+        FFT<T, 1> fft(rSpaceSize, FFTW::Estimate);
         fft.getRSpace() = data;
         fft.transform();
         const size_t kSpaceSize = fft.getKSpaceSize();
@@ -142,7 +142,7 @@ namespace Physica {
         constexpr bool isComplex = T::isComplex();
 
         const size_t rSpaceSize = data.getLength();
-        FFT<T, 1> fft(rSpaceSize, PlanFlag::Estimate);
+        FFT<T, 1> fft(rSpaceSize, FFTW::Estimate);
         fft.getRSpace() = data;
         fft.transform();
         const size_t kSpaceSize = fft.getKSpaceSize();
@@ -182,7 +182,7 @@ namespace Physica {
         constexpr size_t Dim = 3;
         constexpr bool isComplex = T::isComplex();
 
-        auto fft = FFT<T, 3>(data.getShape(), PlanFlag::Estimate);
+        auto fft = FFT<T, 3>(data.getShape(), FFTW::Estimate);
         fft.getRSpace() = data;
         fft.transform();
 
@@ -232,7 +232,7 @@ namespace Physica {
         constexpr size_t Dim = 3;
         constexpr bool isComplex = T::isComplex();
 
-        auto fft = FFT<T, 3>(data.getShape(), PlanFlag::Estimate);
+        auto fft = FFT<T, 3>(data.getShape(), FFTW::Estimate);
         fft.getRSpace() = data;
         fft.transform();
         const auto& kSpace = fft.getKSpace();

@@ -55,7 +55,7 @@ namespace Physica {
                           uint8_t filterRange,
                           size_t filterOrder)
             : dipoleCorr(std::move(dipoleCorr_))
-            , fft(dipoleCorr.getLength(), PlanFlag::Estimate)
+            , fft(dipoleCorr.getLength(), FFTW::Estimate)
             , factor(1 / (6 * PhyConst<AU>::vacuumDielectric * PhyConst<AU>::speedOfLight * double(volume) * PhyConst<AU>::boltzmannK * double(temperatureT)))
             , filter(filterRange, filterRange, filterOrder, deltaT) {}
 

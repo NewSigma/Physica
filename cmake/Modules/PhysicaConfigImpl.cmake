@@ -153,7 +153,9 @@ endif()
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 ##############################################Libs################################################
 # FFTW3
-find_package(FFTW3 REQUIRED)
+if(PHYSICA_FFTW)
+    find_package(FFTW3 REQUIRED)
+endif()
 
 if(PHYSICA_PROFILE)
     find_package(GPerfTools REQUIRED)

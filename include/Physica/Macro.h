@@ -102,6 +102,14 @@ namespace Physica {
     #endif
     }
 
+    [[maybe_unused]] consteval static bool HasFFTW() noexcept {
+    #ifdef PHYSICA_FFTW
+        return true;
+    #else
+        return false;
+    #endif
+    }
+
     [[maybe_unused]] consteval static bool HasMPI() noexcept {
     #ifdef PHYSICA_MPI
         return true;

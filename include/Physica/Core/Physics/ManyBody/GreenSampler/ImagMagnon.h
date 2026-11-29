@@ -39,7 +39,7 @@ namespace Physica {
     ImagMagnon<T>::ImagMagnon(const HubbardParams<T>& params, size_t numSample)
             : Base(params, numSample)
             , magnons(numSample, size_t(params.getNumSite()), size_t(FFT<T>::rSizeToKSize(params.getNumSplit())))
-            , fft(params.getNumSplit(), PlanFlag::Estimate) {}
+            , fft(params.getNumSplit(), FFTW::Estimate) {}
 
     template<Scalar T>
     void ImagMagnon<T>::sample(const MatrixND<T>& aux, Trv rsign) {

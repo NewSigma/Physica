@@ -101,7 +101,7 @@ namespace Physica {
         const auto rSpaceSize = hamiltonH.getFFTRSpaceSize();
         density.resize(rSpaceSize);
 
-        fft = FFT3D(rSpaceSize, PlanFlag::Estimate);
+        fft = FFT3D(rSpaceSize, FFTW::Estimate);
 
         chargeMixer = ChargeMixer<T, IsSpinPolarized>(getRepLattice(), rSpaceSize);
         xcPot = PotType(rSpaceSize);

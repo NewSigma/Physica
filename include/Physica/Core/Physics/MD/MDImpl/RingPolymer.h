@@ -82,7 +82,7 @@ namespace Physica {
     RingPolymer<T, Dim, NumReplica>::RingPolymer(const MDCellType& cell, size_t numReplica)
             : phase(2 * cell.getDOF(), numReplica)
             , massVec(cell.getMassVec())
-            , fft(numReplica, PlanFlag::Estimate) {
+            , fft(numReplica, FFTW::Estimate) {
         assert(NumReplica == Dynamic || NumReplica == numReplica);
         const size_t dof = getDOF();
         buffer.resize(2, fft.getKSpaceSize());

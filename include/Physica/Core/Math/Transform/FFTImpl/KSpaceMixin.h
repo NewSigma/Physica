@@ -10,22 +10,23 @@
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Tensor/TensorImpl/StridedTensor.h"
 
 namespace Physica {
-    template<class Derived, size_t Dim> class FFTKSpace;
+    template<Scalar, size_t> class FFT;
+    template<class Derived, size_t Dim> class KSpaceMixin;
 
     template<class Derived>
-    class FFTKSpace<Derived, 1>
-            : public CRTP<FFTKSpace<Derived, 1>>
-            , public CompactVector<FFTKSpace<Derived, 1>> {
-        using This = FFTKSpace<Derived, 1>;
+    class KSpaceMixin<Derived, 1>
+            : public CRTP<KSpaceMixin<Derived, 1>>
+            , public CompactVector<KSpaceMixin<Derived, 1>> {
+        using This = KSpaceMixin<Derived, 1>;
         using Base = CRTP<This>;
         using VectorBase = CompactVector<This>;
     protected:
         using typename VectorBase::T;
         using typename VectorBase::Tr;
     public:
-        ~FFTKSpace() = default;
+        ~KSpaceMixin() = default;
         /* Operators */
-        FFTKSpace& operator=(const FFTKSpace& obj);
+        KSpaceMixin& operator=(const KSpaceMixin& obj);
         using VectorBase::operator=;
         using VectorBase::operator[];
         /* Operations */
@@ -44,20 +45,20 @@ namespace Physica {
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static size_t getSizeAtCompile() noexcept { return Dynamic; }
     protected:
-        FFTKSpace() = default;
-        FFTKSpace(const FFTKSpace&) = default;
-        FFTKSpace(FFTKSpace&&) noexcept = default;
+        KSpaceMixin() = default;
+        KSpaceMixin(const KSpaceMixin&) = default;
+        KSpaceMixin(KSpaceMixin&&) noexcept = default;
     };
 
     template<class Derived>
-    auto FFTKSpace<Derived, 1>::operator=(const FFTKSpace<Derived, 1>& obj) -> This& {
+    auto KSpaceMixin<Derived, 1>::operator=(const KSpaceMixin<Derived, 1>& obj) -> This& {
         resize(obj.getLength());
         obj.assign(*this);
         return *this;
     }
 
     template<class Derived>
-    auto FFTKSpace<Derived, 1>::calc(size_t index) const -> T {
+    auto KSpaceMixin<Derived, 1>::calc(size_t index) const -> T {
         assert(index < getRSpaceSize());
         if (index < getLength())
             return (*this)[index];
@@ -65,14 +66,14 @@ namespace Physica {
     }
 
     template<class Derived>
-    void FFTKSpace<Derived, 1>::invTransform(const Vector auto& data) {
+    void KSpaceMixin<Derived, 1>::invTransform(const Vector auto& data) {
         VectorBase::assert_assign(data);
         *this = data;
         Base::getDerived().invTransform();
     }
 
     template<class Derived>
-    auto FFTKSpace<Derived, 1>::parseval() const -> Tr {
+    auto KSpaceMixin<Derived, 1>::parseval() const -> Tr {
         Tr result = 0;
         for (size_t i = 0; i < getRSpaceSize(); ++i)
             result += calc(i).squaredNorm();
@@ -80,23 +81,23 @@ namespace Physica {
     }
 
     template<class Derived>
-    __host__ __device__ auto FFTKSpace<Derived, 1>::data_handle(this auto&& self) noexcept {
+    __host__ __device__ auto KSpaceMixin<Derived, 1>::data_handle(this auto&& self) noexcept {
         return self.getDerived().asComplexBuffer();
     }
     //////////////////////////////////////////////////////////////////////
     template<class Derived>
-    class FFTKSpace<Derived, 2>
-            : public CRTP<FFTKSpace<Derived, 2>>
-            , public StridedMatrix<FFTKSpace<Derived, 2>> {
-        using This = FFTKSpace<Derived, 2>;
+    class KSpaceMixin<Derived, 2>
+            : public CRTP<KSpaceMixin<Derived, 2>>
+            , public StridedMatrix<KSpaceMixin<Derived, 2>> {
+        using This = KSpaceMixin<Derived, 2>;
         using Base = CRTP<This>;
         using MatrixBase = StridedMatrix<This>;
     protected:
         using typename MatrixBase::T;
     public:
-        ~FFTKSpace() = default;
+        ~KSpaceMixin() = default;
         /* Operators */
-        FFTKSpace& operator=(const FFTKSpace& obj);
+        KSpaceMixin& operator=(const KSpaceMixin& obj);
         using MatrixBase::operator=;
         using MatrixBase::operator[];
         /* Operations */
@@ -115,41 +116,41 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static int getMajor() noexcept { return MatrixMajor::Row; }
         [[nodiscard]] __host__ __device__ consteval static size_t getColStrideAtCompile() noexcept { return 1; }
     protected:
-        FFTKSpace() = default;
-        FFTKSpace(const FFTKSpace&) = default;
-        FFTKSpace(FFTKSpace&&) noexcept = default;
+        KSpaceMixin() = default;
+        KSpaceMixin(const KSpaceMixin&) = default;
+        KSpaceMixin(KSpaceMixin&&) noexcept = default;
     };
 
     template<class Derived>
-    auto FFTKSpace<Derived, 2>::operator=(const FFTKSpace<Derived, 2>& obj) -> This& {
+    auto KSpaceMixin<Derived, 2>::operator=(const KSpaceMixin<Derived, 2>& obj) -> This& {
         resize(obj.getRow(), obj.getCol());
         obj.assign(*this);
         return *this;
     }
 
     template<class Derived>
-    void FFTKSpace<Derived, 2>::invTransform(const Matrix auto& data) {
+    void KSpaceMixin<Derived, 2>::invTransform(const Matrix auto& data) {
         MatrixBase::assert_assign(data);
         *this = data;
         Base::getDerived().invTransform();
     }
 
     template<class Derived>
-    [[nodiscard]] __host__ __device__ size_t FFTKSpace<Derived, 2>::getOrder() const noexcept {
+    [[nodiscard]] __host__ __device__ size_t KSpaceMixin<Derived, 2>::getOrder() const noexcept {
         assert(MatrixBase::isSquare() && "[Error]: getOrder() assumes square matrix");
         return getRow();
     }
 
     template<class Derived>
-    __host__ __device__ auto FFTKSpace<Derived, 2>::data_handle(this auto&& self) noexcept {
+    __host__ __device__ auto KSpaceMixin<Derived, 2>::data_handle(this auto&& self) noexcept {
         return self.getDerived().asComplexBuffer();
     }
     //////////////////////////////////////////////////////////////////////
     template<class Derived>
-    class FFTKSpace<Derived, 3>
-            : public CRTP<FFTKSpace<Derived, 3>>
-            , public StridedTensor<FFTKSpace<Derived, 3>> {
-        using This = FFTKSpace<Derived, 3>;
+    class KSpaceMixin<Derived, 3>
+            : public CRTP<KSpaceMixin<Derived, 3>>
+            , public StridedTensor<KSpaceMixin<Derived, 3>> {
+        using This = KSpaceMixin<Derived, 3>;
         using Base = CRTP<This>;
         using TensorBase = StridedTensor<This>;
     protected:
@@ -157,9 +158,9 @@ namespace Physica {
     public:
         using typename TensorBase::ScalarType;
         using typename TensorBase::IndexType;
-        ~FFTKSpace() = default;
+        ~KSpaceMixin() = default;
         /* Operators */
-        FFTKSpace& operator=(const FFTKSpace& obj);
+        KSpaceMixin& operator=(const KSpaceMixin& obj);
         using TensorBase::operator=;
         using TensorBase::operator[];
         /* Operations */
@@ -181,73 +182,70 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static IndexType getShapeAtCompile() noexcept { return IndexType({Dynamic, Dynamic, Dynamic}); }
         [[nodiscard]] __host__ __device__ consteval static IndexType getStrideAtCompile() noexcept;
     protected:
-        FFTKSpace() = default;
-        FFTKSpace(const FFTKSpace&) = default;
-        FFTKSpace(FFTKSpace&&) noexcept = default;
+        KSpaceMixin() = default;
+        KSpaceMixin(const KSpaceMixin&) = default;
+        KSpaceMixin(KSpaceMixin&&) noexcept = default;
     };
 
     template<class Derived>
-    auto FFTKSpace<Derived, 3>::operator=(const FFTKSpace<Derived, 3>& obj) -> This& {
+    auto KSpaceMixin<Derived, 3>::operator=(const KSpaceMixin<Derived, 3>& obj) -> This& {
         resize(obj.getDim());
         obj.assign(*this);
         return *this;
     }
 
     template<class Derived>
-    void FFTKSpace<Derived, 3>::invTransform(const Tensor auto& data) {
+    void KSpaceMixin<Derived, 3>::invTransform(const Tensor auto& data) {
         TensorBase::assert_assign(data);
         *this = data;
         Base::getDerived().invTransform();
     }
 
     template<class Derived>
-    void FFTKSpace<Derived, 3>::resize([[maybe_unused]] Index3D size) {
+    void KSpaceMixin<Derived, 3>::resize([[maybe_unused]] Index3D size) {
         assert(getDimX() == size[0]);
         assert(getDimY() == size[1]);
         assert(getDimZ() == size[2]);
     }
 
     template<class Derived>
-    __host__ __device__ auto FFTKSpace<Derived, 3>::getStrides() const noexcept {
+    __host__ __device__ auto KSpaceMixin<Derived, 3>::getStrides() const noexcept {
         const size_t dimY = getDimY();
         const size_t dimZ = getDimZ();
         return IndexType({dimY * dimZ, dimZ, 1});
     }
 
     template<class Derived>
-    __host__ __device__ auto FFTKSpace<Derived, 3>::data_handle(this auto&& self) noexcept {
+    __host__ __device__ auto KSpaceMixin<Derived, 3>::data_handle(this auto&& self) noexcept {
         return self.getDerived().asComplexBuffer();
     }
 
     template<class Derived>
-    __host__ __device__ consteval auto FFTKSpace<Derived, 3>::getStrideAtCompile() noexcept -> IndexType {
+    __host__ __device__ consteval auto KSpaceMixin<Derived, 3>::getStrideAtCompile() noexcept -> IndexType {
         return IndexType({Dynamic, Dynamic, 1});
     }
 }
 
 namespace Physica {
-    template<class T>
-    class Traits<FFTKSpace<T, 1>> {
-        static_assert(Traits<T>::Dim == 1, "[Error]: Inconsistent template param");
+    template<Scalar T>
+    class Traits<KSpaceMixin<FFT<T, 1>, 1>> {
     public:
-        using Derived = T;
-        using ScalarType = Traits<T>::ScalarType::ComplexType;
+        using Derived = FFT<T, 1>;
+        using ScalarType = T::ComplexType;
     };
 
-    template<class T>
-    class Traits<FFTKSpace<T, 2>> {
-        static_assert(Traits<T>::Dim == 2, "[Error]: Inconsistent template param");
+    template<Scalar T>
+    class Traits<KSpaceMixin<FFT<T, 2>, 2>> {
     public:
-        using Derived = T;
-        using ScalarType = Traits<T>::ScalarType::ComplexType;
+        using Derived = FFT<T, 2>;
+        using ScalarType = T::ComplexType;
     };
 
-    template<class T>
-    class Traits<FFTKSpace<T, 3>> {
-        static_assert(Traits<T>::Dim == 3, "[Error]: Inconsistent template param");
+    template<Scalar T>
+    class Traits<KSpaceMixin<FFT<T, 3>, 3>> {
     public:
-        using Derived = T;
-        using ScalarType = Traits<T>::ScalarType::ComplexType;
+        using Derived = FFT<T, 3>;
+        using ScalarType = T::ComplexType;
         constexpr static int NDim = 3;
     };
 }

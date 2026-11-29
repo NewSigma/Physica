@@ -29,7 +29,6 @@ target_include_directories(PhysicaCore PUBLIC
     $<BUILD_INTERFACE:${Physica_GENERATED_INCLUDE_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_link_libraries(PhysicaCore PUBLIC pthread)
-target_link_libraries(PhysicaCore PRIVATE FFTW3::fftw3 FFTW3::fftw3f)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES IntelLLVM)
     target_link_libraries(PhysicaCore PUBLIC IntelSYCL::SYCL_CXX)
@@ -48,6 +47,11 @@ endif()
 if(PHYSICA_CUDA)
     target_compile_definitions(PhysicaCore PUBLIC PHYSICA_CUDA)
     target_link_libraries(PhysicaCore PUBLIC CUDA::cudart CUDA::cublas CUDA::curand CUDA::cusolver CUDA::nvrtc cudss)
+endif()
+
+if(PHYSICA_FFTW)
+    target_compile_definitions(PhysicaCore PUBLIC PHYSICA_FFTW)
+    target_link_libraries(PhysicaCore PRIVATE FFTW3::fftw3 FFTW3::fftw3f)
 endif()
 
 if(PHYSICA_MKL)

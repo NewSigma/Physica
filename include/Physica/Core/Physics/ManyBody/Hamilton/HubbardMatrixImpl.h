@@ -15,7 +15,7 @@ namespace Physica {
             , hoppingT(hoppingT_)
             , repelU(repelU_)
             , repr(std::move(repr_))
-            , plan(NumSite, PlanFlag::Estimate) {
+            , plan(NumSite, FFTW::Estimate) {
         assert(Lattice::getNumSuperCellSite() == NumSite && "[Error]: Inconsistent site number");
         if constexpr (BC == BoundaryCond::TBC)
             phases = Lattice::template calcPhase<Tr>();

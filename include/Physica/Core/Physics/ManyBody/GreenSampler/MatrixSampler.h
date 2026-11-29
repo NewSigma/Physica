@@ -93,7 +93,7 @@ namespace Physica {
 
     template<Scalar T>
     auto MatrixSampler<T>::calcStructFactor() const -> MatrixND<Tr> {
-        FFT<T, Dim> fft(lattice.getSuperSize(), PlanFlag::Estimate);
+        FFT<T, Dim> fft(lattice.getSuperSize(), FFTW::Estimate);
         fft.getRSpace() = calcMean();
         fft.transform();
 

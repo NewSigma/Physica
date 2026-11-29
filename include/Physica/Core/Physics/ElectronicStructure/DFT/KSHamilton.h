@@ -76,8 +76,8 @@ namespace Physica {
         repLatt = cell.makeRepLattice();
         basisDim = BasisType::makeGridDim(cutEnergyPsi, repLatt);
         const Index3D fftDim = BasisType::makeGridDim(cutEnergyRho, repLatt);
-        fft_rho = FFT3D(fftDim, PlanFlag::Estimate);
-        fft_xc = FFT3D(fftDim, PlanFlag::Estimate);
+        fft_rho = FFT3D(fftDim, FFTW::Estimate);
+        fft_xc = FFT3D(fftDim, FFTW::Estimate);
         hamiltonH.resize(getNumBasis());
         makeKSpaceIonCoulomb();
     }

@@ -54,7 +54,7 @@ namespace Physica {
             : repLatt(std::move(repLatt_))
             , oldDensities(DIISBufferSize, dim)
             , residules(DIISBufferSize, dim)
-            , fft(dim, PlanFlag::Estimate)
+            , fft(dim, FFTW::Estimate)
             , mixIteration(0) {}
 
     template<Scalar T, bool isSpinPolarized>

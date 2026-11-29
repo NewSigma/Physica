@@ -1,104 +1,81 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2025 Weibo He
+ * SPDX-FileCopyrightText: 2020-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
 
-#include "ThreadGuardFFTW.h"
 #include "../FFT.h"
 
 namespace Physica {
     template<Scalar T>
-    FFT<T, 1>::FFT()
-            : forward_plan(nullptr)
-            , backward_plan(nullptr)
-            , buffer(nullptr)
-            , rSpaceSize(0)
-            , planFlag(PlanFlag::Measure) {}
-
-    template<Scalar T>
-    FFT<T, 1>::FFT(size_t rSpaceSize_)
-            : forward_plan(nullptr)
-            , backward_plan(nullptr)
-            , rSpaceSize(static_cast<int>(rSpaceSize_))
-            , planFlag(PlanFlag::Measure) {
-        assert(rSpaceSize_ <= static_cast<size_t>(std::numeric_limits<int>::max()));
-        buffer = static_cast<ComplexType*>(Internal::fftw_malloc(getKSpaceSize() * sizeof(ComplexType)));
+    FFT<T, 1>::FFT(size_t rSpaceSize_) : rSpaceSize(rSpaceSize_) {
+        buffer = FFTW::allocate(getKSpaceSize() * sizeof(Tc));
     }
 
     template<Scalar T>
-    FFT<T, 1>::FFT(size_t rSpaceSize_, PlanFlag planFlag_)
+    FFT<T, 1>::FFT(size_t rSpaceSize_, FFTW::Flag flag)
             : FFT(rSpaceSize_) {
-        planFlag = planFlag_;
-        initializePlan();
+        fftw = FFTW(std::span<const size_t>(&rSpaceSize, 1), buffer, isComplex(), flag, isSinglePrec());
     }
 
     template<Scalar T>
-    FFT<T, 1>::FFT(const VectorND<ScalarType>& data_, PlanFlag planFlag)
-            : FFT(data_.getLength(), planFlag) {
+    FFT<T, 1>::FFT(const VectorND<T>& data_, FFTW::Flag flag)
+            : FFT(data_.getLength(), flag) {
         transform(data_);
     }
 
     template<Scalar T>
-    FFT<T, 1>::FFT(const FFT& fft)
-            : forward_plan(nullptr)
-            , backward_plan(nullptr)
-            , buffer(static_cast<ComplexType*>(Internal::fftw_malloc(fft.rSpaceSize * sizeof(ComplexType))))
-            , rSpaceSize(fft.rSpaceSize)
-            , planFlag(fft.planFlag) {
-        initializePlan();
-    }
+    FFT<T, 1>::FFT(const FFT& fft) : FFT(fft.rSpaceSize, fft.fftw.getFlag()) {}
 
     template<Scalar T>
     FFT<T, 1>::FFT(FFT&& fft) noexcept
-            : forward_plan(fft.forward_plan)
-            , backward_plan(fft.backward_plan)
-            , buffer(fft.buffer)
-            , rSpaceSize(fft.rSpaceSize)
-            , planFlag(fft.planFlag) {
-        fft.forward_plan = FFTPlan(nullptr);
-        fft.backward_plan = FFTPlan(nullptr);
-        fft.buffer = nullptr;
-    }
+            : fftw(std::move(fft.fftw))
+            , buffer(std::exchange(fft.buffer, nullptr))
+            , rSpaceSize(fft.rSpaceSize) {}
 
     template<Scalar T>
     FFT<T, 1>::~FFT() noexcept {
-        std::unique_lock<std::mutex> locker(Internal::ThreadGuardFFTW::getInstance().globalMutex);
-        Internal::fftw_destroy_plan<isSinglePrec()>(forward_plan);
-        Internal::fftw_destroy_plan<isSinglePrec()>(backward_plan);
-        Internal::fftw_free(buffer);
+        FFTW::destroy(buffer);
     }
 
     template<Scalar T>
     void FFT<T, 1>::swap(FFT& __restrict fft) noexcept {
         assert(this != &fft && "[Error]: Self swap is likely a bug");
-        std::swap(forward_plan, fft.forward_plan);
-        std::swap(backward_plan, fft.backward_plan);
+        fftw.swap(fft.fftw);
         std::swap(buffer, fft.buffer);
         std::swap(rSpaceSize, fft.rSpaceSize);
-        std::swap(planFlag, fft.planFlag);
     }
 
     template<Scalar T>
-    FFT<T, 1>::RealType FFT<T, 1>::getRSpaceDelta(RealType kSpaceDelta) const noexcept {
-        return RealType(2 * M_PI) / (kSpaceDelta * getRSpaceSize());
+    FFT<T, 1>::Tr FFT<T, 1>::getRSpaceDelta(Tr kSpaceDelta) const noexcept {
+        return Tr(2 * M_PI) / (kSpaceDelta * getRSpaceSize());
     }
 
     template<Scalar T>
-    FFT<T, 1>::RealType FFT<T, 1>::getKSpaceDelta(RealType rSpaceDelta) const noexcept {
-        return RealType(2 * M_PI) / (rSpaceDelta * getRSpaceSize());
+    FFT<T, 1>::Tr FFT<T, 1>::getKSpaceDelta(Tr rSpaceDelta) const noexcept {
+        return Tr(2 * M_PI) / (rSpaceDelta * getRSpaceSize());
+    }
+
+    template<Scalar T>
+    __host__ __device__ auto&& FFT<T, 1>::getRSpace(this auto&& self) noexcept {
+        return static_cast<copy_cvref<decltype(self), RSpace>::type>(self);
+    }
+
+    template<Scalar T>
+    __host__ __device__ auto&& FFT<T, 1>::getKSpace(this auto&& self) noexcept {
+        return static_cast<copy_cvref<decltype(self), KSpace>::type>(self);
     }
 
     template<Scalar T>
     __host__ __device__ consteval bool FFT<T, 1>::isComplex() noexcept {
-        return Traits<This>::isComplex;
+        return Traits<T>::isComplex;
     }
 
     template<Scalar T>
     __host__ __device__ consteval bool FFT<T, 1>::isSinglePrec() noexcept {
-        return Traits<This>::isSinglePrec;
+        return std::is_same<typename Traits<T>::MachineType, float>::value;
     }
 
     template<Scalar T>
@@ -117,146 +94,108 @@ namespace Physica {
 
     template<Scalar T>
     void FFT<T, 1>::transform(const This& planProvider, This& bufferProvider) {
-        const auto forward_plan = planProvider.forward_plan;
-        const auto buffer = bufferProvider.buffer;
-        assert(forward_plan != FFTPlan(nullptr) && "[Error]: Bad plan provider or working on a empry fft");
+        assert(!planProvider.fftw.empty() && "[Error]: Bad plan provider or working on a empry fft");
         assert(planProvider.getRSpaceSize() == bufferProvider.getRSpaceSize());
         assert(planProvider.getKSpaceSize() == bufferProvider.getKSpaceSize());
-        if constexpr (isComplex())
-            Internal::fftw_execute_dft<isSinglePrec()>(forward_plan, buffer);
-        else
-            Internal::fftw_execute_dft_r2c<isSinglePrec()>(forward_plan, buffer);
+        planProvider.fftw.forward(bufferProvider.buffer);
     }
 
     template<Scalar T>
     void FFT<T, 1>::rawInvTransform(const This& planProvider, This& bufferProvider) {
-        const auto backward_plan = planProvider.backward_plan;
-        const auto buffer = bufferProvider.buffer;
-        assert(backward_plan != FFTPlan(nullptr));
+        assert(!planProvider.fftw.empty());
         assert(planProvider.getRSpaceSize() == bufferProvider.getRSpaceSize());
         assert(planProvider.getKSpaceSize() == bufferProvider.getKSpaceSize());
-        if constexpr (isComplex())
-            Internal::fftw_execute_dft<isSinglePrec()>(backward_plan, buffer);
-        else
-            Internal::fftw_execute_dft_c2r<isSinglePrec()>(backward_plan, buffer);
+        planProvider.fftw.backward(bufferProvider.buffer);
     }
 
     template<Scalar T>
     void FFT<T, 1>::invTransform(const This& planProvider, This& bufferProvider) {
         rawInvTransform(planProvider, bufferProvider);
-        const ScalarType factor = RealType(1.0 / planProvider.getRSpaceSize());
-        bufferProvider.getRSpace() *= factor;
+        bufferProvider.getRSpace() *= reciprocal(Tr(planProvider.getRSpaceSize()));
     }
 
     template<Scalar T>
-    void FFT<T, 1>::initializePlan() noexcept {
-        assert(forward_plan == FFTPlan(nullptr));
-        assert(backward_plan == FFTPlan(nullptr));
-        std::unique_lock<std::mutex> locker(Internal::ThreadGuardFFTW::getInstance().globalMutex);
-        const auto dims = Array<int, 1>::generate([this](size_t) { return rSpaceSize; });
-        if constexpr (isComplex()) {
-            forward_plan = Internal::fftw_plan_dft<isSinglePrec()>(1, dims.data(), buffer, true, planFlag);
-            backward_plan = Internal::fftw_plan_dft<isSinglePrec()>(1, dims.data(), buffer, false, planFlag);
-        }
-        else {
-            forward_plan = Internal::fftw_plan_dft_r2c<isSinglePrec()>(1, dims.data(), buffer, planFlag);
-            backward_plan = Internal::fftw_plan_dft_c2r<isSinglePrec()>(1, dims.data(), buffer, planFlag);
-        }
+    __host__ __device__ auto* FFT<T, 1>::asRealBuffer(this auto&& self) noexcept {
+        constexpr bool IsConst = std::is_const_v<std::remove_reference_t<decltype(self)>>;
+        using RetTy = std::conditional_t<IsConst, typename Tr::ConstPtrTy, typename Tr::PtrTy>;
+        return reinterpret_cast<RetTy>(self.buffer);
+    }
+
+    template<Scalar T>
+    __host__ __device__ auto* FFT<T, 1>::asComplexBuffer(this auto&& self) noexcept {
+        return reinterpret_cast<Tc*>(self.buffer);
     }
 
     template<Scalar T, size_t Dim>
-    FFT<T, Dim>::FFT()
-            : forward_plan(nullptr)
-            , backward_plan(nullptr)
-            , buffer(nullptr)
-            , rSpaceSize(Dim, 0)
-            , kSpaceSize(Dim, 0)
-            , planFlag(PlanFlag::Measure) {}
-
-    template<Scalar T, size_t Dim>
     FFT<T, Dim>::FFT(const Index<Dim>& rSpaceSize_)
-            : forward_plan(nullptr)
-            , backward_plan(nullptr)
-            , rSpaceSize(rSpaceSize_.getLength())
-            , planFlag(PlanFlag::Measure) {
+            : rSpaceSize(rSpaceSize_.getLength()) {
         assert(checkSize(rSpaceSize_));
         for (size_t i = 0; i < rSpaceSize_.getLength(); ++i)
             rSpaceSize[i] = static_cast<int>(rSpaceSize_[i]);
         kSpaceSize = rSizeToKSize(rSpaceSize);
-
-        buffer = static_cast<ComplexType*>(Internal::fftw_malloc(sumKSpaceSize(0) * sizeof(ComplexType)));
+        buffer = FFTW::allocate(sumKSpaceSize(0) * sizeof(Tc));
     }
 
     template<Scalar T, size_t Dim>
-    FFT<T, Dim>::FFT(const Index<Dim>& rSpaceSize_, PlanFlag planFlag_)
+    FFT<T, Dim>::FFT(const Index<Dim>& rSpaceSize_, FFTW::Flag flag)
             : FFT(rSpaceSize_) {
-        planFlag = planFlag_;
-        initializePlan();
+        fftw = FFTW(std::span<const size_t>(rSpaceSize.data(), getDim()), buffer, isComplex(), flag, isSinglePrec());
     }
 
     template<Scalar T, size_t Dim>
-    FFT<T, Dim>::FFT(const FFT& fft)
-            : forward_plan(nullptr)
-            , backward_plan(nullptr)
-            , buffer(static_cast<ComplexType*>(Internal::fftw_malloc(fft.sumKSpaceSize(0) * sizeof(ComplexType))))
-            , rSpaceSize(fft.rSpaceSize)
-            , kSpaceSize(fft.kSpaceSize)
-            , planFlag(fft.planFlag) {
-        initializePlan();
-    }
+    FFT<T, Dim>::FFT(const FFT& fft) : FFT(fft.rSpaceSize, fft.fftw.getFlag()) {}
 
     template<Scalar T, size_t Dim>
     FFT<T, Dim>::FFT(FFT&& fft) noexcept
-            : forward_plan(fft.forward_plan)
-            , backward_plan(fft.backward_plan)
-            , buffer(fft.buffer)
+            : fftw(std::move(fft.fftw))
+            , buffer(std::exchange(fft.buffer, nullptr))
             , rSpaceSize(std::move(fft.rSpaceSize))
-            , kSpaceSize(std::move(fft.kSpaceSize))
-            , planFlag(fft.planFlag) {
-        fft.forward_plan = FFTPlan(nullptr);
-        fft.backward_plan = FFTPlan(nullptr);
-        fft.buffer = nullptr;
-    }
+            , kSpaceSize(std::move(fft.kSpaceSize)) {}
 
     template<Scalar T, size_t Dim>
     FFT<T, Dim>::~FFT() noexcept {
-        std::unique_lock<std::mutex> locker(Internal::ThreadGuardFFTW::getInstance().globalMutex);
-        Internal::fftw_destroy_plan<isSinglePrec()>(forward_plan);
-        Internal::fftw_destroy_plan<isSinglePrec()>(backward_plan);
-        Internal::fftw_free(buffer);
+        FFTW::destroy(buffer);
     }
 
     template<Scalar T, size_t Dim>
     void FFT<T, Dim>::swap(FFT& __restrict fft) noexcept {
         assert(this != &fft && "[Error]: Self swap is likely a bug");
-        std::swap(forward_plan, fft.forward_plan);
-        std::swap(backward_plan, fft.backward_plan);
+        fftw.swap(fft.fftw);
         std::swap(buffer, fft.buffer);
         rSpaceSize.swap(fft.rSpaceSize);
         kSpaceSize.swap(fft.kSpaceSize);
-        std::swap(planFlag, fft.planFlag);
     }
 
     template<Scalar T, size_t Dim>
-    FFT<T, Dim>::RealType FFT<T, Dim>::getRSpaceDelta(
-            RealType kSpaceDelta, unsigned int dim) const noexcept{
-        return RealType(2 * M_PI) / (kSpaceDelta * getRSpaceSize()[dim]);
+    FFT<T, Dim>::Tr FFT<T, Dim>::getRSpaceDelta(
+            Tr kSpaceDelta, unsigned int dim) const noexcept{
+        return Tr(2 * M_PI) / (kSpaceDelta * getRSpaceSize()[dim]);
     }
 
     template<Scalar T, size_t Dim>
-    FFT<T, Dim>::RealType FFT<T, Dim>::getKSpaceDelta(
-            RealType rSpaceDelta, unsigned int dim) const noexcept {
-        return RealType(2 * M_PI) / (rSpaceDelta * getRSpaceSize()[dim]);
+    FFT<T, Dim>::Tr FFT<T, Dim>::getKSpaceDelta(
+            Tr rSpaceDelta, unsigned int dim) const noexcept {
+        return Tr(2 * M_PI) / (rSpaceDelta * getRSpaceSize()[dim]);
+    }
+
+    template<Scalar T, size_t Dim>
+    __host__ __device__ auto&& FFT<T, Dim>::getRSpace(this auto&& self) noexcept {
+        return static_cast<copy_cvref<decltype(self), RSpaceType>::type>(self);
+    }
+
+    template<Scalar T, size_t Dim>
+    __host__ __device__ auto&& FFT<T, Dim>::getKSpace(this auto&& self) noexcept {
+        return static_cast<copy_cvref<decltype(self), KSpaceType>::type>(self);
     }
 
     template<Scalar T, size_t Dim>
     __host__ __device__ consteval bool FFT<T, Dim>::isComplex() noexcept {
-        return Traits<This>::isComplex;
+        return Traits<T>::isComplex;
     }
 
     template<Scalar T, size_t Dim>
     __host__ __device__ consteval bool FFT<T, Dim>::isSinglePrec() noexcept {
-        return Traits<This>::isSinglePrec;
+        return std::is_same<typename Traits<T>::MachineType, float>::value;
     }
 
     template<Scalar T, size_t Dim>
@@ -276,96 +215,24 @@ namespace Physica {
 
     template<Scalar T, size_t Dim>
     void FFT<T, Dim>::transform(const This& planProvider, This& bufferProvider) {
-        const auto forward_plan = planProvider.forward_plan;
-        const auto buffer = bufferProvider.buffer;
-        assert(forward_plan != FFTPlan(nullptr) && "[Error]: Bad plan provider or working on a empry fft");
+        assert(!planProvider.fftw.empty() && "[Error]: Bad plan provider or working on a empry fft");
         assert(planProvider.getRSpaceSize() == bufferProvider.getRSpaceSize());
         assert(planProvider.getKSpaceSize() == bufferProvider.getKSpaceSize());
-        if constexpr (isComplex())
-            Internal::fftw_execute_dft<isSinglePrec()>(forward_plan, buffer);
-        else
-            Internal::fftw_execute_dft_r2c<isSinglePrec()>(forward_plan, buffer);
+        planProvider.fftw.forward(bufferProvider.buffer);
     }
 
     template<Scalar T, size_t Dim>
     void FFT<T, Dim>::rawInvTransform(const This& planProvider, This& bufferProvider) {
-        const auto backward_plan = planProvider.backward_plan;
-        const auto buffer = bufferProvider.buffer;
-        assert(backward_plan != FFTPlan(nullptr));
+        assert(!planProvider.fftw.empty());
         assert(planProvider.getRSpaceSize() == bufferProvider.getRSpaceSize());
         assert(planProvider.getKSpaceSize() == bufferProvider.getKSpaceSize());
-        if constexpr (isComplex())
-            Internal::fftw_execute_dft<isSinglePrec()>(backward_plan, buffer);
-        else
-            Internal::fftw_execute_dft_c2r<isSinglePrec()>(backward_plan, buffer);
+        planProvider.fftw.backward(bufferProvider.buffer);
     }
 
     template<Scalar T, size_t Dim>
     void FFT<T, Dim>::invTransform(const This& planProvider, This& bufferProvider) {
         rawInvTransform(planProvider, bufferProvider);
-        const ScalarType factor = RealType(1.0 / planProvider.sumRSpaceSize(0));
-        bufferProvider.getRSpace() *= factor;
-    }
-
-    template<Scalar T, size_t Dim>
-    void FFT<T, Dim>::initializePlan() noexcept {
-        assert(forward_plan == FFTPlan(nullptr));
-        assert(backward_plan == FFTPlan(nullptr));
-        std::unique_lock<std::mutex> locker(Internal::ThreadGuardFFTW::getInstance().globalMutex);
-        forward_plan = makeForwardPlan();
-        backward_plan = makeBackwardPlan();
-    }
-
-    template<Scalar T, size_t Dim>
-    FFTPlan FFT<T, Dim>::makeForwardPlan() {
-        if constexpr (Dim == 2) {
-            const auto dims = Array<int, 2>::generate([this](size_t i) { return static_cast<int>(rSpaceSize[i]); });
-            if constexpr (isComplex())
-                return Internal::fftw_plan_dft<isSinglePrec()>(2, dims.data(), buffer, true, PlanFlag::Estimate);
-            else
-                return Internal::fftw_plan_dft_r2c<isSinglePrec()>(2, dims.data(), buffer, PlanFlag::Estimate);
-        }
-        else if constexpr (Dim == 3) {
-            const auto dims = Array<int, 3>::generate([this](size_t i) { return static_cast<int>(rSpaceSize[i]); });
-            if constexpr (isComplex())
-                return Internal::fftw_plan_dft<isSinglePrec()>(3, dims.data(), buffer, true, PlanFlag::Estimate);
-            else
-                return Internal::fftw_plan_dft_r2c<isSinglePrec()>(3, dims.data(), buffer, PlanFlag::Estimate);
-        }
-        else {
-            const int rank = static_cast<int>(getDim());
-            const auto dims = Array<int, Dynamic>::generate([this](size_t i) { return static_cast<int>(rSpaceSize[i]); }, getDim());
-            if constexpr (isComplex())
-                return Internal::fftw_plan_dft<isSinglePrec()>(rank, dims.data(), buffer, true, PlanFlag::Estimate);
-            else
-                return Internal::fftw_plan_dft_r2c<isSinglePrec()>(rank, dims.data(), buffer, PlanFlag::Estimate);
-        }
-    }
-
-    template<Scalar T, size_t Dim>
-    FFTPlan FFT<T, Dim>::makeBackwardPlan() {
-        if constexpr (Dim == 2) {
-            const auto dims = Array<int, 2>::generate([this](size_t i) { return static_cast<int>(rSpaceSize[i]); });
-            if constexpr (isComplex())
-                return Internal::fftw_plan_dft<isSinglePrec()>(2, dims.data(), buffer, false, PlanFlag::Estimate);
-            else
-                return Internal::fftw_plan_dft_c2r<isSinglePrec()>(2, dims.data(), buffer, PlanFlag::Estimate);
-        }
-        else if constexpr (Dim == 3) {
-            const auto dims = Array<int, 3>::generate([this](size_t i) { return static_cast<int>(rSpaceSize[i]); });
-            if constexpr (isComplex())
-                return Internal::fftw_plan_dft<isSinglePrec()>(3, dims.data(), buffer, false, PlanFlag::Estimate);
-            else
-                return Internal::fftw_plan_dft_c2r<isSinglePrec()>(3, dims.data(), buffer, PlanFlag::Estimate);
-        }
-        else {
-            const int rank = static_cast<int>(getDim());
-            const auto dims = Array<int, Dynamic>::generate([this](size_t i) { return static_cast<int>(rSpaceSize[i]); }, getDim());
-            if constexpr (isComplex())
-                return Internal::fftw_plan_dft<isSinglePrec()>(rank, dims.data(), buffer, false, PlanFlag::Estimate);
-            else
-                return Internal::fftw_plan_dft_c2r<isSinglePrec()>(rank, dims.data(), buffer, PlanFlag::Estimate);
-        }
+        bufferProvider.getRSpace() *= reciprocal(Tr(planProvider.sumRSpaceSize(0)));
     }
 
     template<Scalar T, size_t Dim>
@@ -430,6 +297,18 @@ namespace Physica {
             }
         }
         return result;
+    }
+
+    template<Scalar T, size_t Dim>
+    __host__ __device__ auto* FFT<T, Dim>::asRealBuffer(this auto&& self) noexcept {
+        constexpr bool IsConst = std::is_const_v<std::remove_reference_t<decltype(self)>>;
+        using RetTy = std::conditional_t<IsConst, typename Tr::ConstPtrTy, typename Tr::PtrTy>;
+        return reinterpret_cast<RetTy>(self.buffer);
+    }
+
+    template<Scalar T, size_t Dim>
+    __host__ __device__ auto* FFT<T, Dim>::asComplexBuffer(this auto&& self) noexcept {
+        return reinterpret_cast<Tc*>(self.buffer);
     }
 
     template<Scalar T, size_t Dim>

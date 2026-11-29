@@ -21,7 +21,7 @@ namespace Physica {
             T temperatureT_,
             T timeStep_)
             : cell(std::move(cell_))
-            , fftContract(numContract, PlanFlag::Estimate) {
+            , fftContract(numContract, FFTW::Estimate) {
         assert(0 < numContract && numContract <= numReplica);
         assert(NumReplica == Dynamic || NumReplica == numReplica);
         ringPolymer = RingPolymerType(cell, numReplica);

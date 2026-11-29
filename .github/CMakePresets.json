@@ -20,6 +20,7 @@
         "CMAKE_CXX_FLAGS": "-Werror -mrdseed",
         "PHYSICA_ARCH": "x86-64-v3",
         "PHYSICA_CCACHE": "ON",
+        "PHYSICA_FFTW": "ON",
         "BUILD_BENCHMARKS": "ON",
         "BUILD_TESTS": "ON",
         "CacheSizeL1D": "32768",

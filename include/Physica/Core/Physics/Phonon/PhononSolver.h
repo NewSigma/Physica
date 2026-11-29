@@ -98,7 +98,7 @@ namespace Physica {
         assert(maxIteration > 0 && "[Error]: Zero max iteration does nothing");
         const size_t unitCellDOF = getUnitCellDOF();
         const Index3D kSize = getForceConstantsGridSize();
-        FFT3D fft(superSize, PlanFlag::Estimate);
+        FFT3D fft(superSize, FFTW::Estimate);
         auto rSpace = fft.getRSpace().flatten();
         auto kSpace = fft.getKSpace().flatten();
 
@@ -208,7 +208,7 @@ namespace Physica {
         const size_t unitCellDOF = getUnitCellDOF();
         const Index3D kSize = getForceConstantsGridSize();
         KSpaceFCGrid kSpaceGrid(kSize[0], kSize[1], kSize[2], unitCellDOF, unitCellDOF);
-        FFT3D fft(superSize, PlanFlag::Estimate);
+        FFT3D fft(superSize, FFTW::Estimate);
         for (size_t major = 0; major < unitCellDOF; ++major) {
             for (size_t minor = 0; minor < unitCellDOF; ++minor) {
                 fft.getRSpace().forND([major, minor, &rSpaceGrid](T& elem, Index3D index) {
@@ -228,7 +228,7 @@ namespace Physica {
     auto PhononSolver<T>::interpolatePoint(Vector3D<T> qPoint, const KSpaceFCGrid& forceConstants) const -> KSpaceFCMat {
         const Vector3D<T> qVector = unitCell.makeRepLattice().transpose() * qPoint;
         const size_t unitCellDOF = getUnitCellDOF();
-        FFT3D fft(superSize, PlanFlag::Estimate);
+        FFT3D fft(superSize, FFTW::Estimate);
         KSpaceFCMat result(unitCellDOF, unitCellDOF);
         for (size_t major = 0; major < unitCellDOF; ++major) {
             for (size_t minor = major; minor < unitCellDOF; ++minor) {

@@ -28,7 +28,7 @@ namespace {
             for (size_t j = 0; j < N2; ++j)
                 data[i, j] = T(sin(T(2 * i) * MathConst<T>::pi * freq1 * deltaX) + cos(T(2 * j) * MathConst<T>::pi * freq2 * deltaY) * 2);
 
-        FFT<T, 2> fft({N1, N2}, PlanFlag::Estimate);
+        FFT<T, 2> fft({N1, N2}, FFTW::Estimate);
         fft.transform(data);
         /* Test freq */ {
             const T deltaFreq1 = fft.getKSpaceDelta(deltaX, 0) / (MathConst<T>::pi * 2);
@@ -73,7 +73,7 @@ namespace {
         }
         VectorND<dcfloat> answer{};
         /* Make answer */ {
-            FFT<T> fft(N, PlanFlag::Estimate);
+            FFT<T> fft(N, FFTW::Estimate);
             fft.getRSpace() = values;
             fft.transform();
             VectorND<Tc> k_values = fft.getKSpace();
@@ -86,7 +86,7 @@ namespace {
             for (size_t i = 0; i < answer.getLength(); ++i)
                 answer[i] = dcfloat(k_values[i], k_grads[i]);
         }
-        FFT<dfloat> fft(N, PlanFlag::Estimate);
+        FFT<dfloat> fft(N, FFTW::Estimate);
         /* Test transform */ {
             fft.getRSpace() = data;
             fft.transform();
@@ -119,7 +119,7 @@ int main() {
                 data[i] = sin(T(2 * M_PI * freq1) * x) + sin(T(2 * M_PI * freq2) * x) * 2;
             }
         }
-        FFT<T> fft(data, PlanFlag::Measure);
+        FFT<T> fft(data, FFTW::Measure);
         const VectorND<T> intense = fft.getKSpace().norms();
 
         /* Parseval theorem */ {
@@ -157,7 +157,7 @@ int main() {
                 data[i] = sin(T(2 * M_PI * freq1) * x) + sin(T(2 * M_PI * freq2) * x) * 2;
             }
         }
-        FFT<Tc> fft(data, PlanFlag::Estimate);
+        FFT<Tc> fft(data, FFTW::Estimate);
         VectorND<Tc> trans(N);
         for (size_t i = 0; i < N; ++i) {
             Tc temp(0);

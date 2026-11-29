@@ -48,7 +48,7 @@ namespace Physica {
 
     template<Scalar T>
     Correlation<T>::Correlation(size_t numStep)
-            : fft(numStep * 2, PlanFlag::Estimate)
+            : fft(numStep * 2, FFTW::Estimate)
             , corr(numStep, 0)
             , cross(numStep, 0) {
         assert(numStep > 1 && "[Error]: Invalid step number");

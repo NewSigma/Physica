@@ -36,7 +36,11 @@ namespace Physica {
         using IndexType = Index<NDim>;
     protected:
         using T = ScalarType;
+        using Tr = T::RealType;
         using Tv = T::ValueType;
+        using Trv = Tr::ValueType;
+        using Tc = T::ComplexType;
+        using Tcv = Tc::ValueType;
     public:
         ~RValueTensor() = default;
         /* Operators */

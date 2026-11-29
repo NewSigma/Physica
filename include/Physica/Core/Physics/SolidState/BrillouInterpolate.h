@@ -118,7 +118,7 @@ namespace Physica {
         const bool useNormalFFT = dataDim[0] == getBaseDim()[0] && dataDim[1] == getBaseDim()[1] && dataDim[2] == getBaseDim()[2];
         if (useNormalFFT) {
             dataDim = data.getShape();
-            FFT<Tc, 3> fft(dataDim, PlanFlag::Estimate);
+            FFT<Tc, 3> fft(dataDim, FFTW::Estimate);
             fft.getKSpace() = data;
             fft.invTransform();
             baseCoeff = fft.getRSpace();
@@ -131,7 +131,7 @@ namespace Physica {
                 const VectorND<Tc> ones(lu.getOrder(), Tc(1));
                 solverBuffer = lu.inv() * ones;
             }
-            FFT<Tc, 3> fft(dataDim, PlanFlag::Estimate);
+            FFT<Tc, 3> fft(dataDim, FFTW::Estimate);
             auto lambdas = fft.getKSpace().flatten();
             lambdas = lu.inv() * data.flatten();
 

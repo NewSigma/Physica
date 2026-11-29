@@ -27,6 +27,8 @@ namespace Physica {
         using Tr = T::RealType;
         using Tv = T::ValueType;
         using Trv = Tr::ValueType;
+        using Tc = T::ComplexType;
+        using Tcv = Tc::ValueType;
     public:
         ~device_obj() = default;
         /* Operators */

@@ -1,18 +1,19 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2025 Weibo He
+ * SPDX-FileCopyrightText: 2020-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
 
+#include <span>
 #include "Physica/Core/Math/Algebra/LinearAlgebra/IndexVar/Index.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DenseVector.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/MatrixImpl/CompactMatrix.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Tensor/TensorImpl/LValueTensor.h"
-#include "FFTW.h"
-#include "FFTImpl/FFTRSpace.h"
-#include "FFTImpl/FFTKSpace.h"
+#include "FFTImpl/FFTW.h"
+#include "FFTImpl/RSpaceMixin.h"
+#include "FFTImpl/KSpaceMixin.h"
 
 namespace Physica {
     template<Scalar, size_t Dim = 1> class FFT;
@@ -21,52 +22,45 @@ namespace Physica {
      */
     template<Scalar T>
     class FFT<T, 1>
-            : public FFTRSpace<FFT<T, 1>, 1>
-            , public FFTKSpace<FFT<T, 1>, 1> {
+            : public RSpaceMixin<FFT<T, 1>, 1>
+            , public KSpaceMixin<FFT<T, 1>, 1> {
         static_assert(!T::isDiffable(), "[Error]: Header of differentiable fft should be included");
         using This = FFT<T, 1>;
-        using MachineType = Traits<This>::MachineType;
-        using RealType = Traits<This>::RealType;
-        using ComplexType = Traits<This>::ComplexType;
     public:
-        using RSpaceType = FFTRSpace<This, 1>;
-        using KSpaceType = FFTKSpace<This, 1>;
+        using RSpace = RSpaceMixin<This, 1>;
+        using KSpace = KSpaceMixin<This, 1>;
 
-        using ScalarType = RSpaceType::ScalarType;
+        using typename RSpace::Tr;
+        using typename RSpace::Tc;
     private:
-        FFTPlan forward_plan;
-        FFTPlan backward_plan;
-        ComplexType* buffer;
-        int rSpaceSize;
-        PlanFlag planFlag;
+        FFTW fftw;
+        void* buffer = nullptr;
+        size_t rSpaceSize;
     public:
-        FFT();
-        FFT(size_t rSpaceSize_, PlanFlag planFlag);
-        FFT(const VectorND<ScalarType>& data, PlanFlag planFlag);
+        FFT() = default;
+        FFT(size_t rSpaceSize_, FFTW::Flag flag);
+        FFT(const VectorND<T>& data, FFTW::Flag flag);
         FFT(const FFT& fft);
         FFT(FFT&& fft) noexcept;
         ~FFT() noexcept;
         /* Operators */
         FFT& operator=(FFT obj) noexcept { swap(obj); return *this; }
         /* Operations */
-        using RSpaceType::transform;
-        using KSpaceType::invTransform;
+        using RSpace::transform;
+        using KSpace::invTransform;
         void transform() { transform(*this, *this); }
         void rawInvTransform() { rawInvTransform(*this, *this); }
         void invTransform() { invTransform(*this, *this); }
         void swap(FFT& __restrict fft) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr static size_t getDim() { return 1; }
-        [[nodiscard]] __host__ __device__ ComplexType* getBuffer() { return buffer; }
-        [[nodiscard]] __host__ __device__ const ComplexType* getBuffer() const { return buffer; }
+        [[nodiscard]] __host__ __device__ auto* getBuffer(this auto&& self) noexcept { return self.asComplexBuffer(); }
         [[nodiscard]] __host__ __device__ size_t getRSpaceSize() const noexcept { return rSpaceSize; }
         [[nodiscard]] __host__ __device__ size_t getKSpaceSize() const noexcept { return getKSpace().getSize(); }
-        [[nodiscard]] RealType getRSpaceDelta(RealType kSpaceDelta) const noexcept;
-        [[nodiscard]] RealType getKSpaceDelta(RealType rSpaceDelta) const noexcept;
-        [[nodiscard]] __host__ __device__ RSpaceType& getRSpace() { return *this; }
-        [[nodiscard]] __host__ __device__ KSpaceType& getKSpace() { return *this; }
-        [[nodiscard]] __host__ __device__ const RSpaceType& getRSpace() const { return *this; }
-        [[nodiscard]] __host__ __device__ const KSpaceType& getKSpace() const { return *this; }
+        [[nodiscard]] Tr getRSpaceDelta(Tr kSpaceDelta) const noexcept;
+        [[nodiscard]] Tr getKSpaceDelta(Tr rSpaceDelta) const noexcept;
+        [[nodiscard]] __host__ __device__ auto&& getRSpace(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ auto&& getKSpace(this auto&& self) noexcept;
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static bool isComplex() noexcept;
         [[nodiscard]] __host__ __device__ consteval static bool isSinglePrec() noexcept;
@@ -78,42 +72,34 @@ namespace Physica {
         static void invTransform(const This& planProvider, This& bufferProvider);
     private:
         FFT(size_t rSpaceSize_);
-        /* Operations */
-        void initializePlan() noexcept;
         /* Getters */
-        [[nodiscard, gnu::returns_nonnull]] __host__ __device__ RealType* asRealBuffer() noexcept { return reinterpret_cast<RealType*>(buffer); }
-        [[nodiscard, gnu::returns_nonnull]] __host__ __device__ ComplexType* asComplexBuffer() noexcept { return buffer; }
-        [[nodiscard, gnu::returns_nonnull]] __host__ __device__ const RealType* asRealBuffer() const noexcept { return reinterpret_cast<const RealType*>(buffer); }
-        [[nodiscard, gnu::returns_nonnull]] __host__ __device__ const ComplexType* asComplexBuffer() const noexcept { return buffer; }
+        [[nodiscard]] __host__ __device__ auto* asRealBuffer(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ auto* asComplexBuffer(this auto&& self) noexcept;
         /* Friends */
-        friend class FFTRSpace<This, 1>;
-        friend class FFTKSpace<This, 1>;
+        friend class RSpaceMixin<This, 1>;
+        friend class KSpaceMixin<This, 1>;
     };
 
     template<Scalar T, size_t Dim>
-    class FFT : public FFTRSpace<FFT<T, Dim>, Dim>
-              , public FFTKSpace<FFT<T, Dim>, Dim> {
+    class FFT : public RSpaceMixin<FFT<T, Dim>, Dim>
+              , public KSpaceMixin<FFT<T, Dim>, Dim> {
         static_assert(!T::isDiffable(), "[Error]: Not implemented");
         using This = FFT<T, Dim>;
-        using MachineType = Traits<This>::MachineType;
-        using RealType = Traits<This>::RealType;
-        using ComplexType = Traits<This>::ComplexType;
         using IndexArray = Index<Dim>;
     public:
-        using RSpaceType = FFTRSpace<This, Dim>;
-        using KSpaceType = FFTKSpace<This, Dim>;
+        using RSpaceType = RSpaceMixin<This, Dim>;
+        using KSpaceType = KSpaceMixin<This, Dim>;
 
-        using ScalarType = RSpaceType::ScalarType;
+        using typename RSpaceType::Tr;
+        using typename RSpaceType::Tc;
     private:
-        FFTPlan forward_plan;
-        FFTPlan backward_plan;
-        ComplexType* buffer;
+        FFTW fftw;
+        void* buffer = nullptr;
         IndexArray rSpaceSize;
         IndexArray kSpaceSize;
-        PlanFlag planFlag;
     public:
-        FFT();
-        FFT(const Index<Dim>& rSpaceSize_, PlanFlag planFlag_);
+        FFT() = default;
+        FFT(const Index<Dim>& rSpaceSize_, FFTW::Flag flag_);
         FFT(const FFT&);
         FFT(FFT&&) noexcept;
         ~FFT() noexcept;
@@ -128,16 +114,13 @@ namespace Physica {
         void swap(FFT& __restrict fft) noexcept;
         /* Getters */
         [[nodiscard]] size_t getDim() const noexcept { return Dim == Dynamic ? rSpaceSize.getLength() : Dim; }
-        [[nodiscard]] __host__ __device__ ComplexType* getBuffer() { return buffer; }
-        [[nodiscard]] __host__ __device__ const ComplexType* getBuffer() const { return buffer; }
+        [[nodiscard]] __host__ __device__ auto* getBuffer(this auto&& self) noexcept { return self.asComplexBuffer(); }
         [[nodiscard]] const auto& getRSpaceSize() const noexcept { return rSpaceSize; }
         [[nodiscard]] const auto& getKSpaceSize() const noexcept { return kSpaceSize; }
-        [[nodiscard]] RealType getRSpaceDelta(RealType kSpaceDelta, unsigned int dim) const noexcept;
-        [[nodiscard]] RealType getKSpaceDelta(RealType rSpaceDelta, unsigned int dim) const noexcept;
-        [[nodiscard]] __host__ __device__ RSpaceType& getRSpace() { return *this; }
-        [[nodiscard]] __host__ __device__ KSpaceType& getKSpace() { return *this; }
-        [[nodiscard]] __host__ __device__ const RSpaceType& getRSpace() const { return *this; }
-        [[nodiscard]] __host__ __device__ const KSpaceType& getKSpace() const { return *this; }
+        [[nodiscard]] Tr getRSpaceDelta(Tr kSpaceDelta, unsigned int dim) const noexcept;
+        [[nodiscard]] Tr getKSpaceDelta(Tr rSpaceDelta, unsigned int dim) const noexcept;
+        [[nodiscard]] __host__ __device__ auto&& getRSpace(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ auto&& getKSpace(this auto&& self) noexcept;
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static bool isComplex() noexcept;
         [[nodiscard]] __host__ __device__ consteval static bool isSinglePrec() noexcept;
@@ -149,44 +132,19 @@ namespace Physica {
     private:
         FFT(const Index<Dim>& rSpaceSize_);
         /* Operations */
-        void initializePlan() noexcept;
-        FFTPlan makeForwardPlan();
-        FFTPlan makeBackwardPlan();
         size_t sumRSpaceSize(size_t from_dim) const;
         size_t sumKSpaceSize(size_t from_dim) const;
         void normalizeIndexes(Array<ssize_t, Dim>& indexes) const;
         [[nodiscard]] size_t componentsSizeFrom(size_t dim) const;
         [[nodiscard]] Array<ssize_t, Dim> linearIndexToDim(size_t index) const;
         /* Getters */
-        [[nodiscard, gnu::returns_nonnull]] __host__ __device__ RealType* asRealBuffer() noexcept { return reinterpret_cast<RealType*>(buffer); }
-        [[nodiscard, gnu::returns_nonnull]] __host__ __device__ ComplexType* asComplexBuffer() noexcept { return buffer; }
-        [[nodiscard, gnu::returns_nonnull]] __host__ __device__ const RealType* asRealBuffer() const noexcept { return reinterpret_cast<const RealType*>(buffer); }
-        [[nodiscard, gnu::returns_nonnull]] __host__ __device__ const ComplexType* asComplexBuffer() const noexcept { return buffer; }
+        [[nodiscard]] __host__ __device__ auto* asRealBuffer(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ auto* asComplexBuffer(this auto&& self) noexcept;
         /* Static members */
         static bool checkSize(const Index<Dim>& rSpaceSize);
         /* Friends */
-        friend class FFTRSpace<This, Dim>;
-        friend class FFTKSpace<This, Dim>;
-    };
-}
-
-namespace Physica {
-    template<Scalar T, size_t dim>
-    class Traits<FFT<T, dim>> {
-    public :
-        using ScalarType = T;
-        using MachineType = ScalarType::MachineType;
-        using RealType = ScalarType::RealType;
-        using ComplexType = ScalarType::ComplexType;
-        constexpr static size_t Dim = dim;
-
-        constexpr static bool isComplex = T::isComplex();
-        constexpr static bool isDiffable = T::isDiffable();
-        constexpr static bool isSinglePrec = std::is_same<MachineType, float>::value;
-
-        static_assert(isDiffable || sizeof(RealType) == sizeof(MachineType), "[Error]: Invalid ScalarType");
-        static_assert(Dim <= 3U, "[Error]: Dimension higher than 3 should be declared as dynamic");
-        static_assert(Dim != 0, "[Error]: Not implemented");
+        friend class RSpaceMixin<This, Dim>;
+        friend class KSpaceMixin<This, Dim>;
     };
 }
 

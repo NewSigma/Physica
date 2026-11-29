@@ -12,38 +12,34 @@
 namespace Physica {
     template<Scalar T, DiffMode Mode>
     class FFT<Diff<T, Mode, 1>, 1>
-            : public FFTRSpace<FFT<Diff<T, Mode, 1>, 1>, 1>
-            , public FFTKSpace<FFT<Diff<T, Mode, 1>, 1>, 1> {
-        using ScalarType = Diff<T, Mode, 1>;
-        using This = FFT<ScalarType, 1>;
-        using RealType = Traits<This>::RealType;
-        using RealPtrTy = RealType::PtrTy;
-        using RealConstPtrTy = RealType::ConstPtrTy;
-        using ComplexType = Traits<This>::ComplexType;
-        using ComplexPtrTy = ComplexType::PtrTy;
-        using ComplexConstPtrTy = ComplexType::ConstPtrTy;
-        using RSpaceType = FFTRSpace<This, 1>;
-        using KSpaceType = FFTKSpace<This, 1>;
+            : public RSpaceMixin<FFT<Diff<T, Mode, 1>, 1>, 1>
+            , public KSpaceMixin<FFT<Diff<T, Mode, 1>, 1>, 1> {
+        using This = FFT<Diff<T, Mode, 1>, 1>;
+        using RSpace = RSpaceMixin<This, 1>;
+        using KSpace = KSpaceMixin<This, 1>;
+
+        using typename RSpace::Tr;
+        using typename RSpace::Tc;
     private:
         using PlainRealType = T::RealType;
         using PlainComplexType = T::ComplexType;
-        constexpr static bool isComplex = Traits<This>::isComplex;
+        constexpr static bool isComplex = Traits<T>::isComplex;
         using FFTType = FFT<typename std::conditional<isComplex, PlainComplexType, PlainRealType>::type, 1>;
 
         FFTType fft_impl;
-        VectorND<ComplexType> buffer;
+        VectorND<Tc> buffer;
     public:
         FFT();
-        FFT(size_t rSpaceSize, PlanFlag planFlag);
-        FFT(const VectorND<ScalarType>& data, PlanFlag planFlag);
+        FFT(size_t rSpaceSize, FFTW::Flag flag);
+        FFT(const VectorND<Diff<T, Mode, 1>>& data, FFTW::Flag flag);
         FFT(const FFT& fft) = default;
         FFT(FFT&& fft) noexcept = default;
         ~FFT() = default;
         /* Operators */
         FFT& operator=(FFT obj) noexcept { swap(obj); return *this; }
         /* Operations */
-        using RSpaceType::transform;
-        using KSpaceType::invTransform;
+        using RSpace::transform;
+        using KSpace::invTransform;
         void transform() { transform(*this, *this); }
         void invTransform() { invTransform(*this, *this); }
         void swap(FFT& __restrict obj) noexcept;
@@ -51,12 +47,10 @@ namespace Physica {
         [[nodiscard]] constexpr static size_t getDim() { return 1; }
         [[nodiscard]] size_t getRSpaceSize() const noexcept { return fft_impl.getRSpaceSize(); }
         [[nodiscard]] size_t getKSpaceSize() const noexcept { return getKSpace().getSize(); }
-        [[nodiscard]] RealType getRSpaceDelta() const noexcept { return fft_impl.getRSpaceDelta(); }
-        [[nodiscard]] RealType getKSpaceDelta() const noexcept { return getKSpace().getDelta(); }
-        [[nodiscard]] RSpaceType& getRSpace() { return *this; }
-        [[nodiscard]] KSpaceType& getKSpace() { return *this; }
-        [[nodiscard]] const RSpaceType& getRSpace() const { return *this; }
-        [[nodiscard]] const KSpaceType& getKSpace() const { return *this; }
+        [[nodiscard]] Tr getRSpaceDelta() const noexcept { return fft_impl.getRSpaceDelta(); }
+        [[nodiscard]] Tr getKSpaceDelta() const noexcept { return getKSpace().getDelta(); }
+        [[nodiscard]] auto&& getRSpace(this auto&& self) noexcept;
+        [[nodiscard]] auto&& getKSpace(this auto&& self) noexcept;
         /* Static members */
         [[nodiscard]] static This makeEmptyFFT(size_t rSpaceSize);
         template<std::integral IndexType>
@@ -66,28 +60,26 @@ namespace Physica {
     private:
         FFT(size_t rSpaceSize);
         /* Getters */
-        [[nodiscard]] RealPtrTy asRealBuffer();
-        [[nodiscard]] RealConstPtrTy asRealBuffer() const;
-        [[nodiscard]] ComplexPtrTy asComplexBuffer();
-        [[nodiscard]] ComplexConstPtrTy asComplexBuffer() const;
+        [[nodiscard]] auto asRealBuffer(this auto&& self) noexcept;
+        [[nodiscard]] auto asComplexBuffer(this auto&& self) noexcept;
         /* Frients */
-        friend class FFTRSpace<This, 1>;
-        friend class FFTKSpace<This, 1>;
+        friend class RSpaceMixin<This, 1>;
+        friend class KSpaceMixin<This, 1>;
     };
 
     template<Scalar T, DiffMode Mode>
     FFT<Diff<T, Mode, 1>, 1>::FFT() : fft_impl(), buffer() {}
 
     template<Scalar T, DiffMode Mode>
-    FFT<Diff<T, Mode, 1>, 1>::FFT(size_t rSpaceSize, PlanFlag planFlag)
-            : fft_impl(rSpaceSize, planFlag) {
+    FFT<Diff<T, Mode, 1>, 1>::FFT(size_t rSpaceSize, FFTW::Flag flag)
+            : fft_impl(rSpaceSize, flag) {
         buffer.resize(getKSpaceSize());
     }
 
     template<Scalar T, DiffMode Mode>
-    FFT<Diff<T, Mode, 1>, 1>::FFT(const VectorND<ScalarType>& data, PlanFlag planFlag)
-            : FFT(data.getLength(), planFlag) {
-        RSpaceType::transform(data);
+    FFT<Diff<T, Mode, 1>, 1>::FFT(const VectorND<Diff<T, Mode, 1>>& data, FFTW::Flag flag)
+            : FFT(data.getLength(), flag) {
+        RSpace::transform(data);
     }
 
     template<Scalar T, DiffMode Mode>
@@ -101,6 +93,16 @@ namespace Physica {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
         fft_impl.swap(obj.fft_impl);
         buffer.swap(obj.buffer);
+    }
+
+    template<Scalar T, DiffMode Mode>
+    auto&& FFT<Diff<T, Mode, 1>, 1>::getRSpace(this auto&& self) noexcept {
+        return static_cast<copy_cvref<decltype(self), RSpace>::type>(self);
+    }
+
+    template<Scalar T, DiffMode Mode>
+    auto&& FFT<Diff<T, Mode, 1>, 1>::getKSpace(this auto&& self) noexcept {
+        return static_cast<copy_cvref<decltype(self), KSpace>::type>(self);
     }
 
     template<Scalar T, DiffMode Mode>
@@ -124,7 +126,7 @@ namespace Physica {
         auto& kSpace = bufferProvider.getKSpace();
         if constexpr (isComplex) {
             for (size_t i = 0; i < rSpaceSize; ++i) {
-                ComplexType& buffer_temp = rSpace[i];
+                Tc& buffer_temp = rSpace[i];
                 PlainComplexType& plan_temp = rSpaceImpl[i];
                 buffer_temp.value() = plan_temp;
                 plan_temp = buffer_temp.grad();
@@ -162,7 +164,7 @@ namespace Physica {
         auto& rSpace = bufferProvider.getRSpace();
         if constexpr (isComplex) {
             for (size_t i = 0; i < rSpaceSize; ++i) {
-                ComplexType& buffer_temp = rSpace[i];
+                Tc& buffer_temp = rSpace[i];
                 PlainComplexType& plan_temp = rSpaceImpl[i];
                 buffer_temp.value() = plan_temp;
                 plan_temp = buffer_temp.grad();
@@ -185,22 +187,14 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode>
-    auto FFT<Diff<T, Mode, 1>, 1>::asRealBuffer() -> RealPtrTy {
-        return RealPtrTy(buffer.data());
+    auto FFT<Diff<T, Mode, 1>, 1>::asRealBuffer(this auto&& self) noexcept {
+        constexpr bool IsConst = std::is_const_v<std::remove_reference_t<decltype(self)>>;
+        using RetTy = std::conditional_t<IsConst, typename Tr::ConstPtrTy, typename Tr::PtrTy>;
+        return RetTy(self.buffer.data());
     }
 
     template<Scalar T, DiffMode Mode>
-    auto FFT<Diff<T, Mode, 1>, 1>::asRealBuffer() const -> RealConstPtrTy {
-        return const_cast<This&>(*this).asRealBuffer();
-    }
-
-    template<Scalar T, DiffMode Mode>
-    auto FFT<Diff<T, Mode, 1>, 1>::asComplexBuffer() -> ComplexPtrTy {
-        return buffer.data();
-    }
-
-    template<Scalar T, DiffMode Mode>
-    auto FFT<Diff<T, Mode, 1>, 1>::asComplexBuffer() const -> ComplexConstPtrTy {
-        return const_cast<This&>(*this).asComplexBuffer();
+    auto FFT<Diff<T, Mode, 1>, 1>::asComplexBuffer(this auto&& self) noexcept {
+        return self.buffer.data();
     }
 }
