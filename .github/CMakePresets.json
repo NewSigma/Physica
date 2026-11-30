@@ -41,6 +41,19 @@
       }
     },
     {
+      "name": "gcc",
+      "hidden": true,
+      "displayName": "GCC",
+      "description": "GCC toolchain",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc-14",
+        "CMAKE_CXX_COMPILER": "g++-14",
+        "CMAKE_LINKER_TYPE": "DEFAULT",
+        "CMAKE_C_FLAGS_DEBUG": "-g1",
+        "CMAKE_CXX_FLAGS_DEBUG": "-g1"
+      }
+    },
+    {
       "name": "minimal",
       "inherits": "base",
       "displayName": "Minimal",
@@ -50,6 +63,11 @@
       "name": "minimal-libcxx",
       "inherits": [ "libcxx", "minimal" ],
       "displayName": "Minimal-libc++"
+    },
+    {
+      "name": "minimal-gcc",
+      "inherits": [ "gcc", "minimal" ],
+      "displayName": "Minimal-GCC"
     },
     {
       "name": "full",
@@ -89,6 +107,10 @@
     {
       "name": "minimal-libcxx",
       "configurePreset": "minimal-libcxx"
+    },
+    {
+      "name": "minimal-gcc",
+      "configurePreset": "minimal-gcc"
     },
     {
       "name": "full",

@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 
 # AGENTS.md
 
-1. Follow `doc/StyleGuide.md` for all code you write or modify.
+1. Follow [style guide](doc/StyleGuide.md) for all code you write or modify.
 2. Prioritize reusing existing capabilities:
     - Search the `include/Physica` first. Reuse what you find there if it fits the requirement.
     - Only write a manual implementation when nothing in the library meets the need. In that case, add a comment at the implementation site: `// TODO: <what Physica lacks that forced this manual implementation>`

@@ -11,15 +11,12 @@ SPDX-License-Identifier: GFDL-1.3-no-invariants-or-later
 
 1. We adopt CMake as our building system:
 
-[CMake](https://cmake.org/) Refer CMakeLists.txt for version requirements  
+[CMake](https://cmake.org/) Refer [CMakeLists.txt](../CMakeLists.txt) for version requirements  
 
 2. A C++ compiler that support C++ 23, the following compilers are tested:
 
-[GCC](https://gcc.gnu.org/)  N/A (Bug 104177)  
-[clang](https://clang.llvm.org/) 
-[IntelLLVM](https://www.intel.cn/content/www/cn/zh/developer/tools/oneapi/dpc-compiler.html)
-
-See `.github/workflows/preset.yml` for detailed version requirements.
+[GCC](https://gcc.gnu.org/) 14  
+[clang](https://clang.llvm.org/) 23 (libstdc++ and libc++)  
 
 3. Addtional libraries:
 
@@ -35,17 +32,19 @@ See `.github/workflows/preset.yml` for detailed version requirements.
 [LLVM](https://llvm.org/) The same version as clang (Optional)  
 [vectorclass](https://github.com/vectorclass/version2) (Bundled)  
 
-See `.github/env/{minimal,full,cuda}.yml` for detailed version requirements. We recommend incrementally installing them according to your specific requirements.
+See [minimal requirements](../.github/env/minimal.yml), [full requirements](../.github/env/full.yml) and [cuda requirements](../.github/env/cuda.yml) for detailed version. We recommend incrementally installing them according to your specific requirements.
 
 4. Compile *Physica* using the following command:  
 
 ``` Bash
 mkdir -p /path/to/Physica/build
 cd /path/to/Physica/build
-cmake -DCMAKE_INSTALL_PREFIX=/path/to/install -DCMAKE_BUILD_TYPE=Release ../ # Note: Set CMake options as you need, refer to CMakeLists.txt for a full list of options
+cmake -DCMAKE_INSTALL_PREFIX=/path/to/install -DCMAKE_BUILD_TYPE=Release ../
 cmake --build .
 cmake --install .
 ```
+
+Note: Set CMake options as you need, refer to [CMakeLists.txt](../CMakeLists.txt) for a full list of options.  
 
 5. Test *Physica* using the following command:  
 

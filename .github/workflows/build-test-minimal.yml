@@ -22,11 +22,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [minimal, minimal-libcxx]
+        include:
+          - preset: minimal
+            compiler: clang
+          - preset: minimal-libcxx
+            compiler: clang
+          - preset: minimal-gcc
+            compiler: gcc
     name: debug / ${{ matrix.preset }}
     uses: ./.github/workflows/preset.yml
     with:
       preset: ${{ matrix.preset }}
+      compiler: ${{ matrix.compiler }}
       features: minimal
       build_config: Debug
       test: true
@@ -37,11 +44,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        preset: [minimal, minimal-libcxx]
+        include:
+          - preset: minimal
+            compiler: clang
+          - preset: minimal-libcxx
+            compiler: clang
+          - preset: minimal-gcc
+            compiler: gcc
     name: release / ${{ matrix.preset }}
     uses: ./.github/workflows/preset.yml
     with:
       preset: ${{ matrix.preset }}
+      compiler: ${{ matrix.compiler }}
       features: minimal
       build_config: Release
       test: true
