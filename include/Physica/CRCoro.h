@@ -9,6 +9,8 @@
 #include <cstdlib>
 #include <utility>
 #include "CRTP.h"
+#include "Physica/Core/Utils/Builtin.h"
+#include "Physica/Core/Utils/BuiltinNewDelete.h"
 #include "Physica/Core/Utils/Suspend.h"
 
 namespace Physica {
@@ -18,7 +20,7 @@ namespace Physica {
      * Allow a normal function become a trivial coroutine without cost
      */
     template<class T>
-    class CRCoro : public CRTP<CRCoro<T>> {
+    class CRCoro : public CRTP<CRCoro<T>>, public BuiltinNewDelete<CRCoro<T>> {
         static_assert(std::is_object<T>::value, "[Error]: Must save the return by value");
         using This = CRCoro<T>;
         using Base = CRTP<This>;
@@ -26,6 +28,9 @@ namespace Physica {
         using promise_type = T;
     public:
         ~CRCoro() = default;
+        /* Operators */
+        using BuiltinNewDelete<This>::operator new;
+        using BuiltinNewDelete<This>::operator delete;
         /* Operations */
         auto get_return_object() noexcept {
             struct RValueWrapper {
@@ -35,6 +40,7 @@ namespace Physica {
             };
             return RValueWrapper(this);
         }
+        static T get_return_object_on_allocation_failure() noexcept { unreachable("Expect coro frame is small"); }
         auto initial_suspend() noexcept { return suspend_never{}; }
         void await_transform(auto&&) noexcept = delete; // TODO: CXX26 = delete("[Error]: CRCoro never suspends");
         auto final_suspend() noexcept { return suspend_never{}; }

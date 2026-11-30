@@ -21,7 +21,10 @@ namespace Physica {
      *
      * Note: Inlining causes the builtin semantics to be lost. Since we consider HALO to be more worthwhile than a function call,
      * we add noinline to the global operator new/delete replacements.
+     *
+     * \tparam Derived: unique per derived type, so that EBO applies
      */
+    template<class Derived = void>
     struct BuiltinNewDelete {
     private:
         /**
@@ -31,12 +34,21 @@ namespace Physica {
         constexpr static auto MaxAlign = static_cast<std::align_val_t>(alignof(std::max_align_t) < 64 ? 64 : alignof(std::max_align_t));
     public:
         [[nodiscard, gnu::always_inline]] static void* operator new(size_t size) noexcept;
-        [[gnu::always_inline]] static void operator delete(void* p) noexcept;
         [[nodiscard, gnu::always_inline]] static void* operator new(size_t size, std::align_val_t align) noexcept;
+        [[gnu::always_inline]] static void operator delete(void* p) noexcept;
         [[gnu::always_inline]] static void operator delete(void* p, std::align_val_t align) noexcept;
+
+        [[nodiscard, gnu::always_inline]] static void* operator new(size_t size, const std::nothrow_t&) noexcept;
+        [[nodiscard, gnu::always_inline]] static void* operator new(size_t size, std::align_val_t align, const std::nothrow_t&) noexcept;
+        [[gnu::always_inline]] static void operator delete(void* p, const std::nothrow_t&) noexcept;
+        [[gnu::always_inline]] static void operator delete(void* p, std::align_val_t align, const std::nothrow_t&) noexcept;
+
+        [[nodiscard, gnu::always_inline]] static void* operator new(size_t, void* p) noexcept { return p; }
+        [[gnu::always_inline]] static void operator delete(void*, void*) noexcept {}
     };
 
-    [[nodiscard, gnu::always_inline]] inline void* BuiltinNewDelete::operator new(size_t size) noexcept {
+    template<class Derived>
+    [[nodiscard, gnu::always_inline]] inline void* BuiltinNewDelete<Derived>::operator new(size_t size) noexcept {
         if constexpr (IsGCC())
             return operator new(size, MaxAlign);
         else {
@@ -48,7 +60,17 @@ namespace Physica {
         }
     }
 
-    [[gnu::always_inline]] inline void BuiltinNewDelete::operator delete(void* p) noexcept {
+    template<class Derived>
+    [[nodiscard, gnu::always_inline]] inline void* BuiltinNewDelete<Derived>::operator new(size_t size, std::align_val_t align) noexcept {
+    #if __has_builtin(__builtin_operator_new)
+        return __builtin_operator_new(size, align, std::nothrow);
+    #else
+        return ::operator new(size, align, std::nothrow);
+    #endif
+    }
+
+    template<class Derived>
+    [[gnu::always_inline]] inline void BuiltinNewDelete<Derived>::operator delete(void* p) noexcept {
         if constexpr (IsGCC())
             operator delete(p, MaxAlign);
         else {
@@ -60,7 +82,43 @@ namespace Physica {
         }
     }
 
-    [[nodiscard, gnu::always_inline]] inline void* BuiltinNewDelete::operator new(size_t size, std::align_val_t align) noexcept {
+    template<class Derived>
+    [[nodiscard, gnu::always_inline]] inline void* BuiltinNewDelete<Derived>::operator new(size_t size, const std::nothrow_t&) noexcept {
+        if constexpr (IsGCC())
+            return ::operator new(size, MaxAlign, std::nothrow);
+        else {
+        #if __has_builtin(__builtin_operator_new)
+            return __builtin_operator_new(size, std::nothrow);
+        #else
+            return ::operator new(size, std::nothrow);
+        #endif
+        }
+    }
+
+    template<class Derived>
+    [[gnu::always_inline]] inline void BuiltinNewDelete<Derived>::operator delete(void* p, std::align_val_t align) noexcept {
+    #if __has_builtin(__builtin_operator_delete)
+        __builtin_operator_delete(p, align);
+    #else
+        ::operator delete(p, align);
+    #endif
+    }
+
+    template<class Derived>
+    [[gnu::always_inline]] inline void BuiltinNewDelete<Derived>::operator delete(void* p, const std::nothrow_t&) noexcept {
+        if constexpr (IsGCC())
+            operator delete(p, MaxAlign);
+        else {
+        #if __has_builtin(__builtin_operator_delete)
+            __builtin_operator_delete(p);
+        #else
+            ::operator delete(p);
+        #endif
+        }
+    }
+
+    template<class Derived>
+    [[nodiscard, gnu::always_inline]] inline void* BuiltinNewDelete<Derived>::operator new(size_t size, std::align_val_t align, const std::nothrow_t&) noexcept {
     #if __has_builtin(__builtin_operator_new)
         return __builtin_operator_new(size, align, std::nothrow);
     #else
@@ -68,11 +126,8 @@ namespace Physica {
     #endif
     }
 
-    [[gnu::always_inline]] inline void BuiltinNewDelete::operator delete(void* p, std::align_val_t align) noexcept {
-    #if __has_builtin(__builtin_operator_delete)
-        __builtin_operator_delete(p, align);
-    #else
-        ::operator delete(p, align);
-    #endif
+    template<class Derived>
+    [[gnu::always_inline]] inline void BuiltinNewDelete<Derived>::operator delete(void* p, std::align_val_t align, const std::nothrow_t&) noexcept {
+        operator delete(p, align);
     }
 }

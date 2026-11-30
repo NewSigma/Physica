@@ -46,7 +46,7 @@ namespace Physica {
         explicit Task(std::coroutine_handle<promise_type> h_) : h(h_) {}
     };
 
-    class Task::promise_type : public BuiltinNewDelete {
+    class Task::promise_type : public BuiltinNewDelete<promise_type> {
         using This = promise_type;
         using Callback = void (*)(std::coroutine_handle<>);
 
@@ -63,8 +63,8 @@ namespace Physica {
         /* Operators */
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
-        using BuiltinNewDelete::operator new;
-        using BuiltinNewDelete::operator delete;
+        using BuiltinNewDelete<promise_type>::operator new;
+        using BuiltinNewDelete<promise_type>::operator delete;
         /* Operations */
         [[nodiscard]] Task get_return_object() noexcept { return Task(Handle::from_promise(*this)); }
         [[nodiscard]] static Task get_return_object_on_allocation_failure() noexcept { unreachable("Expect coro frame is small"); }

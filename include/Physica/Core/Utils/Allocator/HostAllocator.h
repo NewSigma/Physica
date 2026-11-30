@@ -53,9 +53,9 @@ namespace Physica {
             size_t size = ckd_mul(n, sizeof(T));
             void* p{};
             if constexpr (OverAlign)
-                p = BuiltinNewDelete::operator new(size, std::align_val_t(Align));
+                p = BuiltinNewDelete<>::operator new(size, std::align_val_t(Align));
             else
-                p = BuiltinNewDelete::operator new(size);
+                p = BuiltinNewDelete<>::operator new(size);
             assert(p != nullptr); // null return value is rare in reality
             return reinterpret_cast<T*>(p);
         }
@@ -69,9 +69,9 @@ namespace Physica {
         }
         else {
             if constexpr (OverAlign)
-                BuiltinNewDelete::operator delete(p, std::align_val_t(Align));
+                BuiltinNewDelete<>::operator delete(p, std::align_val_t(Align));
             else
-                BuiltinNewDelete::operator delete(p);
+                BuiltinNewDelete<>::operator delete(p);
         }
     }
 

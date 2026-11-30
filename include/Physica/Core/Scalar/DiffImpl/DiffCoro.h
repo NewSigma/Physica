@@ -48,7 +48,7 @@ namespace Physica {
     };
 
     template<class T>
-    class DiffCoro<T>::Promise : public suspend_always, public BuiltinNewDelete {
+    class DiffCoro<T>::Promise : public suspend_always, public BuiltinNewDelete<Promise> {
         using This = Promise;
 
         T* pObj;
@@ -60,8 +60,8 @@ namespace Physica {
         /* Operators */
         This& operator=(const This&) noexcept = delete;
         This& operator=(This&&) noexcept = delete;
-        using BuiltinNewDelete::operator new;
-        using BuiltinNewDelete::operator delete;
+        using BuiltinNewDelete<Promise>::operator new;
+        using BuiltinNewDelete<Promise>::operator delete;
         /* Operations */
         void listen(DiffCoro<T>& node) noexcept;
 
@@ -107,11 +107,11 @@ namespace Physica {
         DiffCoro(Promise& p) noexcept : handle(std::coroutine_handle<Promise>::from_promise(p)) {}
     };
 
-    class DiffCoro<void>::Promise : public BuiltinNewDelete {
+    class DiffCoro<void>::Promise : public BuiltinNewDelete<Promise> {
     public:
         /* Operators */
-        using BuiltinNewDelete::operator new;
-        using BuiltinNewDelete::operator delete;
+        using BuiltinNewDelete<Promise>::operator new;
+        using BuiltinNewDelete<Promise>::operator delete;
         /* Operations */
         auto get_return_object() noexcept { return DiffCoro<void>(*this); };
         static DiffCoro<void> get_return_object_on_allocation_failure() noexcept { unreachable("Expect coro frame is small"); }
