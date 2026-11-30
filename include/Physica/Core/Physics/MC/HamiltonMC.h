@@ -83,6 +83,8 @@ namespace Physica {
         void initTimeStep(auto& forceModel);
         template<RNG R, ExecutePolicy P>
         [[nodiscard]] Proposal visit(int height, auto& forceModel);
+        template<RNG R, ExecutePolicy P>
+        [[nodiscard]] Proposal visit_impl(int height, bool forward, auto& forceModel);
 
         template<ExecutePolicy P>
         [[nodiscard]] Proposal visitLeaf(bool forward, auto& forceModel);
@@ -270,23 +272,27 @@ namespace Physica {
     template<Scalar T>
     template<RNG R, ExecutePolicy P>
     auto HamiltonMC<T>::visit(int height, auto& forceModel) -> Proposal {
-        return [this, forward = R::coin(), height, &forceModel](this const auto& self) noexcept -> Proposal {
-            bool isLeaf = height == static_cast<int>(nodes.size());
-            if (isLeaf)
-                return visitLeaf<P>(forward, forceModel);
+        return visit_impl<R, P>(height, R::coin(), forceModel);
+    }
 
-            assert(height > 0);
-            nodes.emplace(forward ? nodeF : nodeR);
-            auto lhs = self();
-            if (!lhs.stop) {
-                const auto rhs = self();
-                const auto& saved = nodes.top();
-                bool process = forward ? canProgress(nodeF, saved) : canProgress(saved, nodeR);
-                metropolis<R>(lhs, rhs, process);
-            }
-            nodes.pop();
-            return lhs;
-        }();
+    template<Scalar T>
+    template<RNG R, ExecutePolicy P>
+    auto HamiltonMC<T>::visit_impl(int height, bool forward, auto& forceModel) -> Proposal {
+        bool isLeaf = height == static_cast<int>(nodes.size());
+        if (isLeaf)
+            return visitLeaf<P>(forward, forceModel);
+
+        assert(height > 0);
+        nodes.emplace(forward ? nodeF : nodeR);
+        auto lhs = visit_impl<R, P>(height, forward, forceModel);
+        if (!lhs.stop) {
+            const auto rhs = visit_impl<R, P>(height, forward, forceModel);
+            const auto& saved = nodes.top();
+            bool process = forward ? canProgress(nodeF, saved) : canProgress(saved, nodeR);
+            metropolis<R>(lhs, rhs, process);
+        }
+        nodes.pop();
+        return lhs;
     }
 
     template<Scalar T>

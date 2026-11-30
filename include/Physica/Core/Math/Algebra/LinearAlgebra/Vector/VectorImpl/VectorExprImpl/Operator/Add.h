@@ -202,10 +202,10 @@ namespace Physica {
             v += getLHS();
         }
         else {
-            using V = std::remove_cvref<decltype(v)>::type;
-            constexpr size_t Size = std::max(Base::getSizeAtCompile(), v.getSizeAtCompile());
+            using V = std::remove_cvref_t<decltype(v)>;
+            constexpr size_t Size = std::max(Base::getSizeAtCompile(), V::getSizeAtCompile());
             constexpr size_t Critical = 256;
-            constexpr bool isCompact = getLHS().isCompact() && getRHS().isCompact() && v.isCompact();
+            constexpr bool isCompact = std::remove_cvref_t<V1>::isCompact() && std::remove_cvref_t<V2>::isCompact() && V::isCompact();
             constexpr bool UseMKL1 = Internal::EnableLAPACK<V1, V>::value;
             constexpr bool UseMKL2 = Internal::EnableLAPACK<V2, V>::value;
             constexpr bool UseMKL3 = Size == Dynamic || Size > Critical;

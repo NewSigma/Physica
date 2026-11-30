@@ -330,7 +330,7 @@ namespace Physica {
 
     template<Scalar T, bool TakeLn>
     Vector2D<T> Vegas<T, TakeLn>::statistic(const VectorND<T>& samples) {
-        T mean, var;
+        T mean{}, var{};
         for (size_t n = 0; n < samples.getLength(); ++n) {
             const T xy = samples[n];
             var.toNextVariance(mean, n, xy);

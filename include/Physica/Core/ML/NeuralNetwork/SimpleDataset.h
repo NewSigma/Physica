@@ -88,7 +88,7 @@ namespace Physica {
     SimpleDataset<SampleType, LabelType>::SplitResultType
     SimpleDataset<SampleType, LabelType>::randomSplit(size_t firstSize) const {
         assert(firstSize > 0 && "[Error]: Spliting a zero size dataset does nothing");
-        assert(firstSize < getSize() && "[Error]: Split a dataset whose size is larger than original");
+        assume((firstSize < getSize()) && "[Error]: Split a dataset whose size is larger than original"); // TODO: Use assume to silence a GCC false-positive warning; but the message is not pretty
         const size_t secondSize = getSize() - firstSize;
         const bool isFirstLarger = firstSize >= secondSize;
         const size_t largeSize = isFirstLarger ? firstSize : secondSize;

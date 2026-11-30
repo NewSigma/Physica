@@ -12,10 +12,10 @@
 namespace Physica {
     class PHYSICA_API SubProcess {
     public:
-        using Handle = Handle<HandleType::PID>;
+        using handle_t = Handle<HandleType::PID>;
     private:
         std::function<void()> task;
-        Handle pid;
+        handle_t pid;
         int nice_incr;
     public:
         SubProcess();
@@ -29,6 +29,6 @@ namespace Physica {
         ProcessFuture execute();
         void swap(SubProcess& __restrict process) noexcept;
         /* Getters */
-        [[nodiscard]] Handle getPid() const noexcept { return pid; }
+        [[nodiscard]] handle_t getPid() const noexcept { return pid; }
     };
 }

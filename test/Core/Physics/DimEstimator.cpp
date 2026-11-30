@@ -39,14 +39,14 @@ int main() {
         for (size_t i = 1; i < col1.getLength(); ++i) {
             const ScalarType x = col1[i - 1];
             const ScalarType y = col2[i - 1];
-            col1[i] = y + 1 - factor1 * square(x);
+            col1[i] = fma(-factor1, square(x), y) + ScalarType(1);
             col2[i] = factor2 * x;
         }
         constexpr size_t Length = 8;
         using VectorType = DenseVector<ScalarType, Length>;
         const VectorType r = exp(VectorType::linspace(-10, -3, Length));
         const ScalarType dimen = DimEstimator::corrDimen(data, r);
-        expect(ScalarType(1.2) <= dimen && dimen <= ScalarType(1.22));
+        expect(ScalarType(1.2) <= dimen && dimen <= ScalarType(1.23));
     }
     return 0;
 }

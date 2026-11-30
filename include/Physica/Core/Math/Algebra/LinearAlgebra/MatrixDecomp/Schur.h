@@ -336,7 +336,7 @@ namespace Physica {
                 applyHouseholder(cols, householderVector3D);
             }
         }
-        auto householderVector2D = householderVector3D.head(2);
+        auto householderVector2D = householderVector3D.template head<2>();
         auto block = matrixT.rows(lower + sub_order - 2, 2);
         auto target_col = block.col(lower + sub_order - 3);
         const auto norm = target_col.householder(householderVector2D);

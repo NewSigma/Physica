@@ -84,7 +84,7 @@ std::string Impl::message(int code) const {
 }
 
 void Physica::check(cusolverStatus_t err) {
-    constinit static const Impl instance{};
+    constinit static const Impl instance;
     if (err != CUSOLVER_STATUS_SUCCESS) [[unlikely]]
         throw SystemError(int(err), instance);
 }

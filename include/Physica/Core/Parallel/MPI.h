@@ -16,7 +16,7 @@ namespace Physica {
         using comm_handle = Handle<HandleType::MPI_Comm>;
         using dtype_handle = Handle<HandleType::MPI_Dtype>;
         using op_handle = Handle<HandleType::MPI_Op>;
-        using request_handle = Request::Handle;
+        using request_handle = Request::handle_t;
 
         enum class ReduceOp : int8_t {
             Sum,

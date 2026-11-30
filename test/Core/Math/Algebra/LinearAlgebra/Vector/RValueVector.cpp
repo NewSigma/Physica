@@ -81,8 +81,8 @@ namespace {
     }
 
     void transpose_hermite() {
-        static_assert(DenseVector<float64>{}.transpose().getRowAtCompile() == 1);
-        static_assert(DenseVector<cfloat64>{}.hermite().getRowAtCompile() == 1);
+        static_assert(decltype(DenseVector<float64>{}.transpose())::getRowAtCompile() == 1);
+        static_assert(decltype(DenseVector<cfloat64>{}.hermite())::getRowAtCompile() == 1);
         expect(abs(Vector1D<float64>{}).transpose().getOrder() == 1);
         expect(abs(Vector1D<cfloat64>{}).hermite().getOrder() == 1);
     }

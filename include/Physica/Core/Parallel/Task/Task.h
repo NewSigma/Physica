@@ -90,11 +90,11 @@ namespace Physica {
         auto awaiter = toAwaiter(std::forward<decltype(expr)>(expr));
         struct WaitWrapper {
             using Awaiter = decltype(awaiter);
-            Awaiter awaiter;
+            Awaiter impl;
             This* promise;
 
             bool await_ready() {
-                return awaiter.await_ready();
+                return impl.await_ready();
             }
 
             auto await_suspend(std::coroutine_handle<> h) {
@@ -102,14 +102,14 @@ namespace Physica {
                     promise->onWait.store(&Awaiter::on_wait, std::memory_order_release);
                 else
                     static_assert(std::same_as<suspend_transfer, Awaiter>, "[Error]: Must co_await a Task or Waitable, otherwise coroutine leaks");
-                return awaiter.await_suspend(h);
+                return impl.await_suspend(h);
             }
 
             decltype(auto) await_resume() {
-                return awaiter.await_resume();
+                return impl.await_resume();
             }
         };
-        return WaitWrapper{.awaiter = std::move(awaiter), .promise = this};
+        return WaitWrapper{.impl = std::move(awaiter), .promise = this};
     }
     /**
      * Parent task co_await child task, parent is suspended and will be resumed by child

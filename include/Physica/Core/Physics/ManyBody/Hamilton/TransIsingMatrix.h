@@ -52,7 +52,7 @@ namespace Physica {
     template<Scalar T, int Dim, int NumSite, BoundaryCond BC>
     TransIsingMatrix<T, Dim, NumSite, BC>::TransIsingMatrix(T couplingJ_, T transG_, Lattice lattice)
             : Lattice(std::move(lattice)), couplingJ(couplingJ_), transG(transG_) {
-        assert(Lattice::getNumSuperCellSite() == repr.getNumSpin() && "[Error]: Number is not consistent");
+        assert(Lattice::getNumSuperCellSite() == size_t(repr.getNumSpin()) && "[Error]: Number is not consistent");
     }
 
     template<Scalar T, int Dim, int NumSite, BoundaryCond BC>

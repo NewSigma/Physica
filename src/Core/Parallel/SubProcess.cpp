@@ -21,10 +21,10 @@
 using namespace Physica;
 
 SubProcess::SubProcess()
-        : pid(Handle(-1)), nice_incr(0) {}
+        : pid(handle_t(-1)), nice_incr(0) {}
 
 SubProcess::SubProcess(std::function<void()> task_, int nice_incr_)
-        : task(std::move(task_)), pid(Handle(-1)), nice_incr(nice_incr_) {}
+        : task(std::move(task_)), pid(handle_t(-1)), nice_incr(nice_incr_) {}
 
 SubProcess& SubProcess::operator=(SubProcess process) noexcept {
     swap(process);
@@ -32,7 +32,7 @@ SubProcess& SubProcess::operator=(SubProcess process) noexcept {
 }
 
 ProcessFuture SubProcess::execute() {
-    pid = Handle(fork());
+    pid = handle_t(fork());
     check_syscall(pid_t(pid) == -1);
     if (pid_t(pid) == 0) {
         prctl(PR_SET_PDEATHSIG, SIGTERM);

@@ -60,7 +60,7 @@ std::string Impl::message(int code) const {
 }
 
 void Physica::check(curandStatus_t err) {
-    constinit static const Impl instance{};
+    constinit static const Impl instance;
     if (err != CURAND_STATUS_SUCCESS) [[unlikely]]
         throw SystemError(int(err), instance);
 }

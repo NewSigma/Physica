@@ -88,7 +88,8 @@ namespace Physica::Internal {
     protected:
         constexpr static bool is_mcg = false;
     public:
-        constexpr static itype stream() noexcept {return increment<itype>() >> 1; }
+        constexpr static itype stream() noexcept { return increment() >> 1; }
+        constexpr static itype increment() noexcept { return OutputFn<uint8_t, itype, DXSM>::increment(); }
         constexpr static size_t streams_pow2() noexcept { return 0U; }
     protected:
         constexpr oneseq_stream() = default;

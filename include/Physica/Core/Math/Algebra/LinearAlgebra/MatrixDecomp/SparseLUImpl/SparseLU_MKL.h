@@ -52,7 +52,7 @@ namespace Physica {
     template<Scalar T>
     void SparseLU<T>::compute_pardiso(Phase phase, int64_t nrhs, T* b, T* x) {
         assert(((nrhs == 0) == (b == nullptr)) && "[Error]: Params inconsistent");
-        assert(!isSolvePhase(phase) || nrhs > 0 && "[Error]: Empty RHS");
+        assert((!isSolvePhase(phase) || nrhs > 0) && "[Error]: Empty RHS");
         void* pt = static_cast<void*>(handles.data());
         const MKL_INT64 maxfct = 1;
         const MKL_INT64 mtype = getMatrixType();

@@ -21,7 +21,10 @@ namespace Physica {
         assert(householder.getLength() + 1 == mat.getRow());
         auto copy = BufferVec(householder.getLength() + 1);
         copy[0] = 1;
-        copy.tail(1) = householder;
+        if constexpr (BufferSize == Dynamic)
+            copy.tail(1) = householder;
+        else
+            copy.template tail<BufferSize - 1>(1) = householder;
 
         using BufferMat = DenseMatrix<T, MatrixMajor::Row, 1, decltype(mat * copy)::getSizeAtCompile()>;
         ((copy * -factor) * BufferMat(copy.hermite() * mat)).assign_add(mat);
@@ -35,7 +38,10 @@ namespace Physica {
         assert(householder.getLength() + 1 == mat.getCol());
         auto copy = BufferVec(householder.getLength() + 1);
         copy[0] = 1;
-        copy.tail(1) = householder;
+        if constexpr (BufferSize == Dynamic)
+            copy.tail(1) = householder;
+        else
+            copy.template tail<BufferSize - 1>(1) = householder;
 
         using BufferMat = DenseVector<T, decltype(mat * copy)::getSizeAtCompile()>;
         (BufferMat(mat * copy) * (copy.hermite() * -factor)).assign_add(mat);
@@ -46,8 +52,10 @@ namespace Physica {
         using T = V::ScalarType;
         if (householder.getLength() == 1) [[unlikely]]
             mat *= T(1) - householder.calc(0);
-        else
+        else if constexpr (V::getSizeAtCompile() == Dynamic)
             applyHouseholder(householder.calc(0), householder.tail(1), mat);
+        else
+            applyHouseholder(householder.calc(0), householder.template tail<V::getSizeAtCompile() - 1>(1), mat);
     }
 
     template<Matrix M, Vector V>
@@ -55,7 +63,9 @@ namespace Physica {
         using T = V::ScalarType;
         if (householder.getLength() == 1) [[unlikely]]
             mat *= T(1) - householder.calc(0);
-        else
+        else if constexpr (V::getSizeAtCompile() == Dynamic)
             applyHouseholder(mat, householder.calc(0), householder.tail(1));
+        else
+            applyHouseholder(mat, householder.calc(0), householder.template tail<V::getSizeAtCompile() - 1>(1));
     }
 }

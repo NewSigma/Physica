@@ -56,21 +56,21 @@ namespace {
 
     void view() {
         auto m = MatrixND<float32>::random_uniform<Random<>>(5, 6);
-        static_assert(m.row(0).isLValueVector());
-        static_assert(m.col(0).isLValueVector());
-        static_assert(m.rows(1, 2).isLValueMatrix());
-        static_assert(m.topRows(2).isLValueMatrix());
-        static_assert(m.bottomRows(1).isLValueMatrix());
-        static_assert(m.cols(1, 2).isLValueMatrix());
-        static_assert(m.leftCols(2).isLValueMatrix());
-        static_assert(m.rightCols(1).isLValueMatrix());
-        static_assert(m.topLeftCorner(1, 2).isLValueMatrix());
-        static_assert(m.topLeftCorner(2).isLValueMatrix());
-        static_assert(m.topRightCorner(2, 1).isLValueMatrix());
-        static_assert(m.bottomLeftCorner(1, 2).isLValueMatrix());
-        static_assert(m.bottomRightCorner(1, 2).isLValueMatrix());
-        static_assert(m.bottomRightCorner(1).isLValueMatrix());
-        static_assert(m.block(1, 1, 1, 1).isLValueMatrix());
+        static_assert(decltype(m.row(0))::isLValueVector());
+        static_assert(decltype(m.col(0))::isLValueVector());
+        static_assert(decltype(m.rows(1, 2))::isLValueMatrix());
+        static_assert(decltype(m.topRows(2))::isLValueMatrix());
+        static_assert(decltype(m.bottomRows(1))::isLValueMatrix());
+        static_assert(decltype(m.cols(1, 2))::isLValueMatrix());
+        static_assert(decltype(m.leftCols(2))::isLValueMatrix());
+        static_assert(decltype(m.rightCols(1))::isLValueMatrix());
+        static_assert(decltype(m.topLeftCorner(1, 2))::isLValueMatrix());
+        static_assert(decltype(m.topLeftCorner(2))::isLValueMatrix());
+        static_assert(decltype(m.topRightCorner(2, 1))::isLValueMatrix());
+        static_assert(decltype(m.bottomLeftCorner(1, 2))::isLValueMatrix());
+        static_assert(decltype(m.bottomRightCorner(1, 2))::isLValueMatrix());
+        static_assert(decltype(m.bottomRightCorner(1))::isLValueMatrix());
+        static_assert(decltype(m.block(1, 1, 1, 1))::isLValueMatrix());
     }
 }
 

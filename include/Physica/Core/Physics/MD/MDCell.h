@@ -26,7 +26,7 @@ namespace Physica {
         using MassTypeMap = std::unordered_map<T, ParticleType>;
     private:
         MassVector massVec;
-        InvLatticeMatrix invLattice;
+        InvLatticeMatrix invLattice{};
     public:
         MDCell() = default;
         MDCell(size_t numParticle, MassVector massVec);

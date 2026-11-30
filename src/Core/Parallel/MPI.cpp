@@ -58,7 +58,7 @@ namespace {
     }
 }
 
-const auto MPI::World = Handle<HandleType::MPI_Comm>(MPI_COMM_WORLD);
+const MPI::comm_handle MPI::World = Handle<HandleType::MPI_Comm>(MPI_COMM_WORLD);
 
 MPI::MPI() noexcept {
 #ifdef PHYSICA_MPI

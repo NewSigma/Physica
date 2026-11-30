@@ -69,6 +69,7 @@ namespace Physica {
         assert(!overflow && "[Error]: Size arithmetic overflow");
         return result;
     }
+
     template<class T>
     void memswap(T* a, T* b) noexcept {
         // FIXME: static_assert trivially_relocatable once we bump to CXX26

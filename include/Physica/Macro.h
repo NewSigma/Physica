@@ -70,6 +70,14 @@ namespace Physica {
     #endif
     }
 
+    [[maybe_unused]] consteval static bool IsGCC() noexcept {
+    #if defined(__GNUC__) && !defined(__clang__)
+        return true;
+    #else
+        return false;
+    #endif
+    }
+
     [[maybe_unused]] consteval static bool IsMSVC() noexcept {
     #ifdef _MSC_VER
         return true;

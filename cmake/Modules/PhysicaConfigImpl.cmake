@@ -21,7 +21,6 @@ else()
         add_compile_options(-ffunction-sections -fdata-sections -fno-semantic-interposition -fno-plt)
     endif()
     add_compile_options(-fno-math-errno -fno-trapping-math -fno-signed-zeros -fassociative-math)
-    add_compile_options(-Werror=literal-conversion)
     add_link_options(-Wl,-O2,-Bsymbolic,--gc-sections)
 
     if(CMAKE_BUILD_TYPE MATCHES Debug)
@@ -31,7 +30,8 @@ else()
     endif()
 
     if (CMAKE_CXX_COMPILER_ID MATCHES GNU)
-        # Nothing
+        add_compile_options(-Wno-attributes=gnu::nodebug,clang:: -Wno-stringop-overflow)
+        add_link_options(-Wno-stringop-overflow)
     elseif (CMAKE_CXX_COMPILER_ID MATCHES Clang OR CMAKE_CXX_COMPILER_ID MATCHES IntelLLVM)
         # Note: We must use "-Xclang=..." instead of "-Xclang ...", otherwise CMake will eliminate duplicate -Xclang
         add_compile_options(-fassume-sane-operator-new -fassume-nothrow-exception-dtor -Xclang=-fexternc-nounwind -fexperimental-new-constant-interpreter)
@@ -40,6 +40,7 @@ else()
         # Reference:
         # [1] GH56671; https://github.com/llvm/llvm-project/issues/56671
         add_compile_options(-fcoro-aligned-allocation)
+        add_compile_options(-Werror=literal-conversion)
 
         if (CMAKE_CXX_COMPILER_ID MATCHES IntelLLVM)
             find_package(IntelSYCL REQUIRED)

@@ -13,12 +13,12 @@ namespace Physica {
     class PHYSICA_API Request {
         using This = Request;
     public:
-        using Handle = Handle<HandleType::MPI_Request>;
+        using handle_t = Handle<HandleType::MPI_Request>;
     private:
-        Handle h;
+        handle_t h;
     public:
         Request();
-        Request(Handle h);
+        Request(handle_t h);
         Request(const This&) = delete;
         Request(This&& obj) noexcept;
         ~Request();

@@ -143,7 +143,7 @@ namespace Physica {
         return std::modf(toMachine(), &buffer);
     }
 
-    [[clang::no_sanitize("numerical")]] __host__ __device__ constexpr bool Real<Float64>::isSubNormal() const noexcept{
+    [[clang::no_sanitize("numerical")]] __host__ __device__ constexpr bool Real<Float64>::isSubNormal() const noexcept {
         return isFinite() && !__builtin_isnormal(d); // Use builtin to help no_sanitize
     }
 

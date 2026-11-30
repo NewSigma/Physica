@@ -38,7 +38,7 @@ std::string Impl::message(int err) const {
 }
 
 void Physica::check_mpi(int err) {
-    constinit static const Impl instance{};
+    constinit static const Impl instance;
     if (err != 0) [[unlikely]]
         throw SystemError(err, instance);
 }

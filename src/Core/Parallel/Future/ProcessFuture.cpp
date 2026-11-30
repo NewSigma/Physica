@@ -19,7 +19,7 @@ using namespace Physica;
 ProcessFuture::ProcessFuture()
         : pid(-1), error(-1), finished(false), isValid(false) {}
 
-ProcessFuture::ProcessFuture(Handle pid_)
+ProcessFuture::ProcessFuture(handle_t pid_)
         : pid(pid_), error(-1), finished(false), isValid(true) {}
 
 int ProcessFuture::wait() {

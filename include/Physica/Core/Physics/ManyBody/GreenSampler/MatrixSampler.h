@@ -69,7 +69,7 @@ namespace Physica {
     MatrixSampler<T>::MatrixSampler(const HubbardParams<T>& params, const LatticeModel<Dim>& lattice, size_t numSample, Observable type)
             : Base(params, numSample)
             , lattice(lattice)
-            , observes({numSample, getNumSiteX(), getNumSiteY()})
+            , observes(numSample, getNumSiteX(), getNumSiteY())
             , type(type) {}
 
     template<Scalar T>

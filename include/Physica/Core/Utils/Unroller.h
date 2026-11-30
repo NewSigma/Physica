@@ -69,7 +69,11 @@ namespace Physica {
     size_t Unroller<Pack, NumUnroll>::loop_recursive(std::span<Pack, NumUnroll> packs, std::invocable<Pack, size_t> auto body, const size_t length, size_t consumed) noexcept {
         constexpr size_t StepSize = Pack::size() * NumUnroll;
         for (; consumed < length / StepSize * StepSize; consumed += StepSize) {
+        #if defined(__CUDACC__) || defined(__clang__)
             #pragma unroll
+        #elifdef __GNUC__
+            #pragma GCC unroll NumUnroll
+        #endif
             for (int packid = 0; packid < NumUnroll; ++packid)
                 packs[packid] = body(packs[packid], consumed + Pack::size() * packid);
         }

@@ -141,7 +141,7 @@ namespace Physica {
         auto& qr = qrs[spin];
         Tr lnAD = qr.getMatrixR().lnAbsDet();
         Tv sgnD = qdt.calcDetQ() * qr.calcDetQ() * unit(qr.getMatrixR().values().diag().reals()).prod();
-        assert(T::isComplex() || abs(sgnD) == Trv(1) && "[Error]: Bad sign");
+        assert((T::isComplex() || abs(sgnD) == Trv(1)) && "[Error]: Bad sign");
         return {lnAD, sgnD};
     }
 }

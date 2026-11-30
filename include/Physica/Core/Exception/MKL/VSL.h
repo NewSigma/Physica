@@ -15,6 +15,6 @@ namespace Physica {
 #ifdef PHYSICA_MKL
     PHYSICA_API void check_vsl(int err);
 #else
-    #define check_vsl(expr)
+    #define check_vsl(expr) ((void)0)
 #endif
 }

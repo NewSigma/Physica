@@ -63,7 +63,7 @@ namespace Physica {
     template<class T, size_t Length, class Allocator>
     __host__ __device__ void Array<T, Length, Allocator>::junk() noexcept {
         static_assert(std::is_trivially_copyable<T>::value, "[Error]: junk() does not apply to non-trivial type");
-        memset(data(), Base::Poison, Length * sizeof(T));
+        memset(static_cast<void*>(data()), Base::Poison, Length * sizeof(T));
     }
 
     template<class T, size_t Length, class Allocator>
@@ -286,7 +286,7 @@ namespace Physica {
     template<class T, class Allocator>
     void Array<T, Dynamic, Allocator>::junk() noexcept {
         static_assert(std::is_trivially_copyable<T>::value, "[Error]: junk() does not apply to non-trivial type");
-        memset(data(), Base::Poison, length * sizeof(T));
+        memset(static_cast<void*>(data()), Base::Poison, length * sizeof(T));
     }
 
     template<class T, class Allocator>

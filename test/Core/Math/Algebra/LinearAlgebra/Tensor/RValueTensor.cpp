@@ -17,10 +17,10 @@ namespace {
     void fiber() {
         const auto x = Tensor3D<T>::random_uniform<Random<>>({4, 4, 4});
         const auto y = Tensor3D<T>::random_uniform<Random<>>({4, 4, 4});
-        static_assert(!(x + y).isLValueTensor());
+        static_assert(!decltype(x + y)::isLValueTensor());
 
         auto fiber = (x + y).fiber(1UZ, var(), 2UZ);
-        static_assert(!fiber.isLValueVector());
+        static_assert(!decltype(fiber)::isLValueVector());
         expect(VectorND<T>(fiber) == x.fiber(1UZ, var(), 2UZ) + y.fiber(1UZ, var(), 2UZ));
     }
 

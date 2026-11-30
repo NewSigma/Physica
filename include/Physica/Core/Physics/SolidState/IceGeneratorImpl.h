@@ -66,7 +66,7 @@ namespace Physica {
 
         auto& gen = R::getInstance();
         for (unsigned int i = 0; i < numDefect; ++i) {
-            const size_t indexDefectO = [this, i]() {
+            const size_t indexDefectO = [this, i, &permutation, &gen]() {
                 std::uniform_int_distribution<size_t> dist(0, getNumMolecule() - 1 - i);
                 const size_t randIndex = dist(gen);
                 size_t result = permutation[randIndex];

@@ -27,7 +27,7 @@ namespace {
 }
 
 void Physica::check(cublasStatus_t err) {
-    constinit static const Impl instance{};
+    constinit static const Impl instance;
     if (err != CUBLAS_STATUS_SUCCESS) [[unlikely]]
         throw SystemError(int(err), instance);
 }

@@ -108,7 +108,7 @@ namespace Physica {
     size_t H5DataSpace<Dim>::getSize(size_t dim) const noexcept {
         SizeArray sizes{};
         [[maybe_unused]] auto d = H5Sget_simple_extent_dims(getHID(), sizes.data(), nullptr);
-        assert(d == getDim());
+        assert(static_cast<size_t>(d) == getDim());
         return sizes[dim];
     }
 
@@ -116,7 +116,7 @@ namespace Physica {
     void H5DataSpace<Dim>::setSize(size_t dim, hsize_t newSize) {
         SizeArray sizes{};
         [[maybe_unused]] auto d = H5Sget_simple_extent_dims(getHID(), sizes.data(), nullptr);
-        assert(d == getDim());
+        assert(static_cast<size_t>(d) == getDim());
         sizes[dim] = newSize;
         H5Sset_extent_simple(getHID(), Dim, sizes.data(), nullptr);
     }

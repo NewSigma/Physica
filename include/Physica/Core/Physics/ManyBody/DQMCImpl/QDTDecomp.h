@@ -22,7 +22,7 @@ namespace Physica {
         MatrixND<T> matrixQ;
         DiagMatrix<T> matrixD; // matrixD suffers from over/underflow
         DenseQR<T> qr;
-        Tv detQ;
+        Tv detQ{};
     public:
         QDTDecomp() = default;
         QDTDecomp(size_t size);

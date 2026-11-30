@@ -46,8 +46,8 @@ namespace {
         {
             using MatrixType = DenseMatrix<T, MatrixMajor::Col>;
             const auto x = MatrixType(Size, Size);
-            static_assert(x.row(r).isStrided());
-            static_assert(x.col(c).isCompact());
+            static_assert(decltype(x.row(r))::isStrided());
+            static_assert(decltype(x.col(c))::isCompact());
             expect(x.data_ptr(r, c) == x.col(c).data() + r);
             expect(x.row(r).data_handle() == x.data_ptr(r, 0));
             expect(x.row(r).getStride() == Size);
@@ -55,8 +55,8 @@ namespace {
         {
             using MatrixType = DenseMatrix<T, MatrixMajor::Row>;
             const auto x = MatrixType(Size, Size);
-            static_assert(x.row(r).isCompact());
-            static_assert(x.col(c).isStrided());
+            static_assert(decltype(x.row(r))::isCompact());
+            static_assert(decltype(x.col(c))::isStrided());
             expect(x.data_ptr(r, c) == x.row(r).data() + c);
             expect(x.col(c).data_handle() == x.data_ptr(0, c));
             expect(x.col(c).getStride() == Size);

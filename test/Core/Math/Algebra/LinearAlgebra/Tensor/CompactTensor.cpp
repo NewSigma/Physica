@@ -15,7 +15,7 @@ using T = float64;
 namespace {
     void fiber() {
         auto x = Tensor3D<T>::random_uniform<Random<>>({4, 4, 4});
-        static_assert(x.fiber(1UZ, 2UZ, var()).isCompact());
+        static_assert(decltype(x.fiber(1UZ, 2UZ, var()))::isCompact());
 
         auto fiber = x.fiber(1UZ, var(), 2UZ);
         static_assert(!decltype(fiber)::isCompact());

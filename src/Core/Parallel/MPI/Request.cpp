@@ -26,9 +26,9 @@ namespace {
 
 Request::Request() : h(empty_request()) {}
 
-Request::Request(Handle h) : h(h) {}
+Request::Request(handle_t h) : h(h) {}
 
-Request::Request(Request&& obj) noexcept : h(std::exchange(obj.h, Handle(empty_request()))) {}
+Request::Request(Request&& obj) noexcept : h(std::exchange(obj.h, handle_t(empty_request()))) {}
 
 Request::~Request() {
 #ifdef PHYSICA_MPI
@@ -44,7 +44,7 @@ void Request::wait() {
     MPI_Request req{};
     req = MPI_Request(h);
     check_mpi(MPI_Wait(&req, MPI_STATUS_IGNORE));
-    h = Handle(req);
+    h = handle_t(req);
 #endif
 }
 
@@ -59,7 +59,7 @@ bool Request::query() {
     req = MPI_Request(h);
     int flag = 0;
     check_mpi(MPI_Test(&req, &flag, MPI_STATUS_IGNORE));
-    h = Handle(req);
+    h = handle_t(req);
     return flag != 0;
 #else
     return false;

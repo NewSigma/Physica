@@ -47,7 +47,8 @@ namespace Physica {
 
     template<Matrix M>
     void PseudoInverse<M>::assign(Matrix auto& target) const {
-        SVD<T, mat.getRowAtCompile(), mat.getColAtCompile()> svd(mat);
+        using Mat = std::remove_cvref_t<M>;
+        SVD<T, Mat::getRowAtCompile(), Mat::getColAtCompile()> svd(mat);
         auto diagD = DiagMatrix<T, decltype(svd)::NumSingularValue>(svd.getNumSingular());
         const auto& singular = svd.getSingulars();
         const T tol = singular.max() * std::numeric_limits<T>::epsilon();

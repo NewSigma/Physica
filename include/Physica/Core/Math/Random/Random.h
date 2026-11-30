@@ -44,7 +44,7 @@ namespace Physica {
 
     constexpr auto rngID_cuRAND([[maybe_unused]] RandomOption option) noexcept {
     #ifndef PHYSICA_CUDA
-        constexpr int CURAND_RNG_PSEUDO_MTGP32 = 0;
+        [[maybe_unused]] constexpr int CURAND_RNG_PSEUDO_MTGP32 = 0;
         constexpr int CURAND_RNG_TEST = 0;
     #endif
         if constexpr (HasCUDA()) {

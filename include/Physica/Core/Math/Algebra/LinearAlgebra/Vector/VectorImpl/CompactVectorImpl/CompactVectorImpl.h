@@ -105,7 +105,7 @@ namespace Physica {
                 #endif
             }
             else
-                memcpy(data(), obj.data(), size);
+                memcpy(static_cast<void*>(data()), static_cast<const void*>(obj.data()), size);
         }
         else {
             static_assert(Matrix<O>, "[Error]: Unexpected type");

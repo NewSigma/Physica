@@ -183,7 +183,6 @@ namespace Physica {
             const ssize_t sIndex2 = index2[i] > basisDim[i] / 2 ? -ssize_t(basisDim[i] - index2[i]) : index2[i];
             const ssize_t sIndex = sIndex1 - sIndex2;
             delta[i] = sIndex >= 0 ? sIndex : sIndex + ssize_t(deltaDim[i]);
-            assert(delta[i] >= 0);
             assert(delta[i] < deltaDim[i]);
         }
         return delta;

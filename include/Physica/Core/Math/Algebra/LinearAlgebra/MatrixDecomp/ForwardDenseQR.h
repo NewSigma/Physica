@@ -89,7 +89,7 @@ namespace Physica {
             solver.compute(source.values());
             resize(order, order);
 
-            matrixQ.values() = std::move(solver.getMatrixQ());
+            matrixQ.values() = solver.getMatrixQ();
             working.values() = solver.getMatrixR();
             taus = std::move(solver.getTaus());
             detQ = solver.calcDetQ();

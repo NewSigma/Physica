@@ -10,7 +10,11 @@
     #include <new>
     #include <mimalloc.h>
     // We are using __builtin_operator_new/delete and noinline is required to keep the builtin semantics throughout the ThinLTO pipeline.
-    #pragma clang attribute push(__attribute__((noinline)), apply_to = function)
-    #include <mimalloc-new-delete.h>
-    #pragma clang attribute pop
+    #ifdef __clang__
+        #pragma clang attribute push(__attribute__((noinline)), apply_to = function)
+        #include <mimalloc-new-delete.h>
+        #pragma clang attribute pop
+    #else
+        #include <mimalloc-new-delete.h>
+    #endif
 #endif

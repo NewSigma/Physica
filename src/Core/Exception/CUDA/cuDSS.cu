@@ -50,7 +50,7 @@ std::string Impl::message(int code) const {
 }
 
 void Physica::check(cudssStatus_t err) {
-    constinit static const Impl instance{};
+    constinit static const Impl instance;
     if (err != CUDSS_STATUS_SUCCESS) [[unlikely]]
         throw SystemError(int(err), instance);
 }

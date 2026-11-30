@@ -29,6 +29,36 @@ namespace Physica {
         struct remove_device_obj_trivial<device_obj<T>> {
             using type = T;
         };
+
+        template<class T, bool NoCVRef>
+        struct remove_device_obj_helper;
+
+        template<class T>
+        struct remove_device_obj_helper<T, true> {
+            using type = remove_device_obj_trivial<T>::type;
+        };
+
+        template<class T>
+        struct remove_device_obj_helper<T, false> {
+            using U1 = remove_device_obj_trivial<remove_codiff_t<std::remove_cvref_t<T>>>::type;
+            using U2 = std::conditional<is_codiff<T>::value, CoDiff<U1>, U1>::type;
+            using type = copy_cvref<T, U2>::type;
+        };
+
+        template<class T, bool Trivial>
+        struct add_device_obj_helper;
+
+        template<class T>
+        struct add_device_obj_helper<T, true> {
+            using type = device_obj<T>;
+        };
+
+        template<class T>
+        struct add_device_obj_helper<T, false> {
+            using U1 = device_obj<remove_codiff_t<std::remove_cvref_t<T>>>;
+            using U2 = std::conditional<is_codiff<T>::value, CoDiff<U1>, U1>::type;
+            using type = copy_cvref<T, U2>::type;
+        };
     }
 
     template<class T>
@@ -41,20 +71,7 @@ namespace Physica {
 
     template<class T>
     struct remove_device_obj {
-    private:
-        template<bool NoCVRef>
-        struct Helper {
-            using type = Internal::remove_device_obj_trivial<T>::type;
-        };
-
-        template<>
-        struct Helper<false> {
-            using U1 = Internal::remove_device_obj_trivial<remove_codiff_t<std::remove_cvref_t<T>>>::type;
-            using U2 = std::conditional<is_codiff<T>::value, CoDiff<U1>, U1>::type;
-            using type = copy_cvref<T, U2>::type;
-        };
-    public:
-        using type = Helper<!std::is_reference_v<T> && !std::is_const_v<T>>::type;
+        using type = Internal::remove_device_obj_helper<T, !std::is_reference_v<T> && !std::is_const_v<T>>::type;
     };
 
     template<class T>
@@ -63,20 +80,7 @@ namespace Physica {
     template<class T>
     struct add_device_obj {
         static_assert(!is_device_obj<T>::value, "[Error]: Nested device_obj is not allowed");
-    private:
-        template<bool Trivial>
-        struct Helper {
-            using type = device_obj<T>;
-        };
-
-        template<>
-        struct Helper<false> {
-            using U1 = device_obj<remove_codiff_t<std::remove_cvref_t<T>>>;
-            using U2 = std::conditional<is_codiff<T>::value, CoDiff<U1>, U1>::type;
-            using type = copy_cvref<T, U2>::type;
-        };
-    public:
-        using type = Helper<!std::is_reference_v<T> && !std::is_const_v<T> && !is_codiff_v<T>>::type;
+        using type = Internal::add_device_obj_helper<T, !std::is_reference_v<T> && !std::is_const_v<T> && !is_codiff_v<T>>::type;
     };
 
     template<class T>

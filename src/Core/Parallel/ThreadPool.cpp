@@ -8,6 +8,7 @@
 #include <queue>
 #include <thread>
 #include <xmmintrin.h>
+#include <pmmintrin.h>
 #ifdef PHYSICA_MKL
     #include <mkl_vml.h>
 #endif

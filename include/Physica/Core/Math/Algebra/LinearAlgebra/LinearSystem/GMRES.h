@@ -29,8 +29,8 @@ namespace Physica {
         VectorND<T> buffer;
         size_t iteration{};
         size_t itelim = Unlimited;
-        Tr res0;
-        Tr res;
+        Tr res0{};
+        Tr res{};
         Tr tolerance = std::numeric_limits<T>::epsilon();
     public:
         GMRES() = default;

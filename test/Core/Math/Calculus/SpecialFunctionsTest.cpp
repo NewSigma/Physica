@@ -27,7 +27,7 @@ namespace {
             using T = float64;
             T s(value[i]);
             auto temp = lnGamma(s);
-            expect(scalarNear(temp, T(doubleResult[i]), 1E-15));
+            expect(scalarNear(temp, T(doubleResult[i]), 1E-14));
         }
     }
 

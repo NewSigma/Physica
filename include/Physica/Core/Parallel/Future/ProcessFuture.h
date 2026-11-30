@@ -13,15 +13,15 @@ namespace Physica {
     class PHYSICA_API ProcessFuture {
         using This = ProcessFuture;
     public:
-        using Handle = Handle<HandleType::PID>;
+        using handle_t = Handle<HandleType::PID>;
     private:
-        Handle pid;
+        handle_t pid;
         int error;
         bool finished;
         bool isValid;
     public:
         ProcessFuture();
-        ProcessFuture(Handle pid_);
+        ProcessFuture(handle_t pid_);
         ProcessFuture(const This&) = default;
         ProcessFuture(This&&) noexcept = default;
         ~ProcessFuture() = default;
@@ -31,7 +31,7 @@ namespace Physica {
         [[nodiscard]] int wait();
         void swap(This& __restrict obj) noexcept;
         /* Getters */
-        [[nodiscard]] Handle getPID() const noexcept { return pid; }
+        [[nodiscard]] handle_t getPID() const noexcept { return pid; }
         [[nodiscard]] bool valid() const noexcept { return isValid; }
     };
 }

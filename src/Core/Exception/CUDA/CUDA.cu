@@ -27,6 +27,6 @@ namespace {
 }
 
 void Physica::throw_cuda_error(int code) {
-    constinit static const Impl instance{};
+    constinit static const Impl instance;
     throw SystemError(code, instance);
 }

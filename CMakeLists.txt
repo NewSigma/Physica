@@ -42,7 +42,7 @@ option(PHYSICA_CCACHE "" OFF)
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR}/cmake/Modules)
-if(CMAKE_BUILD_TYPE MATCHES Debug)
+if((CMAKE_BUILD_TYPE STREQUAL "Debug") OR (NOT CMAKE_CXX_COMPILER_ID MATCHES "^(Clang|AppleClang|IntelLLVM)$"))
     set(PHYSICA_TRANSFORMS OFF CACHE BOOL "Enable custom LLVM passes" FORCE)
 endif()
 set(Physica_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/include")
