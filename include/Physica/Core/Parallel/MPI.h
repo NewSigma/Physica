@@ -45,31 +45,31 @@ namespace Physica {
         [[nodiscard]] static int getNumRank() noexcept;
         [[nodiscard]] static int getRank() noexcept;
 
-        static auto send(int to, const std::ranges::contiguous_range auto& buffer, comm_handle comm = World) -> Request;
-        static auto recv(int from, std::ranges::contiguous_range auto& buffer, comm_handle comm = World) -> Request;
-        static auto pass(int from, int to, std::ranges::contiguous_range auto& buffer, comm_handle comm = World) -> Request;
+        [[nodiscard]] static auto send(int to, const std::ranges::contiguous_range auto& buffer, comm_handle comm = World) -> Request;
+        [[nodiscard]] static auto recv(int from, std::ranges::contiguous_range auto& buffer, comm_handle comm = World) -> Request;
+        [[nodiscard]] static auto pass(int from, int to, std::ranges::contiguous_range auto& buffer, comm_handle comm = World) -> Request;
         static void sendrecv(int send_to, int recv_from, std::ranges::contiguous_range auto& buffer, comm_handle comm = World);
-        static auto bcast(int root, std::ranges::contiguous_range auto& buffer, comm_handle comm = World) -> Request;
-        static auto reduce(int to,
-                           const std::ranges::contiguous_range auto& sendbuf,
-                           std::ranges::contiguous_range auto& recvbuf,
-                           ReduceOp op,
-                           comm_handle comm = World) -> Request;
-        static auto allreduce(const std::ranges::contiguous_range auto& sendbuf,
-                              std::ranges::contiguous_range auto& recvbuf,
-                              ReduceOp op,
-                              comm_handle comm = World) -> Request;
-        static auto gather(int to,
-                           const std::ranges::contiguous_range auto& sendbuf,
-                           std::ranges::contiguous_range auto& recvbuf,
-                           comm_handle comm = World) -> Request;
-        static auto scatter(int from,
-                            const std::ranges::contiguous_range auto& sendbuf,
-                            std::ranges::contiguous_range auto& recvbuf,
-                            comm_handle comm = World) -> Request;
-        static auto allgather(const std::ranges::contiguous_range auto& sendbuf,
-                              std::ranges::contiguous_range auto& recvbuf,
-                              comm_handle comm = World) -> Request;
+        [[nodiscard]] static auto bcast(int root, std::ranges::contiguous_range auto& buffer, comm_handle comm = World) -> Request;
+        [[nodiscard]] static auto reduce(int to,
+                                         const std::ranges::contiguous_range auto& sendbuf,
+                                         std::ranges::contiguous_range auto& recvbuf,
+                                         ReduceOp op,
+                                         comm_handle comm = World) -> Request;
+        [[nodiscard]] static auto allreduce(const std::ranges::contiguous_range auto& sendbuf,
+                                            std::ranges::contiguous_range auto& recvbuf,
+                                            ReduceOp op,
+                                            comm_handle comm = World) -> Request;
+        [[nodiscard]] static auto gather(int to,
+                                         const std::ranges::contiguous_range auto& sendbuf,
+                                         std::ranges::contiguous_range auto& recvbuf,
+                                         comm_handle comm = World) -> Request;
+        [[nodiscard]] static auto scatter(int from,
+                                          const std::ranges::contiguous_range auto& sendbuf,
+                                          std::ranges::contiguous_range auto& recvbuf,
+                                          comm_handle comm = World) -> Request;
+        [[nodiscard]] static auto allgather(const std::ranges::contiguous_range auto& sendbuf,
+                                            std::ranges::contiguous_range auto& recvbuf,
+                                            comm_handle comm = World) -> Request;
         static void wait(comm_handle comm = World);
 
         template<class T>
@@ -79,16 +79,16 @@ namespace Physica {
         /* Static memebers */
         [[nodiscard]] static dtype_handle dtype_primitive(PrimitiveType type) noexcept;
 
-        static auto send(int to, const void* data, int count, dtype_handle dtype, comm_handle comm) -> Request;
-        static auto recv(int from, void* data, int count, dtype_handle dtype, comm_handle comm) -> Request;
-        static auto pass(int from, int to, void* data, int count, dtype_handle dtype, comm_handle comm) -> Request;
+        [[nodiscard]] static auto send(int to, const void* data, int count, dtype_handle dtype, comm_handle comm) -> Request;
+        [[nodiscard]] static auto recv(int from, void* data, int count, dtype_handle dtype, comm_handle comm) -> Request;
+        [[nodiscard]] static auto pass(int from, int to, void* data, int count, dtype_handle dtype, comm_handle comm) -> Request;
         static void sendrecv(int send_to, int recv_from, void* data, int count, dtype_handle dtype, comm_handle comm);
-        static auto bcast(int root, void* data, int count, dtype_handle dtype, comm_handle comm) -> Request;
-        static auto reduce(int to, const void* sendbuf, void* recvbuf, int count, dtype_handle dtype, ReduceOp op, comm_handle comm) -> Request;
-        static auto allreduce(const void* sendbuf, void* recvbuf, int count, dtype_handle dtype, ReduceOp op, comm_handle comm) -> Request;
-        static auto gather(int to, const void* sendbuf, void* recvbuf, int count, dtype_handle dtype, comm_handle comm) -> Request;
-        static auto scatter(int from, const void* sendbuf, void* recvbuf, int count, dtype_handle dtype, comm_handle comm) -> Request;
-        static auto allgather(const void* sendbuf, void* recvbuf, int count, dtype_handle dtype, comm_handle comm) -> Request;
+        [[nodiscard]] static auto bcast(int root, void* data, int count, dtype_handle dtype, comm_handle comm) -> Request;
+        [[nodiscard]] static auto reduce(int to, const void* sendbuf, void* recvbuf, int count, dtype_handle dtype, ReduceOp op, comm_handle comm) -> Request;
+        [[nodiscard]] static auto allreduce(const void* sendbuf, void* recvbuf, int count, dtype_handle dtype, ReduceOp op, comm_handle comm) -> Request;
+        [[nodiscard]] static auto gather(int to, const void* sendbuf, void* recvbuf, int count, dtype_handle dtype, comm_handle comm) -> Request;
+        [[nodiscard]] static auto scatter(int from, const void* sendbuf, void* recvbuf, int count, dtype_handle dtype, comm_handle comm) -> Request;
+        [[nodiscard]] static auto allgather(const void* sendbuf, void* recvbuf, int count, dtype_handle dtype, comm_handle comm) -> Request;
     };
 
     auto MPI::send(int to, const std::ranges::contiguous_range auto& buffer, comm_handle comm) -> Request {
