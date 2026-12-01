@@ -48,6 +48,7 @@ namespace Physica {
         void assign_micro(Matrix auto&& target) const noexcept;
         template<ExecutePolicy P = Sequential>
         void assign_add(Matrix auto&& target) const noexcept;
+        void assign_add_mkl(Matrix auto&& target) const noexcept;
         void assign_add_micro(Matrix auto& target) const noexcept;
         [[nodiscard]] auto compute() const;
 
@@ -72,6 +73,7 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static size_t getColAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static int getMajor() noexcept;
     private:
+        void assign_add_mkl_impl(Matrix auto&& target, T beta) const noexcept;
         void assign_add_blocking(Matrix auto&& target) const noexcept;
         void assign_add_m(Matrix auto&& target) const noexcept;
         void assign_add_k(Matrix auto&& target) const noexcept;
@@ -139,6 +141,12 @@ namespace Physica {
             assign_add_micro(target);
         else if constexpr (isStaticGEMM())
             Base::assign_add(target);
+        else if constexpr (useMKL(target)) {
+            if (getLHS().getSize() > HostDevAttr::ThresholdGEMM_MKL && getRHS().getSize() > HostDevAttr::ThresholdGEMM_MKL)
+                assign_add_mkl(target);
+            else
+                assign_add_blocking(target);
+        }
         else
             assign_add_blocking(target);
     }
