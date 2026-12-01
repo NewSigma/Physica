@@ -54,7 +54,6 @@ namespace Physica {
 
         __host__ __device__ void resize(this auto&, const Tensor auto& x);
         __host__ __device__ auto resize(this auto&, std::same_as<size_t> auto... dims);
-        __host__ __device__ auto resize(this auto&, IndexType shape);
 
         [[nodiscard]] __host__ __device__ decltype(auto) reals(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ auto imags(this auto&&) noexcept;

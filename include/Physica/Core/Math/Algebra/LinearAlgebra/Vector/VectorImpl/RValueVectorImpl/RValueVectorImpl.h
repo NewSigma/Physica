@@ -215,11 +215,6 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    constexpr auto RValueVector<Derived, ScalarT>::resize(this auto& self, size_t length) {
-        self.resize(length);
-    }
-
-    template<class Derived, Scalar ScalarT>
     template<size_t Length>
     auto RValueVector<Derived, ScalarT>::head(this auto&& self, size_t to) noexcept {
         using Self = decltype(self);

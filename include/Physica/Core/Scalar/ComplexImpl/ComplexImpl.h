@@ -49,12 +49,12 @@ namespace Physica {
     }
 
     template<Scalar T>
-    Complex<T>::operator MKL_Complex() const noexcept {
+    Complex<T>::operator Complex<T>::MKL_Complex() const noexcept {
         return toMKL();
     }
 
     template<Scalar T>
-    Complex<T>::operator cuBLAS_Complex() const noexcept {
+    Complex<T>::operator Complex<T>::cuBLAS_Complex() const noexcept {
         return toCUDA();
     }
 

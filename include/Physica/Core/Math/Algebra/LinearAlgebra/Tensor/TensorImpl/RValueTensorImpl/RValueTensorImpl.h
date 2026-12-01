@@ -144,11 +144,6 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    auto RValueTensor<Derived, ScalarT>::resize(this auto& self, IndexType shape) {
-        return self.resize(shape);
-    }
-
-    template<class Derived, Scalar ScalarT>
     decltype(auto) RValueTensor<Derived, ScalarT>::reals(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (isComplex())

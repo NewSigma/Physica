@@ -159,11 +159,6 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    __host__ __device__ auto device_obj<RValueTensor<Derived, ScalarT>>::resize(this auto& self, IndexType shape) {
-        return self.resize(std::move(shape));
-    }
-
-    template<class Derived, Scalar ScalarT>
     __host__ __device__ decltype(auto) device_obj<RValueTensor<Derived, ScalarT>>::reals(this auto&& self) noexcept {
         using Self = decltype(self);
         using X = remove_device_obj_t<Self>;

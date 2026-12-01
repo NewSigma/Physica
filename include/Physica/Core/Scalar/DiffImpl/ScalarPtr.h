@@ -48,10 +48,24 @@ namespace Physica {
         This& operator=(This&& obj) noexcept = default;
 
         [[nodiscard]] __host__ __device__ operator ScalarPtr<const T>() const noexcept requires(!IsConst);
+        /**
+         * Counter part of reinterpret_cast. Use it e.g. float64 <-> cfloat64
+         */
+        // FIXME: GCC 15 rejects valid; so define them in the class
         template<Scalar U>
-        [[nodiscard]] __host__ __device__ explicit operator ScalarPtr<Diff<U, Mode, Order>>() const noexcept requires(!IsConst);
+        [[nodiscard]] __host__ __device__ explicit operator ScalarPtr<Diff<U, Mode, Order>>() const noexcept requires(!IsConst) {
+            using RetTy = ScalarPtr<Diff<U, Mode, Order>>;
+            using RetPtrV = RetTy::ValuePtrTy;
+            using RetPtrG = RetTy::GradPtrTy;
+            return RetTy(reinterpret_cast<RetPtrV>(value_ptr()), RetPtrG(grad_ptr()));
+        }
         template<Scalar U>
-        [[nodiscard]] __host__ __device__ explicit operator ScalarPtr<const Diff<U, Mode, Order>>() const noexcept requires(IsConst);
+        [[nodiscard]] __host__ __device__ explicit operator ScalarPtr<const Diff<U, Mode, Order>>() const noexcept requires(IsConst) {
+            using RetTy = ScalarPtr<const Diff<U, Mode, Order>>;
+            using RetPtrV = RetTy::ValuePtrTy;
+            using RetPtrG = RetTy::GradPtrTy;
+            return RetTy(reinterpret_cast<RetPtrV>(value_ptr()), RetPtrG(grad_ptr()));
+        }
 
         __host__ __device__ constexpr This& operator++() noexcept;
         __host__ __device__ constexpr This& operator--() noexcept;
@@ -93,26 +107,6 @@ namespace Physica {
     template<Scalar T> requires(instanceof_tx<T, Diff>)
     __host__ __device__ ScalarPtr<T>::operator ScalarPtr<const T>() const noexcept requires(!IsConst) {
         return ScalarPtr<const T>(pValue, pGrad);
-    }
-    /**
-     * Counter part of reinterpret_cast. Use it e.g. float64 <-> cfloat64
-     */
-    template<Scalar T> requires(instanceof_tx<T, Diff>)
-    template<Scalar U>
-    __host__ __device__ ScalarPtr<T>::operator ScalarPtr<Diff<U, Mode, Order>>() const noexcept requires(!IsConst) {
-        using RetTy = ScalarPtr<Diff<U, Mode, Order>>;
-        using RetPtrV = RetTy::ValuePtrTy;
-        using RetPtrG = RetTy::GradPtrTy;
-        return RetTy(reinterpret_cast<RetPtrV>(value_ptr()), RetPtrG(grad_ptr()));
-    }
-
-    template<Scalar T> requires(instanceof_tx<T, Diff>)
-    template<Scalar U>
-    __host__ __device__ ScalarPtr<T>::operator ScalarPtr<const Diff<U, Mode, Order>>() const noexcept requires(IsConst) {
-        using RetTy = ScalarPtr<const Diff<U, Mode, Order>>;
-        using RetPtrV = RetTy::ValuePtrTy;
-        using RetPtrG = RetTy::GradPtrTy;
-        return RetTy(reinterpret_cast<RetPtrV>(value_ptr()), RetPtrG(grad_ptr()));
     }
 
     template<Scalar T> requires(instanceof_tx<T, Diff>)

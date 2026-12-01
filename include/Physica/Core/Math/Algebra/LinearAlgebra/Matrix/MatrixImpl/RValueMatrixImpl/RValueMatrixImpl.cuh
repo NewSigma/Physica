@@ -179,11 +179,6 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    __host__ __device__ auto device_obj<RValueMatrix<Derived, ScalarT>>::resize(this auto& self, size_t r, size_t c, auto&&... args) {
-        self.resize(r, c, std::forward<decltype(args)>(args)...);
-    }
-
-    template<class Derived, Scalar ScalarT>
     __host__ __device__ auto device_obj<RValueMatrix<Derived, ScalarT>>::row(this auto&& self, size_t r) noexcept {
         using Self = decltype(self);
         using M = remove_device_obj<Self>::type;

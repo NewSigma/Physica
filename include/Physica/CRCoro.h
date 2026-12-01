@@ -15,6 +15,12 @@
 
 namespace Physica {
     /**
+     * FIXME: GCC 15.2 (PR 118074) and Clang 22 (LLVM #151067)
+     */
+    #if (defined(__clang__) && __clang_major__ < 22) || (!defined(__clang__) && defined(__GNUC__) && __GNUC__ * 100 + __GNUC_MINOR__ < 1502)
+        #define PHYSICA_CWG2563_WORKAROUND
+    #endif
+    /**
      * \class CRCoro is Curiously Recurring Coroutine
      *
      * Allow a normal function become a trivial coroutine without cost
@@ -35,6 +41,9 @@ namespace Physica {
         auto get_return_object() noexcept {
             struct RValueWrapper {
                 This* p;
+            #ifdef PHYSICA_CWG2563_WORKAROUND
+                ~RValueWrapper() { std::coroutine_handle<T>::from_promise(p->getDerived()).destroy(); }
+            #endif
 
                 operator T&&() const noexcept { return std::move(p->getDerived()); }
             };
@@ -43,7 +52,13 @@ namespace Physica {
         static T get_return_object_on_allocation_failure() noexcept { unreachable("Expect coro frame is small"); }
         auto initial_suspend() noexcept { return suspend_never{}; }
         void await_transform(auto&&) noexcept = delete; // TODO: CXX26 = delete("[Error]: CRCoro never suspends");
-        auto final_suspend() noexcept { return suspend_never{}; }
+        auto final_suspend() noexcept {
+        #ifdef PHYSICA_CWG2563_WORKAROUND
+            return suspend_always{};
+        #else
+            return suspend_never{};
+        #endif
+        }
         void return_value(auto&& x) noexcept { Base::getDerived() = std::forward<decltype(x)>(x); }
         [[noreturn]] void unhandled_exception() { throw; }
     protected:

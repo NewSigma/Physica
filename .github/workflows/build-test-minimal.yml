@@ -25,15 +25,22 @@ jobs:
         include:
           - preset: minimal
             compiler: clang
+            compiler_version: '23'
           - preset: minimal-libcxx
             compiler: clang
+            compiler_version: '23'
           - preset: minimal-gcc
             compiler: gcc
-    name: debug / ${{ matrix.preset }}
+            compiler_version: '14'
+          - preset: minimal-gcc
+            compiler: gcc
+            compiler_version: '15'
+    name: debug / ${{ matrix.compiler }}-${{ matrix.compiler_version }} / ${{ matrix.preset }}
     uses: ./.github/workflows/preset.yml
     with:
       preset: ${{ matrix.preset }}
       compiler: ${{ matrix.compiler }}
+      compiler_version: ${{ matrix.compiler_version }}
       features: minimal
       build_config: Debug
       test: true
@@ -47,15 +54,22 @@ jobs:
         include:
           - preset: minimal
             compiler: clang
+            compiler_version: '23'
           - preset: minimal-libcxx
             compiler: clang
+            compiler_version: '23'
           - preset: minimal-gcc
             compiler: gcc
-    name: release / ${{ matrix.preset }}
+            compiler_version: '14'
+          - preset: minimal-gcc
+            compiler: gcc
+            compiler_version: '15'
+    name: release / ${{ matrix.compiler }}-${{ matrix.compiler_version }} / ${{ matrix.preset }}
     uses: ./.github/workflows/preset.yml
     with:
       preset: ${{ matrix.preset }}
       compiler: ${{ matrix.compiler }}
+      compiler_version: ${{ matrix.compiler_version }}
       features: minimal
       build_config: Release
       test: true

@@ -195,11 +195,6 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    auto RValueMatrix<Derived, ScalarT>::resize(this auto& self, size_t r, size_t c, auto&&... args) {
-        self.resize(r, c, std::forward<decltype(args)>(args)...);
-    }
-
-    template<class Derived, Scalar ScalarT>
     auto RValueMatrix<Derived, ScalarT>::row(this auto&& self, size_t r) noexcept {
         using Self = decltype(self);
         return RMatrixBlock<Self, 1, Dynamic>(std::forward<Self>(self), r, 1, 0, self.getCol());

@@ -71,7 +71,7 @@ namespace Physica {
     template<class T>
     constexpr Handle<HT>::operator T() const noexcept {
         check<T>();
-        std::array<std::byte, sizeof(T)> buffer;
+        std::array<std::byte, sizeof(T)> buffer{};
         std::ranges::copy(opaque.begin(), opaque.begin() + sizeof(T), buffer.begin());
         return std::bit_cast<T>(buffer);
     }

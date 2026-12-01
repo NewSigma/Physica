@@ -66,7 +66,6 @@ namespace Physica {
 
         void resize(this auto&, const Tensor auto& x);
         auto resize(this auto&, std::same_as<size_t> auto... dims);
-        auto resize(this auto&, IndexType shape);
 
         [[nodiscard]] decltype(auto) reals(this auto&&) noexcept;
         [[nodiscard]] auto imags(this auto&&) noexcept;

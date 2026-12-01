@@ -30,7 +30,7 @@ else()
     endif()
 
     if (CMAKE_CXX_COMPILER_ID MATCHES GNU)
-        add_compile_options(-Wno-attributes=gnu::nodebug,clang:: -Wno-stringop-overflow)
+        add_compile_options(-Wno-attributes=gnu::nodebug,clang:: -Wno-stringop-overflow -Wno-maybe-uninitialized)
         add_link_options(-Wno-stringop-overflow)
     elseif (CMAKE_CXX_COMPILER_ID MATCHES Clang OR CMAKE_CXX_COMPILER_ID MATCHES IntelLLVM)
         # Note: We must use "-Xclang=..." instead of "-Xclang ...", otherwise CMake will eliminate duplicate -Xclang

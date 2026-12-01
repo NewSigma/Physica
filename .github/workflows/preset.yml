@@ -24,6 +24,11 @@ on:
         type: string
         default: clang
         description: 'Compiler toolchain to install: clang or gcc'
+      compiler_version:
+        required: false
+        type: string
+        default: '23'
+        description: 'Version of the compiler toolchain to install'
       test:
         required: true
         type: boolean
@@ -68,7 +73,7 @@ jobs:
     - name: Install ccache
       uses: hendrikmuhs/ccache-action@v1.2.23
       with:
-        key: ${{ inputs.compiler }}-${{ inputs.preset }}-${{ inputs.build_config }}
+        key: ${{ inputs.compiler }}-${{ inputs.compiler_version }}-${{ inputs.preset }}-${{ inputs.build_config }}
         max-size: 1G
         evict-old-files: job
 
@@ -76,19 +81,19 @@ jobs:
       if: inputs.compiler == 'clang'
       uses: egor-tensin/setup-clang@v2.3
       with:
-        version: 23
+        version: ${{ inputs.compiler_version }}
         platform: # optional, default is x64
         cc: # optional, default is 1
 
     - name: Install libc++
       if: inputs.compiler == 'clang'
-      run: sudo apt-get install -y --no-install-recommends libc++-23-dev libc++abi-23-dev
+      run: sudo apt-get install -y --no-install-recommends libc++-${{ inputs.compiler_version }}-dev libc++abi-${{ inputs.compiler_version }}-dev
 
     - name: Install GCC
       if: inputs.compiler == 'gcc'
       run: |
         sudo apt-get update
-        sudo apt-get install -y --no-install-recommends gcc-14 g++-14
+        sudo apt-get install -y --no-install-recommends gcc-${{ inputs.compiler_version }} g++-${{ inputs.compiler_version }}
 
     - name: Install conda
       uses: conda-incubator/setup-miniconda@v4.0.1
@@ -105,6 +110,9 @@ jobs:
       run: >
         cmake --preset ${{ inputs.preset }} -S ${{ env.PHYSICA_SRC }}
         -DCMAKE_BUILD_TYPE=${{ inputs.build_config }}
+        -DCMAKE_C_COMPILER=${{ inputs.compiler }}-${{ inputs.compiler_version }}
+        -DCMAKE_CXX_COMPILER=${{ inputs.compiler == 'gcc' && 'g++' || 'clang++' }}-${{ inputs.compiler_version }}
+        -DCMAKE_CUDA_COMPILER=clang++-${{ inputs.compiler_version }}
 
     - name: Reset ccache statistics
       run: ccache -z

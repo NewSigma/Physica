@@ -56,7 +56,6 @@ namespace Physica {
         void reverse(const Vector auto& y, const Vector auto& grad) const noexcept;
 
         __host__ __device__ void resize(this auto&, const Vector auto& x);
-        __host__ __device__ auto resize(this auto&, size_t length);
 
         [[nodiscard]] __host__ __device__ decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ auto transpose(this auto&&) noexcept;

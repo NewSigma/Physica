@@ -53,7 +53,6 @@ namespace Physica {
 
         __host__ __device__ void resize(this auto&, size_t order);
         __host__ __device__ void resize(this auto&, const Matrix auto& m, auto&&... args);
-        __host__ __device__ auto resize(this auto&, size_t r, size_t c, auto&&... args);
 
         [[nodiscard]] __host__ __device__ auto row(this auto&&, size_t r) noexcept;
         [[nodiscard]] __host__ __device__ auto col(this auto&&, size_t c) noexcept;

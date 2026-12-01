@@ -91,7 +91,6 @@ namespace Physica {
 
         void resize(this auto&, size_t order);
         void resize(this auto&, const Matrix auto& m, auto&&... args);
-        auto resize(this auto&, size_t r, size_t c, auto&&... args);
 
         [[nodiscard]] auto row(this auto&&, size_t r) noexcept;
         [[nodiscard]] auto col(this auto&&, size_t c) noexcept;

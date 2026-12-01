@@ -123,7 +123,6 @@ namespace Physica {
         void reverse(this const auto&, const Vector auto& y, const Vector auto& grad) noexcept;
 
         constexpr void resize(this auto&, const Vector auto& x);
-        constexpr auto resize(this auto&, size_t length);
 
         template<size_t Length = Dynamic>
         [[nodiscard]] auto head(this auto&&, size_t to = Length) noexcept;

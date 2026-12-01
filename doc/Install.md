@@ -15,7 +15,7 @@ SPDX-License-Identifier: GFDL-1.3-no-invariants-or-later
 
 2. A C++ compiler that support C++ 23, the following compilers are tested:
 
-[GCC](https://gcc.gnu.org/) 14  
+[GCC](https://gcc.gnu.org/) 14,15  
 [clang](https://clang.llvm.org/) 23 (libstdc++ and libc++)  
 
 3. Addtional libraries:
