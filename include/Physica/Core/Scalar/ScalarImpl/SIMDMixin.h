@@ -80,7 +80,9 @@ namespace Physica {
             }
         }
     }
-
+    /**
+     * Converts a complex packet from the AoS layout [re0, im0, re1, im1...] to the SoA layout [re0, re1..., im0, im1...]
+     */
     template<class Derived>
     auto SIMDMixin<Derived>::gatherRealImag() const noexcept -> FullRealType {
         const auto x = asReal();
@@ -96,7 +98,9 @@ namespace Physica {
             return x.template permute<0, 2, 4, 6, 8, 10, 12, 14, 1, 3, 5, 7, 9, 11, 13, 15>();
         }
     }
-
+    /**
+     * Interleaves a real packet in the SoA layout [re0, re1..., im0, im1...] into the AoS layout of a complex packet.
+     */
     template<class Derived>
     auto SIMDMixin<Derived>::scatterRealImag() const noexcept -> FullRealType {
         const auto x = asReal();

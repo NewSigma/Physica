@@ -46,7 +46,7 @@ namespace Physica {
         if constexpr (x.isComplex())
             return asComplex(asReal() + x.asReal());
         else
-            return asComplex(asReal() + FullRealType(x, SIMD<T, Size>(0)).gatherRealImag());
+            return asComplex(asReal() + FullRealType(x, SIMD<T, Size>(0)).scatterRealImag());
     }
 
     template<Scalar T, int Size>
@@ -55,7 +55,7 @@ namespace Physica {
         if constexpr (x.isComplex())
             return asComplex(asReal() - x.asReal());
         else
-            return asComplex(asReal() - FullRealType(x, SIMD<T, Size>(0)).gatherRealImag());
+            return asComplex(asReal() - FullRealType(x, SIMD<T, Size>(0)).scatterRealImag());
     }
 
     template<Scalar T, int Size>
@@ -70,7 +70,7 @@ namespace Physica {
             return asComplex(mul_addsub(re, x.asReal(), im * x.swapRealImag()));
         }
         else
-            return asComplex(asReal() * FullRealType(x, x).gatherRealImag());
+            return asComplex(asReal() * FullRealType(x, x).scatterRealImag());
     }
 
     template<Scalar T, int Size>
@@ -94,7 +94,7 @@ namespace Physica {
             return asComplex(mul_addsub(im, normed.swapRealImag(), -re * normed.asReal()) / normed.squaredNorm() * factor);
         }
         else
-            return asComplex(asReal() / FullRealType(x, x).gatherRealImag());
+            return asComplex(asReal() / FullRealType(x, x).scatterRealImag());
     }
 
     template<Scalar T, int Size>

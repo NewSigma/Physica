@@ -274,7 +274,7 @@ namespace Physica {
                 else {
                     const auto re = pack.real().gatherRealImag().getLow();
                     const auto im = pack.imag().gatherRealImag().getLow();
-                    return SIMD<T, PackSize / 2>::asComplex(SIMD<Tr, PackSize>(re, im).gatherRealImag());
+                    return SIMD<T, PackSize / 2>::asComplex(SIMD<Tr, PackSize>(re, im).scatterRealImag());
                 }
             }
             else

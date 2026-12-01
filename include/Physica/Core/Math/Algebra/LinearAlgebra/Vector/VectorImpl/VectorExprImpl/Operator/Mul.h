@@ -77,7 +77,7 @@ namespace Physica {
         using U1 = std::remove_cvref_t<U>;
         if constexpr (!V1::isComplex() && U1::isComplex()) {
             auto pack = lhs.template load<Size>();
-            return SIMD<T, Size>::asComplex(SIMD<Tr, Size * 2>(pack * rhs.real(), pack * rhs.imag()).gatherRealImag());
+            return SIMD<T, Size>::asComplex(SIMD<Tr, Size * 2>(pack * rhs.real(), pack * rhs.imag()).scatterRealImag());
         }
         else if constexpr (V1::isComplex() && !U1::isComplex()) {
             auto pack = lhs.template load<Size>();
@@ -94,7 +94,7 @@ namespace Physica {
         using U1 = std::remove_cvref_t<U>;
         if constexpr (!V1::isComplex() && U1::isComplex()) {
             auto pack = lhs.template load<Size>(count);
-            return SIMD<T, Size>::asComplex(SIMD<Tr, Size * 2>(pack * rhs.real(), pack * rhs.imag()).gatherRealImag());
+            return SIMD<T, Size>::asComplex(SIMD<Tr, Size * 2>(pack * rhs.real(), pack * rhs.imag()).scatterRealImag());
         }
         else if constexpr (V1::isComplex() && !U1::isComplex()) {
             auto pack = lhs.template load<Size>(count);

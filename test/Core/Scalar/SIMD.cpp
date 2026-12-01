@@ -6,6 +6,7 @@
  */
 #include "Physica/Core/Math/Random/Random.h"
 #include "Physica/Core/Scalar/Complex.h"
+#include "Physica/Core/Utils/Range.h"
 #include "Test.h"
 
 using namespace Physica;
@@ -113,6 +114,28 @@ namespace {
                 expect<RandomSource>(scalarNear(result[i], sqrt(x[i]), prec));
         }
     }
+
+    template<Scalar T, int Size>
+    void real_complex() {
+        // Regression: the mixed real and complex packets must interleave the real and imaginary parts correctly
+        constexpr double prec = T::Prec == Float32 ? 1E-6 : 1E-10;
+        using Tc = Complex<T>;
+        const auto x = SIMD<Tc, Size>::template random_uniform<RandomSource>();
+        const auto y = SIMD<T, Size>::template random_uniform<RandomSource>() + SIMD<T, Size>(1);
+        const auto sum = x + y;
+        const auto dif = x - y;
+        const auto prod = x * y;
+        const auto quo = x / y;
+        const auto muladd = fma(x, y, x);
+        for (auto [x_elem, y_elem, sum_elem, dif_elem, prod_elem, quo_elem, muladd_elem] : zip(x, y, sum, dif, prod, quo, muladd)) {
+            const auto yc = Tc(y_elem);
+            expect<RandomSource>(scalarNear(sum_elem, x_elem + yc, prec));
+            expect<RandomSource>(scalarNear(dif_elem, x_elem - yc, prec));
+            expect<RandomSource>(scalarNear(prod_elem, x_elem * yc, prec));
+            expect<RandomSource>(scalarNear(quo_elem, x_elem / yc, prec));
+            expect<RandomSource>(scalarNear(muladd_elem, x_elem * yc + x_elem, prec));
+        }
+    }
 }
 
 int main() {
@@ -128,5 +151,8 @@ int main() {
     test<cfloat32, 4>();
     test<cfloat64, 1>();
     test<cfloat64, 2>();
+
+    real_complex<float32, 4>();
+    real_complex<float64, 2>();
     return 0;
 }
