@@ -205,15 +205,8 @@ namespace Physica {
         const size_t maxMinor = dataset.getSize(1);
         Base::getDerived().resize(Base::rowFromMajorMinor(maxMajor, maxMinor), Base::colFromMajorMinor(maxMajor, maxMinor));
 
-        const auto memSpace = H5DataSpace<1>(maxMinor);
-        auto fileSpace = H5DataSpace<2>({Base::getMaxMajor(), Base::getMaxMinor()});
-        for (size_t major = 0; major < maxMajor; ++major) {
-            fileSpace.selectHyperslab(H5S_SELECT_SET, {1, maxMinor}, {major, 0});
-            if constexpr (Derived::isColMatrix())
-                dataset.read(Base::getDerived().col(major).data(), memSpace, fileSpace);
-            else
-                dataset.read(Base::getDerived().row(major).data(), memSpace, fileSpace);
-        }
+        const auto space = H5DataSpace<2>({maxMajor, maxMinor});
+        dataset.read(Base::getDerived().data(), space, space);
         return dataset;
     }
 
@@ -227,16 +220,7 @@ namespace Physica {
             dataset = loc.openDataSet<2>(name);
         else
             dataset = loc.createDataSet<2>(name, ScalarType::dtype_hdf5(), space);
-
-        const auto memSpace = H5DataSpace<1>(maxMinor);
-        auto fileSpace = H5DataSpace<2>({Base::getMaxMajor(), Base::getMaxMinor()});
-        for (size_t major = 0; major < maxMajor; ++major) {
-            fileSpace.selectHyperslab(H5S_SELECT_SET, {1, maxMinor}, {major, 0});
-            if constexpr (Derived::isColMatrix())
-                dataset.write(Base::getDerived().col(major).data(), memSpace, fileSpace);
-            else
-                dataset.write(Base::getDerived().row(major).data(), memSpace, fileSpace);
-        }
+        dataset.write(Base::getDerived().data(), space, space);
         return std::cref(dataset);
     }
 #endif

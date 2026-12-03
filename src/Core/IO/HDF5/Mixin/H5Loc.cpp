@@ -16,6 +16,12 @@ bool H5Loc::exists(const char* name) const {
     return H5Lexists(getHID(), name, H5P_DEFAULT) > 0;
 }
 
+size_t H5Loc::getNumLinks() const {
+    H5G_info_t info{};
+    H5Gget_info(getHID(), &info);
+    return info.nlinks;
+}
+
 H5Group H5Loc::openGroup(const char* name) {
     if (exists(name))
         return H5Group::open(*this, name);

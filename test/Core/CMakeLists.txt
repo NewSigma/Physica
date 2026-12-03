@@ -14,6 +14,7 @@ add_subdirectory(Parallel)
 ## Utils
 physica_add_test(Array Utils/Array.cpp)
 physica_add_test(ArrayND Utils/ArrayND.cpp)
+physica_add_test(Array2D Utils/Array2D.cpp)
 physica_add_test(Handle Utils/Handle.cpp)
 physica_add_test(Range Utils/Range.cpp)
 

@@ -66,6 +66,10 @@ namespace Physica {
         [[nodiscard]] IndexType toIndexND(size_t index) const noexcept;
         void forND(this auto&& self, std::invocable<T&, IndexType> auto func);
 
+    #ifdef PHYSICA_HDF5
+        void read(this auto&, const auto& loc, const char* name);
+        void write(this const auto&, auto& loc, const char* name);
+    #endif
         void zeros() noexcept;
         void junk() noexcept;
         void swap(This& __restrict obj) noexcept;

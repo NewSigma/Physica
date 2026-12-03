@@ -69,7 +69,7 @@ namespace Physica {
             auto group = loc.openGroup(name);
             std::array<char, 32> buffer{}; // 32 is enough for uint64_t
             for (size_t i = 0; i < self.getLength(); ++i) {
-                [[maybe_unused]] const auto count = std::format_to_n(buffer.data(), buffer.size(), "%zu", i).size;
+                [[maybe_unused]] const auto count = std::format_to_n(buffer.data(), buffer.size(), "{}", i).size;
                 assert(count <= buffer.size());
                 self[i].read(group, buffer.data());
             }
@@ -92,7 +92,7 @@ namespace Physica {
             auto group = loc.openGroup(name);
             std::array<char, 32> buffer{}; // 32 is enough for uint64_t
             for (size_t i = 0; i < self.getLength(); ++i) {
-                [[maybe_unused]] const auto count = std::format_to_n(buffer.data(), buffer.size(), "%zu", i).size;
+                [[maybe_unused]] const auto count = std::format_to_n(buffer.data(), buffer.size(), "{}", i).size;
                 assert(count <= buffer.size());
                 self[i].write(group, buffer.data());
             }

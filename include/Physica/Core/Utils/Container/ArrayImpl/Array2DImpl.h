@@ -7,6 +7,7 @@
 #pragma once
 
 #include <type_traits>
+#include "Physica/Core/IO/HDF5/HDF5.h"
 #include "Physica/Core/Parallel/Algorithm/Sequential.h"
 #include "Physica/Core/Utils/Builtin.h"
 #include "../Array2D.h"
@@ -272,6 +273,66 @@ namespace Physica {
         result.r = row;
         return result;
     }
+
+#ifdef PHYSICA_HDF5
+    template<class T, int Major, size_t Row, size_t Col, class Allocator>
+    void Array2D<T, Major, Row, Col, Allocator>::read(this auto& self, const auto& loc, const char* name) {
+        if constexpr (std::is_trivially_copyable_v<T>) {
+            const auto dataset = loc.template openDataSet<2>(name);
+            const size_t maxMajor = dataset.getSize(0);
+            const size_t maxMinor = dataset.getSize(1);
+            if constexpr (isColMajor)
+                self.resize(maxMinor, maxMajor);
+            else
+                self.resize(maxMajor, maxMinor);
+
+            const auto space = H5DataSpace<2>({maxMajor, maxMinor});
+            dataset.read(self.data(), space, space);
+        }
+        else {
+            auto group = loc.openGroup(name);
+            size_t row = 0;
+            if constexpr (Row != Dynamic)
+                row = Row;
+            else
+                group.readAttr("row", row);
+
+            size_t col = 0;
+            if constexpr (Col != Dynamic)
+                col = Col;
+            else {
+                auto dataGroup = group.openGroup("data");
+                const size_t size = dataGroup.getNumLinks();
+                assert(row != 0 && size % row == 0);
+                col = size / row;
+            }
+
+            self.resize(row, col, T{});
+            self.asArray().read(group, "data");
+        }
+    }
+
+    template<class T, int Major, size_t Row, size_t Col, class Allocator>
+    void Array2D<T, Major, Row, Col, Allocator>::write(this const auto& self, auto& loc, const char* name) {
+        if constexpr (std::is_trivially_copyable_v<T>) {
+            const size_t maxMajor = self.getMaxMajor();
+            const size_t maxMinor = self.getMaxMinor();
+            const auto space = H5DataSpace<2>({maxMajor, maxMinor});
+            H5Dataset<2> dataset;
+            if (loc.exists(name))
+                dataset = loc.template openDataSet<2>(name);
+            else
+                dataset = loc.template createDataSet<2>(name, H5Type::get<T>(), space);
+            dataset.write(self.data(), space, space);
+        }
+        else {
+            auto group = loc.openGroup(name);
+            if constexpr (Row == Dynamic)
+                group.writeAttr("row", self.getRow());
+            self.asArray().write(group, "data");
+        }
+    }
+#endif
 
     template<class T, int Major, size_t Row, size_t Col, class Allocator>
     template<ExecutePolicy P>

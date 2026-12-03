@@ -41,6 +41,7 @@ namespace Physica {
         [[nodiscard]] H5Group openGroup(const char* name) const;
         /* Getters */
         [[nodiscard]] bool exists(const char* name) const;
+        [[nodiscard]] size_t getNumLinks() const;
     };
 
     template<size_t Dim>

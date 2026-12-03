@@ -6,6 +6,8 @@
  */
 #pragma once
 
+#include <cassert>
+#include "Physica/Core/IO/HDF5/HDF5.h"
 #include "../ArrayND.h"
 
 namespace Physica {
@@ -84,6 +86,61 @@ namespace Physica {
     void ArrayND<T, Dims...>::junk() noexcept {
         arr.junk();
     }
+
+#ifdef PHYSICA_HDF5
+    template<class T, int... Dims>
+    void ArrayND<T, Dims...>::read(this auto& self, const auto& loc, const char* name) {
+        if constexpr (std::is_trivially_copyable_v<T>) {
+            const auto dataset = loc.template openDataSet<NDim>(name);
+            IndexType shape{};
+            typename H5DataSpace<NDim>::SizeArray dims{};
+            for (int i = 0; i < NDim; ++i) {
+                shape[i] = dataset.getSize(i);
+                dims[i] = shape[i];
+            }
+            self.resize(shape);
+
+            const auto space = H5DataSpace<NDim>(dims);
+            dataset.read(self.data(), space, space);
+        }
+        else {
+            auto group = loc.openGroup(name);
+            IndexType shape{};
+            if constexpr (StaticShape)
+                shape = getShapeAtCompile();
+            else
+                group.readAttr("shape", shape);
+
+            self.resize(shape, T{});
+            self.asArray().read(group, "data");
+        }
+    }
+
+    template<class T, int... Dims>
+    void ArrayND<T, Dims...>::write(this const auto& self, auto& loc, const char* name) {
+        if constexpr (std::is_trivially_copyable_v<T>) {
+            typename H5DataSpace<NDim>::SizeArray dims{};
+            for (int i = 0; i < NDim; ++i)
+                dims[i] = self.getShape()[i];
+            const auto space = H5DataSpace<NDim>(dims);
+
+            H5Dataset<NDim> dataset;
+            if (loc.exists(name))
+                dataset = loc.template openDataSet<NDim>(name);
+            else
+                dataset = loc.template createDataSet<NDim>(name, H5Type::get<T>(), space);
+            dataset.write(self.data(), space, space);
+        }
+        else {
+            auto group = loc.openGroup(name);
+            if constexpr (!StaticShape) {
+                const auto shape = self.getShape();
+                group.writeAttr("shape", shape);
+            }
+            self.asArray().write(group, "data");
+        }
+    }
+#endif
 
     template<class T, int... Dims>
     void ArrayND<T, Dims...>::swap(This& __restrict obj) noexcept {
