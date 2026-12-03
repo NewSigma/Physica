@@ -34,7 +34,6 @@ namespace Physica {
         Trv sign = 1;
     public:
         FreqDQMC(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson);
-        FreqDQMC(HubbardParams<Tr> params_, Trv freqDensity);
         FreqDQMC(const This&) = default;
         FreqDQMC(This&&) noexcept = default;
         ~FreqDQMC() = default;
@@ -88,18 +87,6 @@ namespace Physica {
     FreqDQMC<T>::FreqDQMC(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson)
             : params(std::move(params_))
             , action(params, ElasticDQMC<Trv>::calcFreqCutoff(params.getBeta(), freqDensity), maxBoson)
-            , hmc(makeDefaultMass(getAuxField()))
-            , correction(ElasticDQMC<Trv>::calcLocalCorrection(params.getBeta(), params.getRepelU(), params.getChemMu(), getNumFreq()))
-            , greens(2, params.getNumSite()) {
-        size_t size = action.getOrder();
-        for (auto& spinLU : lu)
-            spinLU.resize(size);
-    }
-
-    template<Scalar T>
-    FreqDQMC<T>::FreqDQMC(HubbardParams<Tr> params_, Trv freqDensity)
-            : params(std::move(params_))
-            , action(params, ElasticDQMC<Trv>::calcFreqCutoff(params.getBeta(), freqDensity))
             , hmc(makeDefaultMass(getAuxField()))
             , correction(ElasticDQMC<Trv>::calcLocalCorrection(params.getBeta(), params.getRepelU(), params.getChemMu(), getNumFreq()))
             , greens(2, params.getNumSite()) {

@@ -40,7 +40,6 @@ namespace Physica {
         Trv sign = 1;
     public:
         device_obj(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson);
-        device_obj(HubbardParams<Tr> params_, Trv freqDensity);
         device_obj(const This&) = default;
         device_obj(This&&) noexcept = default;
         ~device_obj() = default;
@@ -90,21 +89,6 @@ namespace Physica {
     device_obj<FreqDQMC<T>>::device_obj(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson)
             : params(std::move(params_))
             , action(params, ElasticDQMC<Trv>::calcFreqCutoff(params.getBeta(), freqDensity), maxBoson)
-            , hmc(host_obj::makeDefaultMass(getAuxField()))
-            , correction(ElasticDQMC<Trv>::calcLocalCorrection(params.getBeta(), params.getRepelU(), params.getChemMu(), getNumFreq()))
-            , greensD(2, params.getNumSite())
-            , greensH(2, params.getNumSite()) {
-        size_t size = action.getOrder();
-        for (auto& spinLU : lu)
-            spinLU.resize(size);
-        forceBuffer.resize(getAuxField());
-        solBuffer.resize(size);
-    }
-
-    template<Scalar T>
-    device_obj<FreqDQMC<T>>::device_obj(HubbardParams<Tr> params_, Trv freqDensity)
-            : params(std::move(params_))
-            , action(params, ElasticDQMC<Trv>::calcFreqCutoff(params.getBeta(), freqDensity))
             , hmc(host_obj::makeDefaultMass(getAuxField()))
             , correction(ElasticDQMC<Trv>::calcLocalCorrection(params.getBeta(), params.getRepelU(), params.getChemMu(), getNumFreq()))
             , greensD(2, params.getNumSite())

@@ -27,7 +27,7 @@ namespace {
 
         const SquareLattice<Dim> lattice({NumSiteX, NumSiteY}, 1);
         const HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, RepelU * 0.5, NumSplit);
-        auto dqmc = FreqDQMC<Tc>(params, 2);
+        auto dqmc = FreqDQMC<Tc>(params, 2, 2 * ElasticDQMC<T>::calcFreqCutoff(Beta, 2));
         dqmc.step_random<RandomSource>();
         dqmc.getHMC().setTimeStep(StepSize);
         for (auto _ : state) {
