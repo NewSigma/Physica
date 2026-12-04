@@ -40,8 +40,8 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
-    DenseTensor<Diff<T, Mode, Order>, Dims...>::DenseTensor(std::same_as<size_t> auto... dims) requires(sizeof...(dims) > 0)
-            : DenseTensor(IndexType({dims...})) {}
+    DenseTensor<Diff<T, Mode, Order>, Dims...>::DenseTensor(std::integral auto... dims) requires(sizeof...(dims) > 0)
+            : DenseTensor(IndexType({static_cast<size_t>(dims)...})) {}
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
     void DenseTensor<Diff<T, Mode, Order>, Dims...>::resize(this auto& self, IndexType shape) {
@@ -137,9 +137,9 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
-    auto DenseTensor<Diff<T, Mode, Order>, Dims...>::zeros(std::same_as<size_t> auto... dims) -> This requires(sizeof...(dims) > 0) {
+    auto DenseTensor<Diff<T, Mode, Order>, Dims...>::zeros(std::integral auto... dims) -> This requires(sizeof...(dims) > 0) {
         static_assert(sizeof...(dims) == This::ndim(), "[Error]: NDim is not consistent");
-        return zeros(IndexType({dims...}));
+        return zeros(IndexType({static_cast<size_t>(dims)...}));
     }
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
@@ -150,9 +150,9 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
-    auto DenseTensor<Diff<T, Mode, Order>, Dims...>::junk(std::same_as<size_t> auto... dims) -> This requires(sizeof...(dims) > 0) {
+    auto DenseTensor<Diff<T, Mode, Order>, Dims...>::junk(std::integral auto... dims) -> This requires(sizeof...(dims) > 0) {
         static_assert(sizeof...(dims) == This::ndim(), "[Error]: NDim is not consistent");
-        return junk(IndexType({dims...}));
+        return junk(IndexType({static_cast<size_t>(dims)...}));
     }
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
@@ -163,9 +163,9 @@ namespace Physica {
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
     template<RNG R>
-    auto DenseTensor<Diff<T, Mode, Order>, Dims...>::random_uniform(std::same_as<size_t> auto... dims) -> This requires(sizeof...(dims) > 0) {
+    auto DenseTensor<Diff<T, Mode, Order>, Dims...>::random_uniform(std::integral auto... dims) -> This requires(sizeof...(dims) > 0) {
         static_assert(sizeof...(dims) == This::ndim(), "[Error]: NDim is not consistent");
-        return random_uniform<R>(IndexType({dims...}));
+        return random_uniform<R>(IndexType({static_cast<size_t>(dims)...}));
     }
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
@@ -176,9 +176,9 @@ namespace Physica {
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
     template<RNG R>
-    auto DenseTensor<Diff<T, Mode, Order>, Dims...>::random_normal(std::same_as<size_t> auto... dims) -> This requires(sizeof...(dims) > 0) {
+    auto DenseTensor<Diff<T, Mode, Order>, Dims...>::random_normal(std::integral auto... dims) -> This requires(sizeof...(dims) > 0) {
         static_assert(sizeof...(dims) == This::ndim(), "[Error]: NDim is not consistent");
-        return random_normal<R>(IndexType({dims...}));
+        return random_normal<R>(IndexType({static_cast<size_t>(dims)...}));
     }
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>

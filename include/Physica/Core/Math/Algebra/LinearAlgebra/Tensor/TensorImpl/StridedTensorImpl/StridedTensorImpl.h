@@ -96,9 +96,9 @@ namespace Physica {
     }
 
     template<class Derived>
-    auto StridedTensor<Derived>::data_ptr(this auto&& self, std::same_as<size_t> auto... dims) noexcept {
+    auto StridedTensor<Derived>::data_ptr(this auto&& self, std::integral auto... dims) noexcept {
         static_assert(sizeof...(dims) == NDim, "[Error]: NDim is not consistent");
-        return self.data_ptr(IndexType({dims...}));
+        return self.data_ptr(IndexType({static_cast<size_t>(dims)...}));
     }
 
     template<class Derived>

@@ -42,19 +42,19 @@ namespace Physica {
     public:
         ArrayND() = default;
         explicit ArrayND(IndexType shape_, auto&&... args);
-        explicit ArrayND(std::same_as<size_t> auto... dims);
+        explicit ArrayND(std::integral auto... dims);
         ArrayND(const This&) = default;
         ArrayND(This&&) noexcept = default;
         ~ArrayND() = default;
         /* Operators */
         This& operator=(This obj) noexcept { swap(obj); return *this; }
         [[nodiscard]] auto& operator[](this auto&&, const IndexType& indices) noexcept;
-        [[nodiscard]] auto& operator[](this auto&&, std::same_as<size_t> auto... dims) noexcept;
+        [[nodiscard]] auto& operator[](this auto&&, std::integral auto... dims) noexcept;
         [[nodiscard]] bool operator==(this const This& lhs, const This& rhs);
         [[nodiscard]] bool operator!=(this const This& lhs, const This& rhs) = default;
         /* Operations */
         void resize(IndexType shape_, auto&&... args);
-        void resize(std::same_as<size_t> auto... dims);
+        void resize(std::integral auto... dims);
         void reserve(size_t size) noexcept;
 
         [[nodiscard]] auto toDevice() const;
@@ -87,9 +87,9 @@ namespace Physica {
         [[nodiscard]] consteval static IndexType getShapeAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ static size_t toSize(const IndexType& shape) noexcept;
         [[nodiscard]] static This zeros(IndexType shape);
-        [[nodiscard]] static This zeros(std::same_as<size_t> auto... dims) requires(sizeof...(dims) > 0);
+        [[nodiscard]] static This zeros(std::integral auto... dims) requires(sizeof...(dims) > 0);
         [[nodiscard]] static This junk(IndexType shape);
-        [[nodiscard]] static This junk(std::same_as<size_t> auto... dims) requires(sizeof...(dims) > 0);
+        [[nodiscard]] static This junk(std::integral auto... dims) requires(sizeof...(dims) > 0);
         [[nodiscard]] static This read(IndexType shape, const T* __restrict p) noexcept;
         /* Friends */
         friend class device_obj<This>;

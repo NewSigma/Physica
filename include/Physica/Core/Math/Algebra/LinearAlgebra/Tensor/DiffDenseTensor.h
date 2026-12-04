@@ -37,7 +37,7 @@ namespace Physica {
         DenseTensor(IndexType shape, ScalarType init) requires(isForwardDiff());
         DenseTensor(ValueTensor v_, GradTensorType g_);
         explicit(isReverseDiff()) DenseTensor(const Tensor auto& x);
-        DenseTensor(std::same_as<size_t> auto... dims) requires(sizeof...(dims) > 0);
+        DenseTensor(std::integral auto... dims) requires(sizeof...(dims) > 0);
         DenseTensor(const This&) = default;
         DenseTensor(This&&) noexcept = default;
         ~DenseTensor() = default;
@@ -81,17 +81,17 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static auto getStrideAtCompile() noexcept -> IndexType { return ValueTensor::getStrideAtCompile(); }
 
         [[nodiscard]] static This zeros(IndexType shape);
-        [[nodiscard]] static This zeros(std::same_as<size_t> auto... dims) requires(sizeof...(dims) > 0);
+        [[nodiscard]] static This zeros(std::integral auto... dims) requires(sizeof...(dims) > 0);
         [[nodiscard]] static This junk(IndexType shape);
-        [[nodiscard]] static This junk(std::same_as<size_t> auto... dims) requires(sizeof...(dims) > 0);
+        [[nodiscard]] static This junk(std::integral auto... dims) requires(sizeof...(dims) > 0);
         template<RNG R>
         [[nodiscard]] static This random_uniform(IndexType shape);
         template<RNG R>
-        [[nodiscard]] static This random_uniform(std::same_as<size_t> auto... dims) requires(sizeof...(dims) > 0);
+        [[nodiscard]] static This random_uniform(std::integral auto... dims) requires(sizeof...(dims) > 0);
         template<RNG R>
         [[nodiscard]] static This random_normal(IndexType shape);
         template<RNG R>
-        [[nodiscard]] static This random_normal(std::same_as<size_t> auto... dims) requires(sizeof...(dims) > 0);
+        [[nodiscard]] static This random_normal(std::integral auto... dims) requires(sizeof...(dims) > 0);
         template<RNG R>
         [[nodiscard]] static This random_any(IndexType shape, auto& distribution);
         /* Friends */

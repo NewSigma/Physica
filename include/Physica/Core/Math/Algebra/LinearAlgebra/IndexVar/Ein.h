@@ -52,11 +52,11 @@ namespace Physica {
         This& operator=(const instanceof<Contract> auto& expr);
 
         [[nodiscard]] decltype(auto) operator[](const IndexType& indices);
-        [[nodiscard]] decltype(auto) operator[](std::same_as<size_t> auto... indices);
+        [[nodiscard]] decltype(auto) operator[](std::integral auto... indices);
         [[nodiscard]] auto operator*(this auto&& lhs, instanceof<Ein> auto&& rhs) noexcept;
         /* Operations */
         [[nodiscard]] T calc(const IndexType& indices) const;
-        [[nodiscard]] T calc(std::same_as<size_t> auto... indices) const;
+        [[nodiscard]] T calc(std::integral auto... indices) const;
         /* Getters */
         [[nodiscard]] auto&& getExpr(this auto&&) noexcept;
         [[nodiscard]] const Array<const Var*, NDim>& getVars() const noexcept { return vars; }
@@ -85,7 +85,7 @@ namespace Physica {
     }
 
     template<class Expr>
-    decltype(auto) Ein<Expr>::operator[](std::same_as<size_t> auto... indices) {
+    decltype(auto) Ein<Expr>::operator[](std::integral auto... indices) {
         return getExpr()[indices...];
     }
 
@@ -105,7 +105,7 @@ namespace Physica {
     }
 
     template<class Expr>
-    auto Ein<Expr>::calc(std::same_as<size_t> auto... indices) const -> T {
+    auto Ein<Expr>::calc(std::integral auto... indices) const -> T {
         return getExpr().calc(indices...);
     }
 

@@ -15,7 +15,7 @@ namespace Physica {
     }
 
     template<class T, int... Dims>
-    __host__ __device__ device_obj<ArrayND<T, Dims...>>::device_obj(std::same_as<size_t> auto... dims) {
+    __host__ __device__ device_obj<ArrayND<T, Dims...>>::device_obj(std::integral auto... dims) {
         resize(dims...);
     }
 
@@ -29,8 +29,8 @@ namespace Physica {
     }
 
     template<class T, int... Dims>
-    __device__ auto& device_obj<ArrayND<T, Dims...>>::operator[](this auto&& self, std::same_as<size_t> auto... dims) noexcept {
-        return self[IndexType({dims...})];
+    __device__ auto& device_obj<ArrayND<T, Dims...>>::operator[](this auto&& self, std::integral auto... dims) noexcept {
+        return self[IndexType({static_cast<size_t>(dims)...})];
     }
 
     template<class T, int... Dims>
@@ -47,9 +47,9 @@ namespace Physica {
     }
 
     template<class T, int... Dims>
-    __host__ __device__ void device_obj<ArrayND<T, Dims...>>::resize(std::same_as<size_t> auto... dims) {
+    __host__ __device__ void device_obj<ArrayND<T, Dims...>>::resize(std::integral auto... dims) {
         static_assert(sizeof...(dims) == NDim, "[Error]: NDim is not consistent");
-        resize(IndexType{dims...});
+        resize(IndexType{static_cast<size_t>(dims)...});
     }
 
     template<class T, int... Dims>
