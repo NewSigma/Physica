@@ -134,6 +134,7 @@ jobs:
       run: ctest --parallel --output-on-failure .
 
     - name: Check headers
+      if: ${{ !inputs.install }}
       env:
         CCACHE_DISABLE: 1
       run: >
