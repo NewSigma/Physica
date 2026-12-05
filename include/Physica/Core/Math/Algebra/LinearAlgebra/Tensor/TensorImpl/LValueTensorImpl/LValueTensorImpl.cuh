@@ -115,6 +115,21 @@ namespace Physica {
     }
 
     template<class Derived>
+    __host__ __device__ void device_obj<LValueTensor<Derived>>::reverse(const auto& grad) const noexcept {
+        using U = std::remove_cvref_t<decltype(grad)>;
+        static_assert(std::same_as<typename T::GradType, typename U::ScalarType>, "[Error]: Inconsistent ScalarType");
+        static_assert(isReverseDiff());
+        auto& self = Base::getConstCastDerived();
+        if constexpr (Scalar<U>)
+            self.grads() += grad;
+        else {
+            static_assert(Tensor<U>, "[Error]: Unexpected type");
+            assert(self.getShape() == grad.getShape() && "[Error]: Shape mismatch between two tensors");
+            self.grads() += grad;
+        }
+    }
+
+    template<class Derived>
     __host__ __device__ void device_obj<LValueTensor<Derived>>::zero_grad() noexcept {
         Base::getDerived().grads().zeros();
     }

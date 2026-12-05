@@ -22,8 +22,10 @@ namespace Physica {
         /* Operators */
         [[nodiscard]] auto operator*(Scalar auto x) const noexcept;
         [[nodiscard]] auto operator-(this auto&&) noexcept;
-        /* Getters */
+        /* Operations */
         [[nodiscard]] T calc(const IndexType& indices) const;
+        void reverse(const Tensor auto& grad) const noexcept;
+        using Base::reverse;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -45,6 +47,17 @@ namespace Physica {
         return getLHS().calc(indices) * getRHS();
     }
 
+    template<Tensor X, Scalar U>
+    void TensorExpr<ExprID::Mul, X, U>::reverse(const Tensor auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const auto& lhs = getLHS();
+        const auto& rhs = getRHS();
+        if constexpr (Diffable<X>)
+            lhs.reverse(grad * rhs.value());
+        if constexpr (Diffable<U>)
+            rhs.reverse(hadamard(lhs.values(), grad).sum());
+    }
+
     template<Tensor X1, Tensor X2>
     class TensorExpr<ExprID::Mul, X1, X2>
             : public BinaryTensorExpr<ExprID::Mul, X1, X2> {
@@ -56,11 +69,30 @@ namespace Physica {
         using typename Base::T;
     public:
         using Base::Base;
+        /* Operations */
+        [[nodiscard]] T calc(const IndexType& indices) const;
+        void reverse(const Tensor auto& grad) const noexcept;
+        using Base::reverse;
         /* Getters */
-        [[nodiscard]] T calc(const IndexType& indices) const {
-            return Base::getLHS().calc(indices) * Base::getRHS().calc(indices);
-        }
+        using Base::getLHS;
+        using Base::getRHS;
     };
+
+    template<Tensor X1, Tensor X2>
+    auto TensorExpr<ExprID::Mul, X1, X2>::calc(const IndexType& indices) const -> T {
+        return getLHS().calc(indices) * getRHS().calc(indices);
+    }
+
+    template<Tensor X1, Tensor X2>
+    void TensorExpr<ExprID::Mul, X1, X2>::reverse(const Tensor auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const auto& lhs = Base::getLHS();
+        const auto& rhs = Base::getRHS();
+        if constexpr (Diffable<X1>)
+            lhs.reverse(hadamard(rhs.values(), grad));
+        if constexpr (Diffable<X2>)
+            rhs.reverse(hadamard(lhs.values(), grad));
+    }
 
     template<Tensor X, Scalar U>
     [[nodiscard, gnu::always_inline]] inline auto operator*(X&& x, U&& y) noexcept requires(!DeviceObj<X>) {

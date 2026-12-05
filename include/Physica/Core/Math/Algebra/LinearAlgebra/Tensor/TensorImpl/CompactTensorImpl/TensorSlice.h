@@ -40,7 +40,6 @@ namespace Physica {
         IndexType index;
     public:
         TensorSlice(X&& tensor, IndexVar auto... indices);
-        TensorSlice(X&& tensor, IndexType index);
         TensorSlice(const This&) = default;
         TensorSlice(This&&) noexcept = default;
         ~TensorSlice() = default;
@@ -66,6 +65,10 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static size_t getColAtCompile() noexcept { return std::remove_cvref_t<X>::getShapeAtCompile()[DimC]; }
         [[nodiscard]] __host__ __device__ consteval static size_t getRowStrideAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static size_t getColStrideAtCompile() noexcept;
+    private:
+        TensorSlice(X&& tensor, IndexType index);
+        /* Friends */
+        template<class, int, int> friend class TensorSlice;
     };
 
     template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())

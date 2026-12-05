@@ -37,9 +37,17 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         __host__ __device__ void resize([[maybe_unused]] size_t length);
+        __host__ __device__ void reverse(const auto& grad) const noexcept;
+        [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
+        template<int GradOrder = 1>
+        [[nodiscard]] __host__ __device__ auto grads(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr size_t getLength() const noexcept { return tensor.getDerived().dim(Dim); }
         [[nodiscard]] __host__ __device__ auto data_ptr(this auto&& self, size_t i) noexcept;
+    private:
+        __host__ __device__ device_obj(Ref tensor, IndexType index);
+        /* Friends */
+        template<class> friend class device_obj;
     };
 
     template<class X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
@@ -55,8 +63,33 @@ namespace Physica {
     }
 
     template<class X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
+    __host__ __device__ device_obj<TensorFiber<X, Dim>>::device_obj(Ref tensor_, IndexType index_)
+            : tensor(asStruct(tensor_)), index(std::move(index_)) {}
+
+    template<class X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
     __host__ __device__ void device_obj<TensorFiber<X, Dim>>::resize([[maybe_unused]] size_t length) {
         assert(length == getLength());
+    }
+
+    template<class X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
+    __host__ __device__ void device_obj<TensorFiber<X, Dim>>::reverse(const auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const_cast<This&>(*this).grads() += grad;
+    }
+
+    template<class X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
+    __host__ __device__ auto device_obj<TensorFiber<X, Dim>>::values(this auto&& self) noexcept {
+        auto&& v = propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values();
+        using V = remove_device_obj_t<decltype(v)>;
+        return device_obj<TensorFiber<V, Dim>>(std::forward<decltype(v)>(v), self.index);
+    }
+
+    template<class X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
+    template<int GradOrder>
+    __host__ __device__ auto device_obj<TensorFiber<X, Dim>>::grads(this auto&& self) noexcept {
+        auto&& g = propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).template grads<GradOrder>();
+        using V = remove_device_obj_t<decltype(g)>;
+        return device_obj<TensorFiber<V, Dim>>(std::forward<decltype(g)>(g), self.index);
     }
 
     template<class X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())

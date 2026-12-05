@@ -94,6 +94,18 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
+    void device_obj<RValueTensor<Derived, ScalarT>>::reverse(const Tensor auto&, const Tensor auto& grad) const noexcept {
+        static_assert(isReverseDiff());
+        static_assert(!Diffable<decltype(grad)>, "[Error]: The gradient of reverse diff must be a plain value");
+        Base::getDerived().reverse(grad);
+    }
+
+    template<class Derived, Scalar ScalarT>
+    __host__ __device__ auto device_obj<RValueTensor<Derived, ScalarT>>::sum() const -> T {
+        return Base::getDerived().flatten().sum();
+    }
+
+    template<class Derived, Scalar ScalarT>
     __host__ __device__ auto device_obj<RValueTensor<Derived, ScalarT>>::fiber(this auto&& self, IndexVar auto... indices) noexcept {
         using Self = decltype(self);
         using X = remove_device_obj_t<Self>;

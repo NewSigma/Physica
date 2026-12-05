@@ -36,6 +36,9 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         __host__ __device__ void resize(IndexType size);
+        [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
+        template<int GradOrder = 1>
+        [[nodiscard]] __host__ __device__ auto grads(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr size_t dim(int index) const noexcept { return shape[index]; }
         [[nodiscard]] __host__ __device__ constexpr IndexType getShape() const noexcept { return shape; }
@@ -56,6 +59,17 @@ namespace Physica {
     template<class X> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isCompact())
     __host__ __device__ void device_obj<TensorBlock<X>>::resize([[maybe_unused]] IndexType size) {
         assert(size == shape && "[Error]: Resize part of a grid is not allowed");
+    }
+
+    template<class X> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isCompact())
+    __host__ __device__ auto device_obj<TensorBlock<X>>::values(this auto&& self) noexcept {
+        return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().block(self.from, self.shape);
+    }
+
+    template<class X> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isCompact())
+    template<int GradOrder>
+    __host__ __device__ auto device_obj<TensorBlock<X>>::grads(this auto&& self) noexcept {
+        return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).template grads<GradOrder>().block(self.from, self.shape);
     }
 
     template<class X> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isCompact())

@@ -59,18 +59,14 @@ namespace Physica {
 
     template<Tensor X> requires(std::remove_cvref_t<X>::isCompact())
     auto TensorBlock<X>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), X>(self.tensor).values();
-        using X1 = decltype(v);
-        return TensorBlock<X1>(std::forward<X1>(v), self.from, self.shape);
+        return propagate_rvalue_reference<decltype(self), X>(self.tensor).values().block(self.from, self.shape);
     }
 
     template<Tensor X> requires(std::remove_cvref_t<X>::isCompact())
     template<int GradOrder>
     auto TensorBlock<X>::grads(this auto&& self) noexcept {
         static_assert(Base::isDiffable(), "[Error]: Non-differentiable tensor has no grads");
-        auto&& g = propagate_rvalue_reference<decltype(self), X>(self.tensor).template grads<GradOrder>();
-        using X1 = decltype(g);
-        return TensorBlock<X1>(std::forward<X1>(g), self.from, self.shape);
+        return propagate_rvalue_reference<decltype(self), X>(self.tensor).template grads<GradOrder>().block(self.from, self.shape);
     }
 
     template<Tensor X> requires(std::remove_cvref_t<X>::isCompact())

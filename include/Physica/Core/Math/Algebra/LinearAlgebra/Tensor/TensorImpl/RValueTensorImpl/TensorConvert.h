@@ -84,6 +84,7 @@ namespace Physica {
         using IndexType = std::remove_cvref_t<X>::IndexType;
     protected:
         using typename Base::T;
+        using typename Base::Trv;
     private:
         decay_rvalue_t<X> tensor;
     public:
@@ -97,6 +98,9 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] decltype(auto) calc(const IndexType& index) const { return tensor.calc(index).squaredNorm(); }
 
+        void reverse(const auto& grad) const noexcept;
+        using Base::reverse;
+
         [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] constexpr IndexType getShape() const noexcept { return tensor.getShape(); }
@@ -105,6 +109,17 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static size_t getSizeAtCompile() noexcept { return std::remove_cvref_t<X>::getSizeAtCompile(); }
         [[nodiscard]] __host__ __device__ consteval static auto getShapeAtCompile() noexcept -> IndexType { return std::remove_cvref_t<X>::getShapeAtCompile(); }
     };
+
+    template<class X>
+    void SquaredNormTensor<X>::reverse(const auto& grad) const noexcept {
+        using U = std::remove_cvref_t<decltype(grad)>;
+        if constexpr (Scalar<U>)
+            tensor.reverse((Trv(2) * grad) * tensor.values());
+        else {
+            static_assert(Tensor<U>);
+            tensor.reverse(hadamard(Trv(2) * tensor.values(), grad));
+        }
+    }
 
     template<class X>
     decltype(auto) SquaredNormTensor<X>::values(this auto&& self) noexcept {

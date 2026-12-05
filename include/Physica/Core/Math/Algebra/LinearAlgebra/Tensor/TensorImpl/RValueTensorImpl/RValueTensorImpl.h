@@ -77,6 +77,32 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
+    void RValueTensor<Derived, ScalarT>::reverse(this const auto& self, const Tensor auto& grad) noexcept {
+        static_assert(isReverseDiff());
+        static_assert(!Diffable<decltype(grad)>, "[Error]: The gradient of reverse diff must be a plain value");
+        self.grads().assert_assign(grad);
+        self.flatten().reverse(grad.flatten());
+    }
+
+    template<class Derived, Scalar ScalarT>
+    void RValueTensor<Derived, ScalarT>::reverse(this const auto& self, const Tensor auto&, const Tensor auto& grad) noexcept {
+        static_assert(isReverseDiff());
+        static_assert(!Diffable<decltype(grad)>, "[Error]: The gradient of reverse diff must be a plain value");
+        self.reverse(grad);
+    }
+
+    template<class Derived, Scalar ScalarT>
+    auto RValueTensor<Derived, ScalarT>::sum() const -> CoDiff<T> {
+        const auto& x = Base::getDerived();
+        if constexpr (isReverseDiff()) {
+            auto& result = co_yield x.values().sum();
+            x.reverse(result.grad());
+        }
+        else
+            co_return x.flatten().sum();
+    }
+
+    template<class Derived, Scalar ScalarT>
     auto RValueTensor<Derived, ScalarT>::fiber(this auto&& self, IndexVar auto... indices) noexcept {
         using Self = decltype(self);
         constexpr int Dim = calcFiberDim<decltype(indices)...>();

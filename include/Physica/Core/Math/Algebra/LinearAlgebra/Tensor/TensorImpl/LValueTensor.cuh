@@ -16,6 +16,8 @@ namespace Physica {
         using Base = device_obj<RValueTensor<Derived>>;
     public:
         using typename Base::IndexType;
+        using Base::isForwardDiff;
+        using Base::isReverseDiff;
     protected:
         using typename Base::T;
         using typename Base::Tv;
@@ -41,6 +43,8 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] __device__ decltype(auto) calc(const IndexType& index) const { return operator[](index); }
         [[nodiscard]] __device__ decltype(auto) calc(std::integral auto... dims) const { return operator[](dims...); }
+
+        __host__ __device__ void reverse(const auto& grad) const noexcept;
 
         __device__ void forND(std::invocable<T&, IndexType> auto fn);
         __device__ void forND(std::invocable<const T&, IndexType> auto fn) const;

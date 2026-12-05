@@ -20,11 +20,68 @@ namespace Physica {
         using typename Base::T;
     public:
         using Base::Base;
+        /* Operations */
+        [[nodiscard]] T calc(const IndexType& indices) const;
+        void reverse(const Tensor auto& grad) const noexcept;
+        using Base::reverse;
         /* Getters */
-        [[nodiscard]] T calc(const IndexType& indices) const {
-            return Base::getLHS().calc(indices) + Base::getRHS().calc(indices);
-        }
+        using Base::getLHS;
+        using Base::getRHS;
     };
+
+    template<Tensor X1, Tensor X2>
+    auto TensorExpr<ExprID::Add, X1, X2>::calc(const IndexType& indices) const -> T {
+        return getLHS().calc(indices) + getRHS().calc(indices);
+    }
+
+    template<Tensor X1, Tensor X2>
+    void TensorExpr<ExprID::Add, X1, X2>::reverse(const Tensor auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const auto& lhs = Base::getLHS();
+        const auto& rhs = Base::getRHS();
+        if constexpr (Diffable<X1>)
+            lhs.reverse(grad);
+        if constexpr (Diffable<X2>)
+            rhs.reverse(grad);
+    }
+
+    template<Tensor X, Scalar U>
+    class TensorExpr<ExprID::Add, X, U>
+            : public BinaryTensorExpr<ExprID::Add, X, U> {
+        using Base = BinaryTensorExpr<ExprID::Add, X, U>;
+    protected:
+        using typename Base::T;
+    public:
+        using Base::Base;
+        /* Operations */
+        [[nodiscard]] T calc(const typename Base::IndexType& indices) const;
+        void reverse(const Tensor auto& grad) const noexcept;
+        using Base::reverse;
+        [[nodiscard]] auto values(this auto&& self) noexcept;
+        /* Getters */
+        using Base::getLHS;
+        using Base::getRHS;
+    };
+
+    template<Tensor X, Scalar U>
+    auto TensorExpr<ExprID::Add, X, U>::calc(const typename Base::IndexType& indices) const -> T {
+        return getLHS().calc(indices) + getRHS();
+    }
+
+    template<Tensor X, Scalar U>
+    void TensorExpr<ExprID::Add, X, U>::reverse(const Tensor auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        if constexpr (Diffable<X>)
+            getLHS().reverse(grad);
+        if constexpr (Diffable<U>)
+            getRHS().reverse(grad.sum());
+    }
+
+    template<Tensor X, Scalar U>
+    auto TensorExpr<ExprID::Add, X, U>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().value();
+    }
 
     template<Tensor X, Tensor Y>
     [[nodiscard, gnu::always_inline]] inline auto operator+(X&& x, Y&& y) noexcept requires(!DeviceObj<X> && !DeviceObj<Y>) {
@@ -32,5 +89,15 @@ namespace Physica {
             return std::forward<Y>(y) + std::forward<X>(x);
         else
             return TensorExpr<ExprID::Add, X&&, Y&&>(std::forward<X>(x), std::forward<Y>(y));
+    }
+
+    template<Tensor X, Scalar U>
+    [[nodiscard, gnu::always_inline]] inline auto operator+(X&& x, U&& u) noexcept requires(!DeviceObj<X>) {
+        return TensorExpr<ExprID::Add, X&&, U&&>(std::forward<X>(x), std::forward<U>(u));
+    }
+
+    template<Tensor X, Scalar U>
+    [[nodiscard, gnu::always_inline]] inline auto operator+(U&& u, X&& x) noexcept requires(!DeviceObj<X>) {
+        return std::forward<X>(x) + std::forward<U>(u);
     }
 }

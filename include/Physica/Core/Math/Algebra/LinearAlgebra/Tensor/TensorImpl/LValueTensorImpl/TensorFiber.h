@@ -29,12 +29,22 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         void resize(size_t length);
+        [[nodiscard]] auto values(this auto&& self) noexcept;
+        template<int GradOrder = 1>
+        [[nodiscard]] auto grads(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept { return tensor.dim(Dim); }
         [[nodiscard]] auto data_ptr(this auto&& self, size_t i) noexcept;
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static size_t getSizeAtCompile() noexcept { return std::remove_cvref_t<X>::getShapeAtCompile()[Dim]; }
+    private:
+        TensorFiber(X&& tensor, IndexType index);
+        /* Friends */
+        template<class, int> friend class TensorFiber;
     };
+
+    template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
+    TensorFiber<X, Dim>::TensorFiber(X&& tensor_, IndexType index_) : tensor(std::forward<X>(tensor_)), index(std::move(index_)) {}
 
     template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
     TensorFiber<X, Dim>::TensorFiber(X&& tensor, IndexVar auto... indices) : tensor(std::forward<X>(tensor)) {
@@ -51,6 +61,21 @@ namespace Physica {
     template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
     void TensorFiber<X, Dim>::resize([[maybe_unused]] size_t length) {
         assert(length == getLength());
+    }
+
+    template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
+    auto TensorFiber<X, Dim>::values(this auto&& self) noexcept {
+        auto&& v = propagate_rvalue_reference<decltype(self), X>(self.tensor).values();
+        using X1 = decltype(v);
+        return TensorFiber<X1, Dim>(std::forward<X1>(v), self.index);
+    }
+
+    template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
+    template<int GradOrder>
+    auto TensorFiber<X, Dim>::grads(this auto&& self) noexcept {
+        auto&& g = propagate_rvalue_reference<decltype(self), X>(self.tensor).template grads<GradOrder>();
+        using X1 = decltype(g);
+        return TensorFiber<X1, Dim>(std::forward<X1>(g), self.index);
     }
 
     template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())

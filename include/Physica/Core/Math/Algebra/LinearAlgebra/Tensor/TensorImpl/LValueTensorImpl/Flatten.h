@@ -30,12 +30,26 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         void resize([[maybe_unused]] size_t length) { assert(length == getLength()); }
+        [[nodiscard]] auto values(this auto&& self) noexcept;
+        template<int GradOrder = 1>
+        [[nodiscard]] auto grads(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept { return tensor.getSize(); }
         [[nodiscard]] auto data_ptr(this auto&& self, size_t index) noexcept;
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static size_t getSizeAtCompile() noexcept { return std::remove_cvref_t<T>::getSizeAtCompile(); }
     };
+
+    template<Tensor T> requires(std::remove_cvref_t<T>::isLValueTensor() && !std::remove_cvref_t<T>::isCompact())
+    auto Flatten<T>::values(this auto&& self) noexcept {
+        return propagate_rvalue_reference<decltype(self), T>(self.tensor).values().flatten();
+    }
+
+    template<Tensor T> requires(std::remove_cvref_t<T>::isLValueTensor() && !std::remove_cvref_t<T>::isCompact())
+    template<int GradOrder>
+    auto Flatten<T>::grads(this auto&& self) noexcept {
+        return propagate_rvalue_reference<decltype(self), T>(self.tensor).template grads<GradOrder>().flatten();
+    }
 
     template<Tensor T> requires(std::remove_cvref_t<T>::isLValueTensor() && !std::remove_cvref_t<T>::isCompact())
     auto Flatten<T>::data_ptr(this auto&& self, size_t index) noexcept {

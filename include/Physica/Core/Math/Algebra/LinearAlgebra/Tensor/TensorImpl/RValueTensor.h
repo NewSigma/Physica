@@ -57,6 +57,10 @@ namespace Physica {
         [[nodiscard]] IndexType toIndexND(size_t index) const noexcept;
         void forND(std::invocable<T, IndexType> auto fn) const;
 
+        void reverse(this const auto&, const Tensor auto& grad) noexcept;
+        void reverse(this const auto&, const Tensor auto& y, const Tensor auto& grad) noexcept;
+        [[nodiscard]] CoDiff<T> sum() const;
+
         [[nodiscard]] auto fiber(this auto&&, IndexVar auto...) noexcept;
         [[nodiscard]] auto slice(this auto&&, IndexVar auto...) noexcept;
         [[nodiscard]] auto block(this auto&&, IndexVar auto...) noexcept;

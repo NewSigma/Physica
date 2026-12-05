@@ -42,6 +42,8 @@ namespace Physica {
         [[nodiscard]] decltype(auto) calc(const IndexType& index) const { return operator[](index); }
         [[nodiscard]] decltype(auto) calc(std::integral auto... dims) const { return operator[](dims...); }
 
+        void reverse(const auto& grad) const noexcept;
+
         void forND(std::invocable<T&, IndexType> auto fn);
         void forND(std::invocable<const T&, IndexType> auto fn) const;
 

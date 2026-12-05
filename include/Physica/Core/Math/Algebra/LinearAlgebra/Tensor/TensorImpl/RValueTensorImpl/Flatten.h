@@ -26,6 +26,9 @@ namespace Physica {
         This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] decltype(auto) calc(size_t index) const;
+        [[nodiscard]] auto values(this auto&& self) noexcept;
+        template<int GradOrder = 1>
+        [[nodiscard]] auto grads(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept { return tensor.getSize(); }
         /* Static members */
@@ -35,5 +38,16 @@ namespace Physica {
     template<Tensor T>
     decltype(auto) Flatten<T>::calc(size_t index) const {
         return tensor.calc(tensor.toIndexND(index));
+    }
+
+    template<Tensor T>
+    auto Flatten<T>::values(this auto&& self) noexcept {
+        return propagate_rvalue_reference<decltype(self), T>(self.tensor).values().flatten();
+    }
+
+    template<Tensor T>
+    template<int GradOrder>
+    auto Flatten<T>::grads(this auto&& self) noexcept {
+        return propagate_rvalue_reference<decltype(self), T>(self.tensor).template grads<GradOrder>().flatten();
     }
 }

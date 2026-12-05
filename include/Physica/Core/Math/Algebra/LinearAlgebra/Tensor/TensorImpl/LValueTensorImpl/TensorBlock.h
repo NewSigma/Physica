@@ -33,6 +33,8 @@ namespace Physica {
         using Base::resize;
         void resize(IndexType size);
         [[nodiscard]] auto values(this auto&&) noexcept;
+        template<int GradOrder = 1>
+        [[nodiscard]] auto grads(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr IndexType getShape() const noexcept { return shape; }
         [[nodiscard]] auto data_ptr(this auto&&, const IndexType& index) noexcept;
@@ -70,9 +72,13 @@ namespace Physica {
 
     template<Tensor X> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isCompact())
     auto TensorBlock<X>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), X>(self.tensor).values();
-        using X1 = decltype(v);
-        return TensorBlock<X1>(std::forward<X1>(v), self.from, self.shape);
+        return propagate_rvalue_reference<decltype(self), X>(self.tensor).values().block(self.from, self.shape);
+    }
+
+    template<Tensor X> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isCompact())
+    template<int GradOrder>
+    auto TensorBlock<X>::grads(this auto&& self) noexcept {
+        return propagate_rvalue_reference<decltype(self), X>(self.tensor).template grads<GradOrder>().block(self.from, self.shape);
     }
 
     template<Tensor X> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isCompact())

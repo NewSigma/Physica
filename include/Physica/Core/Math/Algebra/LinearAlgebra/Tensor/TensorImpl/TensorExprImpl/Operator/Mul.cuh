@@ -22,11 +22,30 @@ namespace Physica {
             using Self = decltype(self);
             return std::forward<Self>(self).getLHS() * (-std::forward<Self>(self).getRHS());
         }
+        /* Operations */
+        [[nodiscard]] __device__ T calc(const typename Base::IndexType& indices) const;
+        void reverse(const Tensor auto& grad) const noexcept;
+        using Base::reverse;
         /* Getters */
-        [[nodiscard]] __device__ T calc(const typename Base::IndexType& indices) const {
-            return Base::getLHS().calc(indices) * Base::getRHS();
-        }
+        using Base::getLHS;
+        using Base::getRHS;
     };
+
+    template<Tensor X, Scalar U>
+    __device__ auto device_obj<TensorExpr<ExprID::Mul, X, U>>::calc(const typename Base::IndexType& indices) const -> T {
+        return Base::getLHS().calc(indices) * Base::getRHS();
+    }
+
+    template<Tensor X, Scalar U>
+    void device_obj<TensorExpr<ExprID::Mul, X, U>>::reverse(const Tensor auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const auto& lhs = Base::getLHS();
+        const auto& rhs = Base::getRHS();
+        if constexpr (Diffable<X>)
+            lhs.reverse(grad * rhs.value());
+        if constexpr (Diffable<U>)
+            rhs.reverse(hadamard(lhs.values(), grad).sum());
+    }
 
     template<Tensor X1, Tensor X2>
     class device_obj<TensorExpr<ExprID::Mul, X1, X2>>
@@ -36,11 +55,30 @@ namespace Physica {
         using typename Base::T;
     public:
         using Base::Base;
+        /* Operations */
+        [[nodiscard]] __device__ T calc(const typename Base::IndexType& indices) const;
+        void reverse(const Tensor auto& grad) const noexcept;
+        using Base::reverse;
         /* Getters */
-        [[nodiscard]] __device__ T calc(const typename Base::IndexType& indices) const {
-            return Base::getLHS().calc(indices) * Base::getRHS().calc(indices);
-        }
+        using Base::getLHS;
+        using Base::getRHS;
     };
+
+    template<Tensor X1, Tensor X2>
+    __device__ auto device_obj<TensorExpr<ExprID::Mul, X1, X2>>::calc(const typename Base::IndexType& indices) const -> T {
+        return Base::getLHS().calc(indices) * Base::getRHS().calc(indices);
+    }
+
+    template<Tensor X1, Tensor X2>
+    void device_obj<TensorExpr<ExprID::Mul, X1, X2>>::reverse(const Tensor auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const auto& lhs = Base::getLHS();
+        const auto& rhs = Base::getRHS();
+        if constexpr (Diffable<X1>)
+            lhs.reverse(hadamard(rhs.values(), grad));
+        if constexpr (Diffable<X2>)
+            rhs.reverse(hadamard(lhs.values(), grad));
+    }
 
     template<Tensor X, Scalar U>
     [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto operator*(X&& x, U&& y) noexcept requires(DeviceObj<X>) {

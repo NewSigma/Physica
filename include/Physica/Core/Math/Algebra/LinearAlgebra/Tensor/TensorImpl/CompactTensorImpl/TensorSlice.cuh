@@ -38,6 +38,9 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         __host__ __device__ void resize(size_t row, size_t col);
+        [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
+        template<int GradOrder = 1>
+        [[nodiscard]] __host__ __device__ auto grads(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr size_t getRow() const noexcept { return tensor.getDerived().dim(DimR); }
         [[nodiscard]] __host__ __device__ constexpr size_t getCol() const noexcept { return tensor.getDerived().dim(DimC); }
@@ -48,6 +51,10 @@ namespace Physica {
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static size_t getRowStrideAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static size_t getColStrideAtCompile() noexcept;
+    private:
+        __host__ __device__ device_obj(Ref tensor, IndexType index);
+        /* Friends */
+        template<class> friend class device_obj;
     };
 
     template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())
@@ -63,8 +70,27 @@ namespace Physica {
     }
 
     template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())
+    __host__ __device__ device_obj<TensorSlice<X, DimR, DimC>>::device_obj(Ref tensor_, IndexType index_)
+            : tensor(asStruct(tensor_)), index(std::move(index_)) {}
+
+    template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())
     __host__ __device__ void device_obj<TensorSlice<X, DimR, DimC>>::resize([[maybe_unused]] size_t row, [[maybe_unused]] size_t col) {
         assert(row == getRow() && col == getCol());
+    }
+
+    template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())
+    __host__ __device__ auto device_obj<TensorSlice<X, DimR, DimC>>::values(this auto&& self) noexcept {
+        auto&& v = propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values();
+        using V = remove_device_obj_t<decltype(v)>;
+        return device_obj<TensorSlice<V, DimR, DimC>>(std::forward<decltype(v)>(v), self.index);
+    }
+
+    template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())
+    template<int GradOrder>
+    __host__ __device__ auto device_obj<TensorSlice<X, DimR, DimC>>::grads(this auto&& self) noexcept {
+        auto&& g = propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).template grads<GradOrder>();
+        using V = remove_device_obj_t<decltype(g)>;
+        return device_obj<TensorSlice<V, DimR, DimC>>(std::forward<decltype(g)>(g), self.index);
     }
 
     template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())

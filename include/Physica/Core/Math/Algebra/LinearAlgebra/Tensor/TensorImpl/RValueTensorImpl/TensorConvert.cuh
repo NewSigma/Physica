@@ -90,6 +90,7 @@ namespace Physica {
         using typename Base::IndexType;
     protected:
         using typename Base::T;
+        using typename Base::Trv;
     private:
         PlainStruct<add_device_obj_t<std::remove_reference_t<V>>> tensor;
     public:
@@ -104,11 +105,25 @@ namespace Physica {
         using Base::calc;
         [[nodiscard]] __device__ decltype(auto) calc(const IndexType& index) const { return tensor.getDerived().calc(index).squaredNorm(); }
 
+        void reverse(const auto& grad) const noexcept;
+        using Base::reverse;
+
         [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr size_t dim(int index) const noexcept { return tensor.getDerived().dim(index); }
         [[nodiscard]] __host__ __device__ constexpr IndexType getShape() const noexcept { return tensor.getDerived().getShape(); }
     };
+
+    template<class V>
+    void device_obj<SquaredNormTensor<V>>::reverse(const auto& grad) const noexcept {
+        using U = std::remove_cvref_t<decltype(grad)>;
+        if constexpr (Scalar<U>)
+            tensor.getDerived().reverse((Trv(2) * grad) * tensor.getDerived().values());
+        else {
+            static_assert(Tensor<U>);
+            tensor.getDerived().reverse(hadamard(Trv(2) * tensor.getDerived().values(), grad));
+        }
+    }
 
     template<class V>
     __host__ __device__ decltype(auto) device_obj<SquaredNormTensor<V>>::values(this auto&& self) noexcept {

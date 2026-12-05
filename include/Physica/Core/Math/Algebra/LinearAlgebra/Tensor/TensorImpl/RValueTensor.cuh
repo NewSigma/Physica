@@ -46,6 +46,9 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ auto toIndexND(size_t index) const noexcept;
         __device__ void forND(std::invocable<T, IndexType> auto fn) const;
 
+        void reverse(const Tensor auto& y, const Tensor auto& grad) const noexcept;
+        [[nodiscard]] __host__ __device__ T sum() const;
+
         [[nodiscard]] __host__ __device__ auto fiber(this auto&&, IndexVar auto...) noexcept;
         [[nodiscard]] __host__ __device__ auto slice(this auto&&, IndexVar auto...) noexcept;
         [[nodiscard]] __host__ __device__ auto block(this auto&&, IndexVar auto...) noexcept;
