@@ -25,6 +25,10 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ auto operator*(Scalar auto x) const noexcept;
         [[nodiscard]] __host__ __device__ auto operator-(this auto&&) noexcept;
         /* Operations */
+        using Base::assign_add;
+        __host__ __device__ void assign_add(Matrix auto& target) const;
+        __host__ __device__ void assign_add_base(Matrix auto& target) const;
+
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto) const;
 
@@ -43,6 +47,19 @@ namespace Physica {
     __host__ __device__ auto device_obj<MatrixExpr<ExprID::Mul, M, U>>::operator-(this auto&& self) noexcept {
         using Self = decltype(self);
         return std::forward<Self>(self).getLHS() * (-std::forward<Self>(self).getRHS());
+    }
+
+    template<Matrix M, Scalar U>
+    __host__ __device__ void device_obj<MatrixExpr<ExprID::Mul, M, U>>::assign_add(Matrix auto& target) const {
+        if constexpr (instanceof<M, GEMM>)
+            getLHS().assign_scale_add(target, getRHS());
+        else
+            Base::assign_add(target);
+    }
+
+    template<Matrix M, Scalar U>
+    __host__ __device__ void device_obj<MatrixExpr<ExprID::Mul, M, U>>::assign_add_base(Matrix auto& target) const {
+        Base::assign_add(target);
     }
 
     template<Matrix M, Scalar U>

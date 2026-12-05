@@ -11,16 +11,16 @@
 namespace Physica {
     template<Matrix M1, Matrix M2>
     void GEMM<M1, M2>::assign_mkl(Matrix auto&& target) const noexcept {
-        assign_add_mkl_impl(target, T(0));
+        assign_add_mkl_impl(target, T(1), T(0));
     }
 
     template<Matrix M1, Matrix M2>
     void GEMM<M1, M2>::assign_add_mkl(Matrix auto&& target) const noexcept {
-        assign_add_mkl_impl(target, T(1));
+        assign_add_mkl_impl(target, T(1), T(1));
     }
 
     template<Matrix M1, Matrix M2>
-    void GEMM<M1, M2>::assign_add_mkl_impl(Matrix auto&& target, T beta_) const noexcept {
+    void GEMM<M1, M2>::assign_add_mkl_impl(Matrix auto&& target, T alpha_, T beta_) const noexcept {
         using M = decltype(target);
         using Tm = decltype(std::declval<T>().toMKL());
         static_assert(isMinorContiguous(target), "[Error]: MKL expects a contiguous minor direction");
@@ -49,10 +49,9 @@ namespace Physica {
         const auto* a = reinterpret_cast<const Tm*>(getData(mat1));
         const auto* b = reinterpret_cast<const Tm*>(getData(mat2));
         auto* c = reinterpret_cast<Tm*>(target.data_handle());
+        const T alpha = alpha_;
         const T beta = beta_;
         if constexpr (Base::isComplex()) {
-            using Tc = T::ComplexType;
-            const Tc alpha = 1;
             if constexpr (T::Prec == Float32)
                 cblas_cgemm_64(Layout, TransA, TransB, m, n, k, (Tm*)&alpha, a, lda, b, ldb, (Tm*)&beta, c, ldc);
             else
@@ -60,9 +59,9 @@ namespace Physica {
         }
         else {
             if constexpr (T::Prec == Float32)
-                cblas_sgemm_64(Layout, TransA, TransB, m, n, k, 1, a, lda, b, ldb, float(beta), c, ldc);
+                cblas_sgemm_64(Layout, TransA, TransB, m, n, k, float(alpha), a, lda, b, ldb, float(beta), c, ldc);
             else
-                cblas_dgemm_64(Layout, TransA, TransB, m, n, k, 1, a, lda, b, ldb, double(beta), c, ldc);
+                cblas_dgemm_64(Layout, TransA, TransB, m, n, k, double(alpha), a, lda, b, ldb, double(beta), c, ldc);
         }
     }
 }

@@ -39,6 +39,7 @@ namespace Physica {
         /* Operations */
         __host__ __device__ void assign(Matrix auto& target) const;
         __host__ __device__ void assign_add(Matrix auto& target) const;
+        __host__ __device__ void assign_scale_add(Matrix auto& target, Tv alpha) const;
         void assign_cublas(Matrix auto& target) const;
 
         using Base::calc;
@@ -55,7 +56,7 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ auto&& getRHS(this auto&&) noexcept;
     private:
         template<bool AssignAdd>
-        void assign_impl_cublas(Matrix auto& target) const;
+        void assign_impl_cublas(Matrix auto& target, Tv alpha) const;
     };
 
     template<Matrix M1, Matrix M2>
@@ -73,7 +74,7 @@ namespace Physica {
     template<Matrix M1, Matrix M2>
     __host__ __device__ void device_obj<GEMM<M1, M2>>::assign(Matrix auto& target) const {
         if constexpr (IsHost())
-            assign_impl_cublas<false>(target);
+            assign_impl_cublas<false>(target, Tv(1));
         else
             noImpl("No device GEMM support");
     }
@@ -81,14 +82,22 @@ namespace Physica {
     template<Matrix M1, Matrix M2>
     __host__ __device__ void device_obj<GEMM<M1, M2>>::assign_add(Matrix auto& target) const {
         if constexpr (IsHost())
-            assign_impl_cublas<true>(target);
+            assign_impl_cublas<true>(target, Tv(1));
+        else
+            noImpl("No device GEMM support");
+    }
+
+    template<Matrix M1, Matrix M2>
+    __host__ __device__ void device_obj<GEMM<M1, M2>>::assign_scale_add(Matrix auto& target, Tv alpha) const {
+        if constexpr (IsHost())
+            assign_impl_cublas<true>(target, alpha);
         else
             noImpl("No device GEMM support");
     }
 
     template<Matrix M1, Matrix M2>
     void device_obj<GEMM<M1, M2>>::assign_cublas(Matrix auto& target) const {
-        assign_impl_cublas<false>(target);
+        assign_impl_cublas<false>(target, Tv(1));
     }
 
     template<Matrix M1, Matrix M2>
@@ -124,7 +133,7 @@ namespace Physica {
 
     template<Matrix M1, Matrix M2>
     template<bool AssignAdd>
-    void device_obj<GEMM<M1, M2>>::assign_impl_cublas(Matrix auto& target) const {
+    void device_obj<GEMM<M1, M2>>::assign_impl_cublas(Matrix auto& target, Tv alpha) const {
         using Tm = decltype(std::declval<T>().toCUDA());
         constexpr bool IsDeviceMatrix = getLHS().getSizeAtCompile() == Dynamic && getRHS().getSizeAtCompile() == Dynamic;
         constexpr bool isTranspose1 = instanceof<M1, Transpose>;
@@ -144,10 +153,10 @@ namespace Physica {
         const size_t c = getCol();
         const size_t m = TransC ? c : r;
         const size_t n = TransC ? r : c;
-        const Tm alpha = T(1).toCUDA();
-        const Tm* pAlpha = &alpha;
+        const Tm alpha_ = alpha.toCUDA();
+        const Tm* pAlpha = &alpha_;
 
-        const Tm beta = (AssignAdd ? T(1) : T(0)).toCUDA();
+        const Tm beta = (AssignAdd ? Tv(1) : Tv(0)).toCUDA();
         const Tm* pBeta = &beta;
 
         const size_t k = getLHS().getCol();

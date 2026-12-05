@@ -25,6 +25,10 @@ namespace Physica {
         [[nodiscard]] auto operator-(this auto&&) noexcept;
         /* Operations */
         void assign(Matrix auto&& target) const;
+        template<ExecutePolicy P = Sequential>
+        void assign_add(Matrix auto&& target) const;
+        template<ExecutePolicy P = Sequential>
+        void assign_add_base(Matrix auto&& target) const;
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
@@ -54,6 +58,21 @@ namespace Physica {
             (getLHS().flatten() * getRHS()).assign(target.flatten());
         else
             Base::assign(target);
+    }
+
+    template<Matrix M, Scalar U>
+    template<ExecutePolicy P>
+    void MatrixExpr<ExprID::Mul, M, U>::assign_add(Matrix auto&& target) const {
+        if constexpr (instanceof<M, GEMM>)
+            getLHS().template assign_scale_add<P>(target, getRHS());
+        else
+            assign_add_base<P>(target);
+    }
+
+    template<Matrix M, Scalar U>
+    template<ExecutePolicy P>
+    void MatrixExpr<ExprID::Mul, M, U>::assign_add_base(Matrix auto&& target) const {
+        Base::template assign_add<P>(target);
     }
 
     template<Matrix M, Scalar U>

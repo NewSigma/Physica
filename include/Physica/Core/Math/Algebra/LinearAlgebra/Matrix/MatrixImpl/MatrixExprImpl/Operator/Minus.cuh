@@ -21,6 +21,10 @@ namespace Physica {
     public:
         using Base::Base;
         /* Operations */
+        using Base::assign_add;
+        __host__ __device__ void assign_add(Matrix auto& target) const;
+        __host__ __device__ void assign_add_base(Matrix auto& target) const;
+
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
 
@@ -29,6 +33,19 @@ namespace Physica {
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
     };
+
+    template<Matrix M>
+    __host__ __device__ void device_obj<MatrixExpr<ExprID::Minus, M>>::assign_add(Matrix auto& target) const {
+        if constexpr (instanceof<M, GEMM>)
+            Base::getExpr().assign_scale_add(target, -1);
+        else
+            Base::assign_add(target);
+    }
+
+    template<Matrix M>
+    __host__ __device__ void device_obj<MatrixExpr<ExprID::Minus, M>>::assign_add_base(Matrix auto& target) const {
+        Base::assign_add(target);
+    }
 
     template<Matrix M>
     __device__ auto device_obj<MatrixExpr<ExprID::Minus, M>>::calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const -> T {
