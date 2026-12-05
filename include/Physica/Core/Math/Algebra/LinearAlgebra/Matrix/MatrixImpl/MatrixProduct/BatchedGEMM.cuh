@@ -17,11 +17,12 @@ namespace Physica {
     class device_obj<BatchedGEMM<T>> {
         using host_obj = BatchedGEMM<T>;
         using This = device_obj<host_obj>;
+        using Operands = host_obj::Operands;
     public:
         using PointerTable = host_obj::PointerTable;
     private:
         PointerTable ptrs;
-        host_obj::Shape shape;
+        Operands operands{};
         device_obj<PointerTable> d_ptrs;
         bool sync = false;
     public:
@@ -46,8 +47,9 @@ namespace Physica {
         void swap(This& __restrict obj) noexcept;
         /* Getters */
         [[nodiscard]] const auto& getPointers() const noexcept { return ptrs; }
-        [[nodiscard]] const auto& getShape() const noexcept { return shape; }
         [[nodiscard]] size_t getBatchSize() const noexcept { return ptrs.getCol(); }
+    private:
+        device_obj(const Operands& operands_, PointerTable ptrs_);
     };
 
     template<Scalar T>
@@ -64,6 +66,12 @@ namespace Physica {
     }
 
     template<Scalar T>
+    device_obj<BatchedGEMM<T>>::device_obj(const Operands& operands_, PointerTable ptrs_)
+            : ptrs(std::move(ptrs_)), operands(operands_) {
+        d_ptrs.resize(3, getBatchSize());
+    }
+
+    template<Scalar T>
     auto device_obj<BatchedGEMM<T>>::operator=(This obj) noexcept -> This& {
         swap(obj);
         return *this;
@@ -71,8 +79,8 @@ namespace Physica {
 
     template<Scalar T>
     void device_obj<BatchedGEMM<T>>::batch(size_t index, Array<T*, 3> handles) noexcept {
-        ptrs[0, index] = handles[shape.transC ? 1 : 0];
-        ptrs[1, index] = handles[shape.transC ? 0 : 1];
+        ptrs[0, index] = handles[operands[2].trans ? 1 : 0];
+        ptrs[1, index] = handles[operands[2].trans ? 0 : 1];
         ptrs[2, index] = handles[2];
         sync = false;
     }
@@ -95,14 +103,14 @@ namespace Physica {
         ctx.setPointerMode(false);
         const Tm alpha = alpha_.toCUDA();
         const Tm beta = beta_.toCUDA();
-        const auto opA = shape.transA ? CUBLAS_OP_T : CUBLAS_OP_N;
-        const auto opB = shape.transB ? CUBLAS_OP_T : CUBLAS_OP_N;
-        const int64_t m = int64_t(shape.row);
-        const int64_t n = int64_t(shape.col);
-        const int64_t k = int64_t(shape.inner);
-        const int64_t lda = int64_t(shape.majorStrideA);
-        const int64_t ldb = int64_t(shape.majorStrideB);
-        const int64_t ldc = int64_t(shape.majorStrideC);
+        const auto opA = operands[0].trans ? CUBLAS_OP_T : CUBLAS_OP_N;
+        const auto opB = operands[1].trans ? CUBLAS_OP_T : CUBLAS_OP_N;
+        const int64_t m = int64_t(operands[0].row);
+        const int64_t n = int64_t(operands[1].col);
+        const int64_t k = int64_t(operands[0].col);
+        const int64_t lda = int64_t(operands[0].majorStride);
+        const int64_t ldb = int64_t(operands[1].majorStride);
+        const int64_t ldc = int64_t(operands[2].majorStride);
         const int64_t batchCount = int64_t(getBatchSize());
         if (!sync) {
             ptrs.toDeviceAsync(d_ptrs);
@@ -138,20 +146,20 @@ namespace Physica {
         ctx.setPointerMode(false);
         const Tm alpha = alpha_.toCUDA();
         const Tm beta = beta_.toCUDA();
-        const auto opA = shape.transA ? CUBLAS_OP_T : CUBLAS_OP_N;
-        const auto opB = shape.transB ? CUBLAS_OP_T : CUBLAS_OP_N;
-        const int64_t m = int64_t(shape.row);
-        const int64_t n = int64_t(shape.col);
-        const int64_t k = int64_t(shape.inner);
-        const int64_t lda = int64_t(shape.majorStrideA);
-        const int64_t ldb = int64_t(shape.majorStrideB);
-        const int64_t ldc = int64_t(shape.majorStrideC);
+        const auto opA = operands[0].trans ? CUBLAS_OP_T : CUBLAS_OP_N;
+        const auto opB = operands[1].trans ? CUBLAS_OP_T : CUBLAS_OP_N;
+        const int64_t m = int64_t(operands[0].row);
+        const int64_t n = int64_t(operands[1].col);
+        const int64_t k = int64_t(operands[0].col);
+        const int64_t lda = int64_t(operands[0].majorStride);
+        const int64_t ldb = int64_t(operands[1].majorStride);
+        const int64_t ldc = int64_t(operands[2].majorStride);
         const int64_t batchCount = int64_t(getBatchSize());
         const auto* aData = reinterpret_cast<const Tm*>(ptrs[0, 0]);
         const auto* bData = reinterpret_cast<const Tm*>(ptrs[1, 0]);
         auto* cData = reinterpret_cast<Tm*>(ptrs[2, 0]);
-        const auto sa = static_cast<long long>(shape.transC ? strideB : strideA);
-        const auto sb = static_cast<long long>(shape.transC ? strideA : strideB);
+        const auto sa = static_cast<long long>(operands[2].trans ? strideB : strideA);
+        const auto sb = static_cast<long long>(operands[2].trans ? strideA : strideB);
         const auto sc = static_cast<long long>(strideC);
         if constexpr (T::isComplex()) {
             if constexpr (T::Prec == Float32)
@@ -173,8 +181,9 @@ namespace Physica {
 
     template<Scalar T>
     void device_obj<BatchedGEMM<T>>::reshape(const Matrix auto& a, const Matrix auto& b, Matrix auto& c) {
-        shape = host_obj::makeShape(a, b, c);
+        operands = host_obj::makeOperands(a, b, c);
     }
+
     template<Scalar T>
     void device_obj<BatchedGEMM<T>>::resize(size_t batchSize) {
         assert(batchSize != 0 && "[Error]: Batch size must not be zero");
@@ -188,10 +197,9 @@ namespace Physica {
     template<Scalar T>
     void device_obj<BatchedGEMM<T>>::swap(This& __restrict obj) noexcept {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
-        std::swap(shape, obj.shape);
+        std::swap(operands, obj.operands);
         ptrs.swap(obj.ptrs);
         d_ptrs.swap(obj.d_ptrs);
         std::swap(sync, obj.sync);
     }
-
 }

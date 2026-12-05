@@ -13,14 +13,14 @@ namespace Physica {
     template<Scalar T>
     void BatchedGEMM<T>::compute_mkl(T alpha_, T beta_) noexcept {
         using Tm = decltype(std::declval<T>().toMKL());
-        const auto transA = shape.transA ? CblasTrans : CblasNoTrans;
-        const auto transB = shape.transB ? CblasTrans : CblasNoTrans;
-        const auto m = static_cast<MKL_INT64>(shape.row);
-        const auto n = static_cast<MKL_INT64>(shape.col);
-        const auto k = static_cast<MKL_INT64>(shape.inner);
-        const auto lda = static_cast<MKL_INT64>(shape.majorStrideA);
-        const auto ldb = static_cast<MKL_INT64>(shape.majorStrideB);
-        const auto ldc = static_cast<MKL_INT64>(shape.majorStrideC);
+        const auto transA = operands[0].trans ? CblasTrans : CblasNoTrans;
+        const auto transB = operands[1].trans ? CblasTrans : CblasNoTrans;
+        const auto m = static_cast<MKL_INT64>(operands[0].row);
+        const auto n = static_cast<MKL_INT64>(operands[1].col);
+        const auto k = static_cast<MKL_INT64>(operands[0].col);
+        const auto lda = static_cast<MKL_INT64>(operands[0].majorStride);
+        const auto ldb = static_cast<MKL_INT64>(operands[1].majorStride);
+        const auto ldc = static_cast<MKL_INT64>(operands[2].majorStride);
         const Tm alpha = alpha_.toMKL();
         const Tm beta = beta_.toMKL();
         const auto groupCount = static_cast<MKL_INT64>(1);
@@ -46,16 +46,16 @@ namespace Physica {
     template<Scalar T>
     void BatchedGEMM<T>::compute_mkl(std::ptrdiff_t strideA, std::ptrdiff_t strideB, std::ptrdiff_t strideC, T alpha_, T beta_) noexcept {
         using Tm = decltype(std::declval<T>().toMKL());
-        const auto transA = shape.transA ? CblasTrans : CblasNoTrans;
-        const auto transB = shape.transB ? CblasTrans : CblasNoTrans;
-        const auto m = static_cast<MKL_INT64>(shape.row);
-        const auto n = static_cast<MKL_INT64>(shape.col);
-        const auto k = static_cast<MKL_INT64>(shape.inner);
-        const auto lda = static_cast<MKL_INT64>(shape.majorStrideA);
-        const auto ldb = static_cast<MKL_INT64>(shape.majorStrideB);
-        const auto ldc = static_cast<MKL_INT64>(shape.majorStrideC);
-        const auto strideA_ = static_cast<MKL_INT64>(shape.transC ? strideB : strideA);
-        const auto strideB_ = static_cast<MKL_INT64>(shape.transC ? strideA : strideB);
+        const auto transA = operands[0].trans ? CblasTrans : CblasNoTrans;
+        const auto transB = operands[1].trans ? CblasTrans : CblasNoTrans;
+        const auto m = static_cast<MKL_INT64>(operands[0].row);
+        const auto n = static_cast<MKL_INT64>(operands[1].col);
+        const auto k = static_cast<MKL_INT64>(operands[0].col);
+        const auto lda = static_cast<MKL_INT64>(operands[0].majorStride);
+        const auto ldb = static_cast<MKL_INT64>(operands[1].majorStride);
+        const auto ldc = static_cast<MKL_INT64>(operands[2].majorStride);
+        const auto strideA_ = static_cast<MKL_INT64>(operands[2].trans ? strideB : strideA);
+        const auto strideB_ = static_cast<MKL_INT64>(operands[2].trans ? strideA : strideB);
         const auto strideC_ = static_cast<MKL_INT64>(strideC);
         const Tm alpha = alpha_.toMKL();
         const Tm beta = beta_.toMKL();

@@ -16,22 +16,21 @@ namespace Physica {
     template<Scalar T>
     class BatchedGEMM {
         using This = BatchedGEMM;
-    public:
-        using PointerTable = Array2D<T*, MatrixMajor::Row, 3>;
-        struct Shape {
+
+        struct Operand {
             size_t row = 0;
             size_t col = 0;
-            size_t inner = 0;
-            size_t majorStrideA = 0;
-            size_t majorStrideB = 0;
-            size_t majorStrideC = 0;
-            bool transA = false;
-            bool transB = false;
-            bool transC = false;
+            size_t majorStride = 0;
+            bool trans = false;
+
+            [[nodiscard]] auto transpose() const noexcept -> Operand;
         };
+        using Operands = Array<Operand, 3>;
+    public:
+        using PointerTable = Array2D<T*, MatrixMajor::Row, 3>;
     private:
         PointerTable ptrs;
-        Shape shape;
+        Operands operands{};
     public:
         BatchedGEMM() = default;
         BatchedGEMM(const Matrix auto& a, const Matrix auto& b, Matrix auto& c, size_t batchSize);
@@ -56,9 +55,11 @@ namespace Physica {
         /* Getters */
         [[nodiscard]] const auto& getPointers() const noexcept { return ptrs; }
         [[nodiscard]] size_t getBatchSize() const noexcept { return ptrs.getCol(); }
-        [[nodiscard]] const auto& getShape() const noexcept { return shape; }
     private:
-        [[nodiscard]] static auto makeShape(const Matrix auto& a, const Matrix auto& b, Matrix auto& c) -> Shape;
+        BatchedGEMM(const Operands& operands_, PointerTable ptrs_);
+
+        [[nodiscard]] static auto makeOperand(const Matrix auto& m) -> Operand;
+        [[nodiscard]] static auto makeOperands(const Matrix auto& a, const Matrix auto& b, Matrix auto& c) -> Operands;
         [[nodiscard]] bool isPackedStrided(std::ptrdiff_t strideA, std::ptrdiff_t strideB, std::ptrdiff_t strideC) const noexcept;
         /* Friends */
         friend class device_obj<This>;
@@ -78,6 +79,9 @@ namespace Physica {
     }
 
     template<Scalar T>
+    BatchedGEMM<T>::BatchedGEMM(const Operands& operands_, PointerTable ptrs_) : ptrs(std::move(ptrs_)), operands(operands_) {}
+
+    template<Scalar T>
     auto BatchedGEMM<T>::operator=(This obj) noexcept -> This& {
         swap(obj);
         return *this;
@@ -85,8 +89,8 @@ namespace Physica {
 
     template<Scalar T>
     void BatchedGEMM<T>::batch(size_t index, Array<T*, 3> handles) noexcept {
-        ptrs[0, index] = handles[shape.transC ? 1 : 0];
-        ptrs[1, index] = handles[shape.transC ? 0 : 1];
+        ptrs[0, index] = handles[operands[2].trans ? 1 : 0];
+        ptrs[1, index] = handles[operands[2].trans ? 0 : 1];
         ptrs[2, index] = handles[2];
     }
 
@@ -112,8 +116,8 @@ namespace Physica {
                 // MKL does not support; fallback to pointer table
                 T* const first = ptrs[0, 0];
                 T* const second = ptrs[1, 0];
-                T* const baseA = shape.transC ? second : first;
-                T* const baseB = shape.transC ? first : second;
+                T* const baseA = operands[2].trans ? second : first;
+                T* const baseB = operands[2].trans ? first : second;
                 T* const baseC = ptrs[2, 0];
                 for (size_t index = 0; index < batchSize; ++index) {
                     const auto offset = std::ptrdiff_t(index);
@@ -130,7 +134,7 @@ namespace Physica {
 
     template<Scalar T>
     void BatchedGEMM<T>::reshape(const Matrix auto& a, const Matrix auto& b, Matrix auto& c) {
-        shape = makeShape(a, b, c);
+        operands = makeOperands(a, b, c);
     }
 
     template<Scalar T>
@@ -143,72 +147,68 @@ namespace Physica {
     template<Scalar T>
     void BatchedGEMM<T>::swap(This& __restrict obj) noexcept {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
-        std::swap(shape, obj.shape);
+        std::swap(operands, obj.operands);
         ptrs.swap(obj.ptrs);
     }
 
     template<Scalar T>
-    auto BatchedGEMM<T>::makeShape(const Matrix auto& a, const Matrix auto& b, Matrix auto& c) -> Shape {
-        using A = std::remove_cvref_t<decltype(a)>;
-        using B = std::remove_cvref_t<decltype(b)>;
-        using C = std::remove_cvref_t<decltype(c)>;
-        static_assert(A::isStrided(), "[Error]: The operands must be strided matrices");
-        static_assert(B::isStrided(), "[Error]: The operands must be strided matrices");
-        static_assert(C::isStrided(), "[Error]: The operands must be strided matrices");
-        static_assert(A::getMinorStrideAtCompile() == 1
-                   && B::getMinorStrideAtCompile() == 1
-                   && C::getMinorStrideAtCompile() == 1,
-                      "[Error]: BLAS expects a contiguous minor direction");
-        constexpr bool IsTransposeA = instanceof<remove_device_obj_t<A>, Transpose>;
-        constexpr bool IsTransposeB = instanceof<remove_device_obj_t<B>, Transpose>;
-        constexpr bool TransC = MatrixMajor::isRowMatrix<remove_device_obj_t<C>>();
-
-        auto&& storageA = [&]() -> decltype(auto) {
-            if constexpr (IsTransposeA)
-                return std::forward<decltype(a)>(a).transpose();
+    auto BatchedGEMM<T>::makeOperand(const Matrix auto& m) -> Operand {
+        using Expr = std::remove_cvref_t<decltype(m)>;
+        static_assert(Expr::isStrided(), "[Error]: The operands must be strided matrices");
+        static_assert(Expr::getMinorStrideAtCompile() == 1, "[Error]: BLAS expects a contiguous minor direction");
+        constexpr bool IsTranspose = instanceof<remove_device_obj_t<Expr>, Transpose>;
+        auto&& storage = [&m]() -> decltype(auto) {
+            if constexpr (IsTranspose)
+                return m.transpose();
             else
-                return std::forward<decltype(a)>(a);
+                return m;
         }();
-        auto&& storageB = [&]() -> decltype(auto) {
-            if constexpr (IsTransposeB)
-                return std::forward<decltype(b)>(b).transpose();
-            else
-                return std::forward<decltype(b)>(b);
-        }();
+        Operand result{};
+        result.row = m.getRow();
+        result.col = m.getCol();
+        result.majorStride = storage.getMajorStride();
+        result.trans = MatrixMajor::isRowMatrix<decltype(storage)>() != IsTranspose;
+        return result;
+    }
 
-        Shape result{};
-        if constexpr (TransC) {
-            result.row = c.getCol();
-            result.col = c.getRow();
-            result.inner = a.getCol();
-            result.transA = MatrixMajor::isColMatrix<B>();
-            result.transB = MatrixMajor::isColMatrix<A>();
-            result.majorStrideA = storageB.getMajorStride();
-            result.majorStrideB = storageA.getMajorStride();
+    template<Scalar T>
+    auto BatchedGEMM<T>::makeOperands(const Matrix auto& a, const Matrix auto& b, Matrix auto& c) -> Operands {
+        c.assert_assign(a * b);
+        const Operand opA = makeOperand(a);
+        const Operand opB = makeOperand(b);
+        const Operand opC = makeOperand(c);
+        Operands result{};
+        if (opC.trans) {
+            result[0] = opB.transpose();
+            result[1] = opA.transpose();
         }
         else {
-            result.row = a.getRow();
-            result.inner = a.getCol();
-            result.col = c.getCol();
-            result.transA = MatrixMajor::isRowMatrix<A>();
-            result.transB = MatrixMajor::isRowMatrix<B>();
-            result.majorStrideA = storageA.getMajorStride();
-            result.majorStrideB = storageB.getMajorStride();
+            result[0] = opA;
+            result[1] = opB;
         }
-        result.majorStrideC = c.getMajorStride();
-        result.transC = TransC;
+        result[2] = opC;
         return result;
     }
 
     template<Scalar T>
     auto BatchedGEMM<T>::isPackedStrided(std::ptrdiff_t strideA, std::ptrdiff_t strideB, std::ptrdiff_t strideC) const noexcept -> bool {
-        const std::ptrdiff_t stridea = shape.transC ? strideB : strideA;
-        const std::ptrdiff_t strideb = shape.transC ? strideA : strideB;
-        const std::ptrdiff_t colsA = shape.transA ? shape.row : shape.inner;
-        const std::ptrdiff_t colsB = shape.transB ? shape.inner : shape.col;
-        return stridea >= std::ptrdiff_t(shape.majorStrideA * colsA)
-            && strideb >= std::ptrdiff_t(shape.majorStrideB * colsB)
-            && strideC >= std::ptrdiff_t(shape.majorStrideC * shape.col);
+        const bool transposedProduct = operands[2].trans;
+        const std::ptrdiff_t stridea = transposedProduct ? strideB : strideA;
+        const std::ptrdiff_t strideb = transposedProduct ? strideA : strideB;
+        const std::ptrdiff_t colsA = operands[0].trans ? operands[0].row : operands[0].col;
+        const std::ptrdiff_t colsB = operands[1].trans ? operands[1].row : operands[1].col;
+        const std::ptrdiff_t colsC = operands[2].trans ? operands[2].row : operands[2].col;
+        return stridea >= std::ptrdiff_t(operands[0].majorStride * colsA)
+            && strideb >= std::ptrdiff_t(operands[1].majorStride * colsB)
+            && strideC >= std::ptrdiff_t(operands[2].majorStride * colsC);
+    }
+
+    template<Scalar T>
+    auto BatchedGEMM<T>::Operand::transpose() const noexcept -> Operand {
+        Operand result = *this;
+        std::swap(result.row, result.col);
+        result.trans = !result.trans;
+        return result;
     }
 }
 
