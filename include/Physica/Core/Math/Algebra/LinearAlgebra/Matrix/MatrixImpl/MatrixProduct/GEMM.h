@@ -51,7 +51,7 @@ namespace Physica {
         void assign_add_mkl(Matrix auto&& target) const noexcept;
         void assign_add_micro(Matrix auto& target) const noexcept;
         template<ExecutePolicy P = Sequential>
-        void assign_scale_add(Matrix auto&& target, Tv alpha) const noexcept;
+        void assign_scale_add(Matrix auto&& target, Tv alpha, Tv beta) const noexcept;
         [[nodiscard]] auto compute() const;
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
@@ -155,14 +155,20 @@ namespace Physica {
 
     template<Matrix M1, Matrix M2>
     template<ExecutePolicy P>
-    void GEMM<M1, M2>::assign_scale_add(Matrix auto&& target, Tv alpha) const noexcept {
+    void GEMM<M1, M2>::assign_scale_add(Matrix auto&& target, Tv alpha, Tv beta) const noexcept {
         if constexpr (!useMicro(target) && !isStaticGEMM() && useMKL(target)) {
             if (getLHS().getSize() > HostDevAttr::ThresholdGEMM_MKL && getRHS().getSize() > HostDevAttr::ThresholdGEMM_MKL) {
                 target.assert_assign(*this);
-                assign_add_mkl_impl(target, T(alpha), T(1));
+                assign_add_mkl_impl(target, T(alpha), T(beta));
                 return;
             }
         }
+
+        if (beta == Tv(0))
+            target.zeros();
+        else if (beta != Tv(1))
+            target *= beta;
+
         if (alpha == Tv(1))
             assign_add<P>(target);
         else

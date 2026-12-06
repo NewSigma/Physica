@@ -13,6 +13,7 @@ namespace Physica {
     class device_obj<MatrixExpr<ExprID::Minus, M>>
             : public device_obj<UnaryMatrixExpr<ExprID::Minus, M>> {
         using Base = device_obj<UnaryMatrixExpr<ExprID::Minus, M>>;
+        using host_obj = MatrixExpr<ExprID::Minus, M>;
     public:
         using Base::isReverseDiff;
     protected:
@@ -21,7 +22,9 @@ namespace Physica {
     public:
         using Base::Base;
         /* Operations */
+        using Base::assign;
         using Base::assign_add;
+        __host__ __device__ void assign(Matrix auto& target) const;
         __host__ __device__ void assign_add(Matrix auto& target) const;
         __host__ __device__ void assign_add_base(Matrix auto& target) const;
 
@@ -35,9 +38,19 @@ namespace Physica {
     };
 
     template<Matrix M>
+    __host__ __device__ void device_obj<MatrixExpr<ExprID::Minus, M>>::assign(Matrix auto& target) const {
+        if constexpr (host_obj::template handleGEMM<decltype(Base::getExpr()), decltype(target)>()) {
+            target.assert_assign(*this);
+            Base::getExpr().assign_scale_add(target, Tv(-1), Tv(0));
+        }
+        else
+            Base::assign(target);
+    }
+
+    template<Matrix M>
     __host__ __device__ void device_obj<MatrixExpr<ExprID::Minus, M>>::assign_add(Matrix auto& target) const {
-        if constexpr (instanceof<M, GEMM>)
-            Base::getExpr().assign_scale_add(target, -1);
+        if constexpr (host_obj::template handleGEMM<decltype(Base::getExpr()), decltype(target)>())
+            Base::getExpr().assign_scale_add(target, Tv(-1), Tv(1));
         else
             Base::assign_add(target);
     }

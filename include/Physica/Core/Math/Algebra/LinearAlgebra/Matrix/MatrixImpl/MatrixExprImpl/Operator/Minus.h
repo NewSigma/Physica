@@ -20,19 +20,37 @@ namespace Physica {
         using Base::Base;
         /* Operations */
         template<ExecutePolicy P = Sequential>
+        void assign(Matrix auto&& target) const;
+        template<ExecutePolicy P = Sequential>
         void assign_add(Matrix auto&& target) const;
         template<ExecutePolicy P = Sequential>
         void assign_add_base(Matrix auto&& target) const;
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const { return -Base::getExpr().calc(row, col); }
 
         [[nodiscard]] auto values(this auto&&) noexcept;
+    private:
+        template<class Expr, class Target>
+        [[nodiscard]] __host__ __device__ consteval static bool handleGEMM() noexcept;
+        /* Friends */
+        friend class device_obj<MatrixExpr<ExprID::Minus, M>>;
     };
 
     template<Matrix M>
     template<ExecutePolicy P>
+    void MatrixExpr<ExprID::Minus, M>::assign(Matrix auto&& target) const {
+        if constexpr (handleGEMM<M, decltype(target)>()) {
+            target.assert_assign(*this);
+            Base::getExpr().template assign_scale_add<P>(target, Tv(-1), Tv(0));
+        }
+        else
+            Base::template assign<P>(target);
+    }
+
+    template<Matrix M>
+    template<ExecutePolicy P>
     void MatrixExpr<ExprID::Minus, M>::assign_add(Matrix auto&& target) const {
-        if constexpr (instanceof<M, GEMM>)
-            Base::getExpr().template assign_scale_add<P>(target, -1);
+        if constexpr (handleGEMM<M, decltype(target)>())
+            Base::getExpr().template assign_scale_add<P>(target, Tv(-1), Tv(1));
         else
             assign_add_base<P>(target);
     }
@@ -47,5 +65,14 @@ namespace Physica {
     auto MatrixExpr<ExprID::Minus, M>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         return -std::forward<Self>(self).getExpr().values();
+    }
+
+    template<Matrix M>
+    template<class Expr, class Target>
+    __host__ __device__ consteval bool MatrixExpr<ExprID::Minus, M>::handleGEMM() noexcept {
+        using X = remove_device_obj_t<std::remove_cvref_t<Expr>>;
+        if constexpr (instanceof<X, GEMM>)
+            return requires(Expr&& expr, Target&& target) { expr.assign_scale_add(target, Tv{}, Tv{}); };
+        return false;
     }
 }

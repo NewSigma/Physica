@@ -44,11 +44,36 @@ namespace {
         expect<RandomSource>(matrixNear(a.grads(), grad * b.values().transpose(), 1E-14));
         expect<RandomSource>(matrixNear(b.grads(), a.values().transpose() * grad, 1E-14));
     }
+
+    void simplify() {
+        syntax_only([]() {
+            using T = float32;
+            using M = MatrixND<T>;
+            const M a(2, 2), b(2, 2);
+
+            using G1 = decltype(-a * b);
+            static_assert(G1::getExprID() == ExprID::Mul, "(-A) * B should hoist the negation into a scalar Mul");
+            static_assert(instanceof<Traits<G1>::LHS, GEMM>, "(-A) * B should keep a plain GEMM operand");
+
+            using G2 = decltype(a * -b);
+            static_assert(G2::getExprID() == ExprID::Mul, "A * (-B) should hoist the negation into a scalar Mul");
+            static_assert(instanceof<Traits<G2>::LHS, GEMM>, "A * (-B) should keep a plain GEMM operand");
+
+            using E = decltype((a * T(2)) * (b * T(3)));
+            static_assert(E::getExprID() == ExprID::Mul, "Both operands scaled should combine into one Mul around a plain GEMM");
+            static_assert(instanceof<Traits<E>::LHS, GEMM>);
+
+            using E2 = decltype((-a) * (-b));
+            static_assert(E2::getExprID() == ExprID::Mul, "Both operands negated should still produce one Mul around a plain GEMM");
+            static_assert(instanceof<Traits<E2>::LHS, GEMM>);
+        });
+    }
 }
 
 int main() {
     simple2D();
     forward();
     reverse();
+    simplify();
     return 0;
 }

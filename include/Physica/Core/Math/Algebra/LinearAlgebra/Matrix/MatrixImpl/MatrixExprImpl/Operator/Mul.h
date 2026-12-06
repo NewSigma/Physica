@@ -24,6 +24,7 @@ namespace Physica {
         [[nodiscard]] auto operator*(Scalar auto x) const noexcept;
         [[nodiscard]] auto operator-(this auto&&) noexcept;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto&& target) const;
         template<ExecutePolicy P = Sequential>
         void assign_add(Matrix auto&& target) const;
@@ -39,6 +40,11 @@ namespace Physica {
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
+    private:
+        template<class Expr, class Target>
+        [[nodiscard]] __host__ __device__ consteval static bool handleGEMM() noexcept;
+        /* Friends */
+        friend class device_obj<MatrixExpr<ExprID::Mul, M, U>>;
     };
 
     template<Matrix M, Scalar U>
@@ -53,18 +59,23 @@ namespace Physica {
     }
 
     template<Matrix M, Scalar U>
+    template<ExecutePolicy P>
     void MatrixExpr<ExprID::Mul, M, U>::assign(Matrix auto&& target) const {
-        if constexpr (MatrixMajor::isSameMajor<M, decltype(target)>())
-            (getLHS().flatten() * getRHS()).assign(target.flatten());
+        if constexpr (handleGEMM<M, decltype(target)>()) {
+            target.assert_assign(*this);
+            getLHS().template assign_scale_add<P>(target, getRHS(), Tv(0));
+        }
+        else if constexpr (MatrixMajor::isSameMajor<M, decltype(target)>())
+            (getLHS().flatten() * getRHS()).template assign<P>(target.flatten());
         else
-            Base::assign(target);
+            Base::template assign<P>(target);
     }
 
     template<Matrix M, Scalar U>
     template<ExecutePolicy P>
     void MatrixExpr<ExprID::Mul, M, U>::assign_add(Matrix auto&& target) const {
-        if constexpr (instanceof<M, GEMM>)
-            getLHS().template assign_scale_add<P>(target, getRHS());
+        if constexpr (handleGEMM<M, decltype(target)>())
+            getLHS().template assign_scale_add<P>(target, getRHS(), Tv(1));
         else
             assign_add_base<P>(target);
     }
@@ -84,6 +95,15 @@ namespace Physica {
     auto MatrixExpr<ExprID::Mul, M, U>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().value();
+    }
+
+    template<Matrix M, Scalar U>
+    template<class Expr, class Target>
+    __host__ __device__ consteval bool MatrixExpr<ExprID::Mul, M, U>::handleGEMM() noexcept {
+        using X = remove_device_obj_t<std::remove_cvref_t<Expr>>;
+        if constexpr (instanceof<X, GEMM>)
+            return requires(Expr&& expr, Target&& target) { expr.assign_scale_add(target, Tv{}, Tv{}); };
+        return false;
     }
 
     template<Matrix M1, Matrix M2>

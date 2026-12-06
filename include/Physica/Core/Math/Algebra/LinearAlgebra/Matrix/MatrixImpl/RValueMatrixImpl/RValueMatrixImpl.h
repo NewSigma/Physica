@@ -56,8 +56,32 @@ namespace Physica {
             assert(self.getCol() == m.getRow());
             return std::forward<Self>(self).col(0) * std::forward<M>(m);
         }
-        else
-            return GEMM<Self, M>(std::forward<Self>(self), std::forward<M>(m));
+        else {
+            auto&& lhs = minus2mul(std::forward<Self>(self));
+            auto&& rhs = minus2mul(std::forward<M>(m));
+            using LHS = decltype(lhs);
+            using RHS = decltype(rhs);
+            constexpr bool ScaledLHS = isMatrixExprMul<LHS>();
+            constexpr bool ScaledRHS = isMatrixExprMul<RHS>();
+            if constexpr (ScaledLHS || ScaledRHS) {
+                auto factor = [&]() {
+                    if constexpr (ScaledLHS && ScaledRHS)
+                        return lhs.getRHS() * rhs.getRHS();
+                    else if constexpr (ScaledLHS)
+                        return lhs.getRHS();
+                    else
+                        return rhs.getRHS();
+                }();
+                if constexpr (ScaledLHS && ScaledRHS)
+                    return (std::forward<LHS>(lhs).getLHS() * std::forward<RHS>(rhs).getLHS()) * std::move(factor);
+                else if constexpr (ScaledLHS)
+                    return (std::forward<LHS>(lhs).getLHS() * std::forward<RHS>(rhs)) * std::move(factor);
+                else
+                    return (std::forward<LHS>(lhs) * std::forward<RHS>(rhs).getLHS()) * std::move(factor);
+            }
+            else
+                return GEMM<LHS, RHS>(std::forward<LHS>(lhs), std::forward<RHS>(rhs));
+        }
     }
 
     template<class Derived, Scalar ScalarT>
@@ -782,6 +806,45 @@ namespace Physica {
         assert(fromCol < m.getCol());
         assert((fromRow + rowCount) <= m.getRow());
         assert((fromCol + colCount) <= m.getCol());
+    }
+
+    template<class Derived, Scalar ScalarT>
+    template<class M>
+    __host__ __device__ consteval bool RValueMatrix<Derived, ScalarT>::isMatrixExprMinus() noexcept {
+        using X = remove_device_obj_t<std::remove_cvref_t<M>>;
+        if constexpr (instanceof_x<X, MatrixExpr>)
+            return X::getExprID() == ExprID::Minus;
+        else
+            return false;
+    }
+
+    template<class Derived, Scalar ScalarT>
+    template<class M>
+    __host__ __device__ consteval bool RValueMatrix<Derived, ScalarT>::isMatrixExprMul() noexcept {
+        using X = remove_device_obj_t<std::remove_cvref_t<M>>;
+        if constexpr (instanceof_x<X, MatrixExpr>) {
+            if constexpr (X::getExprID() == ExprID::Mul)
+                return Scalar<std::remove_cvref_t<decltype(std::declval<const X&>().getRHS())>>;
+            else
+                return false;
+        }
+        else
+            return false;
+    }
+    /**
+     * TODO: Lower constants hidden behind Transpose/Hermite/Conjugate, e.g. (alpha * A).transpose() * B or (-A).transpose() * B
+     */
+    template<class Derived, Scalar ScalarT>
+    template<class M>
+    __host__ __device__ constexpr decltype(auto) RValueMatrix<Derived, ScalarT>::minus2mul(M&& m) noexcept {
+        using X = remove_device_obj_t<std::remove_cvref_t<M>>;
+        if constexpr (isMatrixExprMinus<X>()) {
+            using T = X::ScalarType;
+            using Trv = T::RealType::ValueType;
+            return std::forward<M>(m).getExpr() * Trv(-1);
+        }
+        else
+            return std::forward<M>(m);
     }
 }
 

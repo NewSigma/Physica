@@ -200,6 +200,13 @@ namespace Physica {
         __host__ __device__ static void checkBlock(const Matrix auto& m, size_t fromRow, size_t rowCount, size_t fromCol, size_t colCount) noexcept;
         /* Friends */
         friend class device_obj<RValueMatrix<Derived, ScalarT>>;
+    private:
+        template<class M>
+        [[nodiscard]] __host__ __device__ consteval static bool isMatrixExprMinus() noexcept;
+        template<class M>
+        [[nodiscard]] __host__ __device__ consteval static bool isMatrixExprMul() noexcept;
+        template<class M>
+        [[nodiscard]] __host__ __device__ constexpr static decltype(auto) minus2mul(M&& m) noexcept;
     };
 
     template<Matrix M1, Matrix M2>

@@ -36,8 +36,32 @@ namespace Physica {
             assert(self.getCol() == m.getRow());
             return std::forward<Self>(self).col(0) * std::forward<M>(m);
         }
-        else
-            return device_obj<GEMM<remove_device_obj_t<Self>, remove_device_obj_t<M>>>(std::forward<Self>(self), std::forward<M>(m));
+        else {
+            auto&& lhs = host_obj::minus2mul(std::forward<Self>(self));
+            auto&& rhs = host_obj::minus2mul(std::forward<M>(m));
+            using LHS = decltype(lhs);
+            using RHS = decltype(rhs);
+            constexpr bool ScaledLHS = host_obj::template isMatrixExprMul<LHS>();
+            constexpr bool ScaledRHS = host_obj::template isMatrixExprMul<RHS>();
+            if constexpr (ScaledLHS || ScaledRHS) {
+                auto factor = [&]() {
+                    if constexpr (ScaledLHS && ScaledRHS)
+                        return lhs.getRHS() * rhs.getRHS();
+                    else if constexpr (ScaledLHS)
+                        return lhs.getRHS();
+                    else
+                        return rhs.getRHS();
+                }();
+                if constexpr (ScaledLHS && ScaledRHS)
+                    return (std::forward<LHS>(lhs).getLHS() * std::forward<RHS>(rhs).getLHS()) * std::move(factor);
+                else if constexpr (ScaledLHS)
+                    return (std::forward<LHS>(lhs).getLHS() * std::forward<RHS>(rhs)) * std::move(factor);
+                else
+                    return (std::forward<LHS>(lhs) * std::forward<RHS>(rhs).getLHS()) * std::move(factor);
+            }
+            else
+                return device_obj<GEMM<remove_device_obj_t<LHS>, remove_device_obj_t<RHS>>>(std::forward<LHS>(lhs), std::forward<RHS>(rhs));
+        }
     }
 
     template<class Derived, Scalar ScalarT>
