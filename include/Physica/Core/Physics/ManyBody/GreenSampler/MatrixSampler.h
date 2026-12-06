@@ -82,7 +82,7 @@ namespace Physica {
     auto MatrixSampler<T>::calcRawMean() const -> MatrixND<T> {
         MatrixND<T> result(getNumSiteX(), getNumSiteY());
         for (size_t i = 0; i < observes.dim(0); ++i)
-            result.toNextMean(i, observes.slice(Base::getCursor(), var(), var()));
+            result.toNextMean(i, observes.slice(i, var(), var()));
         return result;
     }
 
