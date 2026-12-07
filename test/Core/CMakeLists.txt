@@ -12,6 +12,10 @@ physica_add_test(GPModel ML/GPModel.cpp)
 
 add_subdirectory(Parallel)
 ## Utils
+physica_add_test(Allocator Utils/Allocator.cpp)
+if(${PHYSICA_CUDA})
+    physica_add_test(Allocator_cuda Utils/Allocator.cu)
+endif()
 physica_add_test(Array Utils/Array.cpp)
 physica_add_test(ArrayND Utils/ArrayND.cpp)
 physica_add_test(Array2D Utils/Array2D.cpp)

@@ -321,7 +321,7 @@ namespace Physica {
     template<class T, class Allocator>
     __host__ __device__ constexpr auto* Array<T, Dynamic, Allocator>::data(this auto&& self) noexcept {
         assert(self.arr != nullptr && "[Error]: We assume data() is nonnull");
-        constexpr size_t Align = std::allocator_traits<Allocator>::Align;
+        constexpr size_t Align = Allocator::Align;
         if constexpr (Align == Dynamic)
             return self.arr;
         else if (std::is_constant_evaluated()) {

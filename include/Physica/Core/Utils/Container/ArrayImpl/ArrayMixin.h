@@ -28,12 +28,9 @@ namespace Physica {
         using value_type = AllocatorTraits::value_type;
         using pointer = AllocatorTraits::pointer;
         using const_pointer = AllocatorTraits::const_pointer;
-        using lvalue_reference = AllocatorTraits::lvalue_reference;
-        using const_lvalue_reference = AllocatorTraits::const_lvalue_reference;
-        using rvalue_reference = AllocatorTraits::rvalue_reference;
+        using reference = value_type&;
+        using const_reference = const value_type&;
         using size_type = std::size_t;
-        using reference = lvalue_reference;
-        using const_reference = const_lvalue_reference;
 
         static_assert(std::is_same_v<value_type, typename Traits<Derived>::value_type>, "[Error]: Declaration is not self consistent");
 

@@ -17,9 +17,12 @@ namespace Physica {
         using pointer = T*;
         using size_type = size_t;
         using difference_type = std::ptrdiff_t;
-        using propagate_on_container_move_assignment = std::true_type;
+        using propagate_on_container_move_assignment = std::false_type;
         template<class U>
         using rebind_alloc = PageLockedAllocator<U>;
+
+        constexpr static size_t Align = 256; // CUDA default
+        constexpr static bool isPageLocked = true;
     public:
         PageLockedAllocator() noexcept = default;
         PageLockedAllocator(const This&) noexcept = default;
@@ -28,12 +31,11 @@ namespace Physica {
         /* Operators */
         This& operator=(const This&) noexcept = default;
         This& operator=(This&&) noexcept = default;
+        [[nodiscard]] __host__ __device__ constexpr bool operator==(const This&) const noexcept { return true; }
         /* Operations */
         [[nodiscard, gnu::returns_nonnull]] static pointer allocate(size_t n);
         static void deallocate(pointer p, size_t n) noexcept;
         [[nodiscard, gnu::returns_nonnull]] T* reallocate(T* p, size_t new_size, size_t old_size);
-        void construct(pointer p, auto&&... args);
-        void destroy(pointer p);
     };
 
     template<class T>
@@ -58,70 +60,4 @@ namespace Physica {
         deallocate(p, old_size);
         return new_p;
     }
-
-    template<class T>
-    void PageLockedAllocator<T>::construct(pointer p, auto&&... args) {
-        HostAllocator<T> alloc{};
-        alloc.construct(p, std::forward<decltype(args)>(args)...);
-    }
-
-    template<class T>
-    void PageLockedAllocator<T>::destroy(pointer p) {
-        HostAllocator<T> alloc{};
-        alloc.destroy(p);
-    }
-}
-
-namespace std {
-    template<class T>
-    struct allocator_traits<Physica::PageLockedAllocator<T>> {
-    public:
-        using allocator_type = Physica::PageLockedAllocator<T>;
-        using value_type = T;
-        using pointer = T*;
-        using const_pointer = const T*;
-        using void_pointer = void*;
-        using const_void_pointer = const void*;
-        using lvalue_reference = T&;
-        using const_lvalue_reference = const T&;
-        using rvalue_reference = T&&;
-        using size_type = size_t;
-        using difference_type = std::ptrdiff_t;
-        using propagate_on_container_copy_assignment = std::false_type;
-        using propagate_on_container_move_assignment = std::false_type;
-        using propagate_on_container_swap = std::false_type;
-        using is_always_equal = std::is_empty<allocator_type>::type;
-        template<class U>
-        using rebind_alloc = Physica::PageLockedAllocator<U>;
-        template<class U>
-        using rebind_traits = std::allocator_traits<rebind_alloc<U>>;
-
-        constexpr static size_t Align = 256; // CUDA default
-        constexpr static bool isPageLocked = true;
-    public:
-        [[nodiscard]] static pointer allocate(allocator_type& a, size_type n) {
-            return a.allocate(n);
-        }
-
-        static void deallocate(allocator_type& a, pointer p, size_type n) noexcept {
-            a.deallocate(p, n);
-        }
-
-        static void construct(allocator_type&, pointer p, auto&&... args) {
-            ::new (static_cast<void*>(p)) T(std::forward<decltype(args)>(args)...);
-        }
-
-        static void destroy(allocator_type&, pointer p) {
-            p->~T();
-        }
-
-        static constexpr size_type max_size(const allocator_type&) noexcept {
-            return std::numeric_limits<size_type>::max() / sizeof(value_type);
-        }
-
-        static allocator_type select_on_container_copy_construction(const allocator_type& a) {
-            allocator_type result = a;
-            return result;
-        }
-    };
 }

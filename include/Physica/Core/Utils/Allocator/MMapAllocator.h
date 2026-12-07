@@ -18,9 +18,13 @@ namespace Physica {
     class MMapAllocator : public HostAllocator<T, Align> {
         using This = MMapAllocator<T, Align>;
         using Base = HostAllocator<T, Align>;
-
         using Base::OverAlign;
         static_assert(!OverAlign, "[Error]: Not implemented");
+    public:
+        template<class U>
+        struct rebind {
+            using other = MMapAllocator<U, Align>;
+        };
     public:
         MMapAllocator() noexcept = default;
         MMapAllocator(const This&) noexcept = default;
@@ -71,9 +75,4 @@ namespace Physica {
             size = (size + Align - 1) & ~(Align - 1);
         return size;
     }
-}
-
-namespace std {
-    template<class T, size_t Align>
-    struct allocator_traits<Physica::MMapAllocator<T, Align>> : public allocator_traits<Physica::HostAllocator<T, Align>> {};
 }

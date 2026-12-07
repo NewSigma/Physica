@@ -14,7 +14,7 @@ namespace Physica {
     class DenseVector : public CompactVector<DenseVector<T, Length, Allocator>>
                       , public CRCoro<DenseVector<T, Length, Allocator>> {
         constexpr static size_t DefaultAlign = alignof(typename BestPacket<T, Length>::Type);
-        static_assert(std::allocator_traits<Allocator>::Align % DefaultAlign == 0, "[Error]: Bad alignment for SIMD");
+        static_assert(Allocator::Align % DefaultAlign == 0, "[Error]: Bad alignment for SIMD");
         using This = DenseVector<T, Length, Allocator>;
         using Base = CompactVector<This>;
         using Storage = Array<T, Length, Allocator>;

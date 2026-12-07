@@ -37,7 +37,7 @@ namespace Physica {
 
         static_assert(std::is_default_constructible<T>::value, "[Error]: Expect default constructible T");
         static_assert(!std::same_as<Allocator, PageLockedAllocator<T>>, "[Error]: Page locked array can not have fixed size");
-        constexpr static size_t Align = std::allocator_traits<Allocator>::Align;
+        constexpr static size_t Align = Allocator::Align;
     private:
         // We have to use such a verbose alignment since GCC 14.2 complains Align maybe 0.
         alignas(std::max(alignof(T), Align)) Storage arr;

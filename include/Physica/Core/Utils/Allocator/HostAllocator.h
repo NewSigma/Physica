@@ -23,13 +23,18 @@ namespace Physica {
     /**
      * Default allocator in Physica
      */
-    template<class T, size_t Align = Dynamic>
+    template<class T, size_t Alignment = Dynamic>
     class HostAllocator {
-        using This = HostAllocator<T, Align>;
-
-        constexpr static bool OverAlign = Align > alignof(std::max_align_t);
+        using This = HostAllocator<T, Alignment>;
     public:
         using value_type = T;
+        constexpr static bool OverAlign = Alignment > alignof(std::max_align_t);
+        constexpr static size_t Align = Alignment;
+        constexpr static bool isPageLocked = false;
+        template<class U>
+        struct rebind {
+            using other = HostAllocator<U, Alignment>;
+        };
     public:
         HostAllocator() = default;
         HostAllocator(const This&) = default;
@@ -38,14 +43,15 @@ namespace Physica {
         /* Operators */
         This& operator=(const This&) noexcept = default;
         This& operator=(This&&) noexcept = default;
+        [[nodiscard]] constexpr bool operator==(const This&) const noexcept { return true; }
         /* Operations */
         [[nodiscard, gnu::returns_nonnull]] constexpr static T* allocate(size_t n) noexcept;
         constexpr static void deallocate(T* p, size_t n) noexcept;
         [[nodiscard, gnu::returns_nonnull]] constexpr static T* reallocate(T* p, size_t new_size, size_t old_size) noexcept;
     };
 
-    template<class T, size_t Align>
-    constexpr T* HostAllocator<T, Align>::allocate(size_t n) noexcept {
+    template<class T, size_t Alignment>
+    constexpr T* HostAllocator<T, Alignment>::allocate(size_t n) noexcept {
         if consteval {
             return std::allocator<T>().allocate(n);
         }
@@ -53,7 +59,7 @@ namespace Physica {
             size_t size = ckd_mul(n, sizeof(T));
             void* p{};
             if constexpr (OverAlign)
-                p = BuiltinNewDelete<>::operator new(size, std::align_val_t(Align));
+                p = BuiltinNewDelete<>::operator new(size, std::align_val_t(Alignment));
             else
                 p = BuiltinNewDelete<>::operator new(size);
             assert(p != nullptr); // null return value is rare in reality
@@ -61,24 +67,24 @@ namespace Physica {
         }
     }
 
-    template<class T, size_t Align>
-    constexpr void HostAllocator<T, Align>::deallocate(T* p, size_t n) noexcept {
+    template<class T, size_t Alignment>
+    constexpr void HostAllocator<T, Alignment>::deallocate(T* p, size_t n) noexcept {
         if consteval {
             if (p != nullptr)
                 std::allocator<T>().deallocate(p, n);
         }
         else {
             if constexpr (OverAlign)
-                BuiltinNewDelete<>::operator delete(p, std::align_val_t(Align));
+                BuiltinNewDelete<>::operator delete(p, std::align_val_t(Alignment));
             else
                 BuiltinNewDelete<>::operator delete(p);
         }
     }
 
-    template<class T, size_t Align>
-    constexpr T* HostAllocator<T, Align>::reallocate(T* p, size_t new_size, size_t old_size) noexcept {
+    template<class T, size_t Alignment>
+    constexpr T* HostAllocator<T, Alignment>::reallocate(T* p, size_t new_size, size_t old_size) noexcept {
         if constexpr (HasMimalloc())
-            return static_cast<T*>(Internal::reallocate_mimalloc(p, ckd_mul(new_size, sizeof(T)), old_size * sizeof(T), OverAlign ? Align : 0));
+            return static_cast<T*>(Internal::reallocate_mimalloc(p, ckd_mul(new_size, sizeof(T)), old_size * sizeof(T), OverAlign ? Alignment : 0));
         else {
             assert(new_size > 0 && "[Error]: Reject bad pattern");
             assert(p != nullptr || old_size == 0); // According to [1], the behavior is well defined now
@@ -94,58 +100,4 @@ namespace Physica {
             return new_p;
         }
     }
-}
-
-namespace std {
-    template<class T, size_t Align_>
-    struct allocator_traits<Physica::HostAllocator<T, Align_>> {
-    public:
-        using allocator_type = Physica::HostAllocator<T, Align_>;
-        using value_type = T;
-        using pointer = T*;
-        using const_pointer = const T*;
-        using void_pointer = void*;
-        using const_void_pointer = const void*;
-        using lvalue_reference = T&;
-        using const_lvalue_reference = const T&;
-        using rvalue_reference = T&&;
-        using size_type = std::size_t;
-        using difference_type = std::ptrdiff_t;
-        using propagate_on_container_copy_assignment = std::false_type;
-        using propagate_on_container_move_assignment = std::false_type;
-        using propagate_on_container_swap = std::false_type;
-        using is_always_equal = std::is_empty<allocator_type>::type;
-        template<class U>
-        using rebind_alloc = Physica::HostAllocator<U, Align_>;
-        template<class U>
-        using rebind_traits = std::allocator_traits<rebind_alloc<U>>;
-
-        constexpr static size_t Align = Align_;
-        constexpr static bool isPageLocked = false;
-    public:
-        [[nodiscard]] constexpr static pointer allocate(allocator_type& a, size_type n) {
-            return a.allocate(n);
-        }
-
-        constexpr static void deallocate(allocator_type& a, pointer p, size_type n) {
-            a.deallocate(p, n);
-        }
-
-        constexpr static void construct(allocator_type&, T* p, auto&&... args) noexcept(std::is_nothrow_constructible<T, decltype(args)...>::value) {
-            std::construct_at(p, std::forward<decltype(args)>(args)...);
-        }
-
-        constexpr static void destroy(allocator_type&, T* p) {
-            std::destroy_at(p);
-        }
-
-        constexpr static size_type max_size(const allocator_type&) noexcept {
-            return std::numeric_limits<size_type>::max() / sizeof(value_type);
-        }
-
-        static allocator_type select_on_container_copy_construction(const allocator_type& a) {
-            allocator_type result = a;
-            return result;
-        }
-    };
 }

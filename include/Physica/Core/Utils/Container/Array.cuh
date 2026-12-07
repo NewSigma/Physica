@@ -63,16 +63,15 @@ namespace Physica {
         using host_obj = Array<T, Dynamic, Allocator>;
         using This = device_obj<host_obj>;
         using Base = ArrayMixin<device_obj<host_obj>, DeviceAllocator<T>>;
-        constexpr static size_t Align = std::allocator_traits<Allocator>::Align;
+        constexpr static size_t Align = Allocator::Align;
     public:
         constexpr static bool IsTrivial = std::is_trivially_copyable<T>::value;
         using typename Base::allocator_type;
         using typename Base::value_type;
         using typename Base::pointer;
         using typename Base::const_pointer;
-        using typename Base::lvalue_reference;
-        using typename Base::const_lvalue_reference;
-        using typename Base::rvalue_reference;
+        using typename Base::reference;
+        using typename Base::const_reference;
     private:
         pointer d_data = nullptr;
         size_t length = 0;
@@ -87,8 +86,8 @@ namespace Physica {
         __host__ __device__ ~device_obj();
         /* Operators */
         This& operator=(device_obj obj) noexcept { swap(obj); return *this; }
-        [[nodiscard]] __device__ lvalue_reference operator[](size_t index) { return Base::operator[](index); }
-        [[nodiscard]] __device__ const_lvalue_reference operator[](size_t index) const { return Base::operator[](index); }
+        [[nodiscard]] __device__ reference operator[](size_t index) { return Base::operator[](index); }
+        [[nodiscard]] __device__ const_reference operator[](size_t index) const { return Base::operator[](index); }
         /* Operations */
         __device__ constexpr auto begin(this auto&&) noexcept;
         __device__ constexpr auto end(this auto&&) noexcept;
@@ -170,7 +169,7 @@ namespace Physica {
                 }
                 else {
                     for (size_t i = 0; i < getLength(); ++i)
-                        std::allocator_traits<allocator_type>::destroy(alloc, Base::data_ptr(i));
+                        alloc.destroy(Base::data_ptr(i));
                 }
             }
         }
