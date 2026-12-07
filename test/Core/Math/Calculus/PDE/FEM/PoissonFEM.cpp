@@ -18,14 +18,14 @@ constexpr double error = 1E-4;
 
 namespace {
     T theory_solution(Vector2D<T> p) {
-        constexpr double factor = -8 * width * width / (M_PI * M_PI * M_PI);
+        constexpr double factor = -8 * width * width / (MathConst<T>::pi * MathConst<T>::pi * MathConst<T>::pi).toMachine();
         const T b_2 = height * 0.5;
         const T rep_a = 1 / width;
         T result = 0;
         unsigned int k = 1;
         T temp = std::numeric_limits<T>::max();
         while (abs(temp) > error) {
-            const T phase = k * M_PI;
+            const T phase = T(k) * MathConst<T>::pi;
             temp = cosh(phase * (p[1] - b_2) * rep_a) / (cosh(phase * b_2 * rep_a) * (k * k * k)) * sin(phase * p[0] * rep_a);
             k += 2;
             result += temp;

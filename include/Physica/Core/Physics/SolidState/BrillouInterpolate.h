@@ -77,7 +77,7 @@ namespace Physica {
             Tr phase(0);
             for (size_t dim = 0; dim < Dim; ++dim)
                 phase += Tr(index[dim]) * kPoint[dim];
-            phase *= Tr(2 * M_PI);
+            phase *= Tr(2) * MathConst<Tr>::pi;
             const auto factor = cos(phase);
 
             if constexpr (!isComplex) {
@@ -253,7 +253,7 @@ namespace Physica {
                     Tr phase(0);
                     for (size_t i = 0; i < Dim; ++i)
                         phase += Tr(index[i] * kIndex[i]) / Tr(dataDim[i]);
-                    phase *= Tr(2 * M_PI);
+                    phase *= Tr(2) * MathConst<Tr>::pi;
                     const auto factor = cos(phase);
                     elem += coeff * factor;
                 });

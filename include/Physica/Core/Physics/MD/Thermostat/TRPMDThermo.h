@@ -64,7 +64,7 @@ namespace Physica {
                 fft.getRSpace().template random_normal<R>();
                 FFT<T, 1>::transform(ringPolymer.getFFT(), fft);
                 for (size_t j = 1; j < buffer.getCol(); ++j) {
-                    const T phase = M_PI * j / numReplica;
+                    const T phase = MathConst<T>::pi * j / numReplica;
                     const T viscosityY = sin(phase) * omegaW;
                     Langevin<T, Dim>::langevinImpl(buffer[0, j], deltaT, viscosityY, factor, fft.getKSpace()[j]);
                 }

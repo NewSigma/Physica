@@ -398,7 +398,7 @@ namespace Physica {
         for (size_t i = 0; i < unitCellDOF; ++i)
             result[i] = eigenvalues[i].isNegative() ? -1 : 1;
         result = hadamard(result, sqrt(abs(eigenvalues)));
-        result *= T(1 / (2 * M_PI));
+        result *= T(1) / (T(2) * MathConst<T>::pi);
         return result;
     }
 

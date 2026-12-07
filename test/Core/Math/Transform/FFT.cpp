@@ -67,8 +67,8 @@ namespace {
         VectorND<dfloat> data(N);
         for (size_t i = 0; i < N; ++i) {
             const T x = T(i) * 0.01;
-            values[i] = sin(T(2 * M_PI * freq1) * x) + sin(T(2 * M_PI * freq2) * x) * 2;
-            grads[i] = cos(T(2 * M_PI * freq1) * x) * 2 + cos(T(2 * M_PI * freq2) * x);
+            values[i] = sin(T(2) * MathConst<T>::pi * freq1 * x) + sin(T(2) * MathConst<T>::pi * freq2 * x) * 2;
+            grads[i] = cos(T(2) * MathConst<T>::pi * freq1 * x) * 2 + cos(T(2) * MathConst<T>::pi * freq2 * x);
             data[i] = dfloat(values[i], grads[i]);
         }
         VectorND<dcfloat> answer{};
@@ -116,7 +116,7 @@ int main() {
             const VectorND<T> v_x = VectorND<T>::linspace(T(0), T(t_max), N + 1);
             for (size_t i = 0; i < N; ++i) {
                 const auto& x = v_x[i];
-                data[i] = sin(T(2 * M_PI * freq1) * x) + sin(T(2 * M_PI * freq2) * x) * 2;
+                data[i] = sin(T(2) * MathConst<T>::pi * freq1 * x) + sin(T(2) * MathConst<T>::pi * freq2 * x) * 2;
             }
         }
         FFT<T> fft(data, FFTW::Measure);
@@ -128,7 +128,7 @@ int main() {
             expect(scalarNear(energyR, energyK, 1E-15));
         }
         /* Test freq */ {
-            const double deltaFreq = double(fft.getKSpaceDelta(T(t_max / N))) / (2 * M_PI);
+            const double deltaFreq = double(fft.getKSpaceDelta(T(t_max / N)) / (T(2) * MathConst<T>::pi));
             const T freq1_power = intense[size_t(freq1 / deltaFreq)];
             const T freq2_power = intense[size_t(freq2 / deltaFreq)];
             expect(scalarNear(freq2_power / freq1_power, T(2), 1E-14));
@@ -154,7 +154,7 @@ int main() {
             const VectorND<T> v_x = VectorND<T>::linspace(T(0), T(t_max), N + 1);
             for (size_t i = 0; i < N; ++i) {
                 const auto& x = v_x[i];
-                data[i] = sin(T(2 * M_PI * freq1) * x) + sin(T(2 * M_PI * freq2) * x) * 2;
+                data[i] = sin(T(2) * MathConst<T>::pi * freq1 * x) + sin(T(2) * MathConst<T>::pi * freq2 * x) * 2;
             }
         }
         FFT<Tc> fft(data, FFTW::Estimate);

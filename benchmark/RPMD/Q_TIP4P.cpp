@@ -28,8 +28,8 @@ constexpr double massMoleculeInSI = PhyConst<SI>::atomMass(1) * 2 + PhyConst<SI>
 
 namespace {
     Vector3D<T> randomVector() {
-        const T theta(T::random_uniform<RandomSource>() * M_PI);
-        const T phi(T::random_uniform<RandomSource>() * M_PI * 2);
+        const T theta(T::random_uniform<RandomSource>() * MathConst<T>::pi);
+        const T phi(T::random_uniform<RandomSource>() * MathConst<T>::pi * 2);
         Vector3D<T> result{cos(phi) * sin(theta), sin(phi) * sin(theta), cos(theta)};
         result *= T(ForceModel::equalR);
         return result;

@@ -96,14 +96,14 @@ namespace Physica {
 
     template<Scalar T>
     T PhononDOS<T>::calcDiffCapacityCv(T omegaW, T temperatureT) {
-        const T freq = omegaW * T(1 / (2 * M_PI));
+        const T freq = omegaW * T(1) / (T(2) * MathConst<T>::pi);
         const T x = omegaW / temperatureT * 0.5;
         return calcDOS(freq) * square(x / sinh(x));
     }
 
     template<Scalar T>
     T PhononDOS<T>::calcDiffHelmholtzF(T omegaW, T temperatureT) {
-        const T freq = omegaW * T(1 / (2 * M_PI));
+        const T freq = omegaW * T(1) / (T(2) * MathConst<T>::pi);
         const T dos = calcDOS(freq);
         const T zeroPointE = omegaW * 0.5;
         const T helmholtz1 = temperatureT * ln(-expm1(-omegaW / temperatureT));
@@ -112,7 +112,7 @@ namespace Physica {
 
     template<Scalar T>
     T PhononDOS<T>::calcDiffEntropyS(T omegaW, T temperatureT) {
-        const T freq = omegaW * T(1 / (2 * M_PI));
+        const T freq = omegaW * T(1) / (T(2) * MathConst<T>::pi);
         const T dos = calcDOS(freq);
         const T x = omegaW / temperatureT;
         const T temp = expm1(x);

@@ -140,7 +140,7 @@ namespace Physica {
         inv_volume = reciprocal(volume);
 
         const T averageCellSize = cbrt(T(volume));
-        const T estimate = sqrt(cbrt(T(getNumParticle())) * T(M_PI)) / averageCellSize;
+        const T estimate = sqrt(cbrt(T(getNumParticle())) * MathConst<T>::pi) / averageCellSize;
         setIntegralLimit(estimate);
     }
 
@@ -150,7 +150,7 @@ namespace Physica {
         const T heightX_2Pi = reciprocal(hostRepLatt.row(0).norm());
         const T heightY_2Pi = reciprocal(hostRepLatt.row(1).norm());
         const T heightZ_2Pi = reciprocal(hostRepLatt.row(2).norm());
-        constexpr double factor1 = 2 * M_PI * (1 - std::numeric_limits<T>::epsilon()); //To avoid rSpaceCutoff larger than max value
+        constexpr double factor1 = 2 * MathConst<T>::pi.toMachine() * (1 - std::numeric_limits<T>::epsilon()); // To avoid rSpaceCutoff larger than max value
         const T maxRSpaceCutoff = std::min(heightX_2Pi, std::min(heightY_2Pi, heightZ_2Pi)) * Tv(factor1);
         const T minLimit = T(SumPrec) / maxRSpaceCutoff;
         integralLimit = std::max(integralLimit_, minLimit).value();
@@ -164,12 +164,12 @@ namespace Physica {
 
     template<Scalar T, bool IsSmallCell>
     T device_obj<RSpaceEwald<T, IsSmallCell>>::calcSelfE() const {
-        return square(charges.toHost()).sum() * integralLimit / sqrt(Tv(M_PI));
+        return square(charges.toHost()).sum() * integralLimit / sqrt(MathConst<Tv>::pi);
     }
 
     template<Scalar T, bool IsSmallCell>
     T device_obj<RSpaceEwald<T, IsSmallCell>>::calcGammaPointE() const {
-        return square(charges.toHost().sum()) * Tv(-M_PI) / (Tv(2) * square(integralLimit)) * inv_volume;
+        return square(charges.toHost().sum()) * -MathConst<Tv>::pi / (Tv(2) * square(integralLimit)) * inv_volume;
     }
     /**
      * Optimize: make use of x1, x2, x3 are equal distance

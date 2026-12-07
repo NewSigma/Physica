@@ -113,7 +113,7 @@ namespace Physica {
         const uint64_t numToParticle = sumToParticle();
         for (size_t i = 0; i < numStep; ++i) {
             const T temp = (stepSize * stepSize * stepSize) * ((i + 2) * (i + 2) * (i + 2) - (i + 1) * (i + 1) * (i + 1));
-            const T numParticleIdealGas = T(4.0 / 3 * M_PI) * temp / cellVolume * numToParticle;
+            const T numParticleIdealGas = T(4.0 / 3) * MathConst<T>::pi * temp / cellVolume * numToParticle;
             const T factor = reciprocal(numParticleIdealGas * (numFromParticle * numSample));
             rdf[i] = factor * particleBucket[i];
         }

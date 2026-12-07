@@ -217,8 +217,7 @@ namespace Physica {
         using T = Real<Prec>;
         constexpr double xmin = 2;
         constexpr double half = 0.5;
-        constexpr double pi_trivial = M_PI;
-        const T pi = T(pi_trivial);
+        const T pi = MathConst<T>::pi;
         const T epsilon = std::numeric_limits<T>::epsilon();
         const T fpmin = T(std::numeric_limits<T>::min()) / epsilon;
         assert(!n.isNegative() && x.isPositive());
@@ -287,7 +286,7 @@ namespace Physica {
             const T factor2 = abs(e) < epsilon ? T(1) : sinh(e) / e;
             T gamma1, gamma2, gamma_plus, gamma_minus;
             Internal::besselChebyshevHelper(mu, gamma1, gamma2, gamma_plus, gamma_minus);
-            T ff = T(2 / pi_trivial) * factor * fma(gamma1, cosh(e), gamma2 * factor2 * d);
+            T ff = (T(2) / pi) * factor * fma(gamma1, cosh(e), gamma2 * factor2 * d);
             e = exp(e);
             T p = e / (gamma_plus * pi);
             T q = reciprocal(e * pi * gamma_minus);

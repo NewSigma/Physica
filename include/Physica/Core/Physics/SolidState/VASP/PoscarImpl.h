@@ -150,7 +150,7 @@ namespace Physica {
 
         const bool allAngleSame = angle_equal_list[0] && angle_equal_list[1];
         if (allAngleSame) {
-            if (scalarNear(angle_list[0], T(M_PI_2), precision)) {
+            if (scalarNear(angle_list[0], MathConst<T>::pi / T(2), precision)) {
                 const unsigned int sameNormCount = norm_equal_list[0] + norm_equal_list[1] + norm_equal_list[2];
                 [[maybe_unused]] const bool compareTransitive = sameNormCount != 2;
                 assert(compareTransitive);
@@ -164,8 +164,8 @@ namespace Physica {
         }
         for (int i = 0; i < 3; ++i) {
             if (angle_equal_list[i]) {
-                if (scalarNear(angle_list[i], T(M_PI_2), precision)) {
-                    if (scalarNear(angle_list[(i + 2) % 3], T(M_PI * 2 / 3), precision))
+                if (scalarNear(angle_list[i], MathConst<T>::pi / T(2), precision)) {
+                    if (scalarNear(angle_list[(i + 2) % 3], MathConst<T>::pi * T(2) / T(3), precision))
                         return Hexagonal;
                     return Monoclinic;
                 }

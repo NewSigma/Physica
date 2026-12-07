@@ -139,7 +139,7 @@ namespace {
         const Matrix3D rotation({0.707106781, -0.707106781, 0, 0.707106781, 0.707106781, 0, 0, 0, 1});
         HarmonicRotator<MatrixType> rotator(rotation);
 
-        constexpr double alpha = M_PI / 4.0;
+        constexpr double alpha = MathConst<T>::pi.toMachine() / 4.0;
         /* order 1 */ {
             const Matrix3D answer({cos(alpha), 0, sin(alpha),
                                 0, 1, 0,

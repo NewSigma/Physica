@@ -172,7 +172,7 @@ namespace Physica {
                                       const Vector3D<T>& corePos) {
         const T alpha_sum = base1.alpha + base2.alpha;
         const T inv_alpha_sum = reciprocal(alpha_sum);
-        const T factor = T(2) * T(M_PI) / alpha_sum;
+        const T factor = T(2) * MathConst<T>::pi / alpha_sum;
         const T temp1 = base1.alpha * inv_alpha_sum;
         const T temp2 = T(1) - temp1;
         const T factor2 = exp(-temp1 * base2.alpha * (base1.center - base2.center).squaredNorm());
@@ -204,7 +204,7 @@ namespace Physica {
         const T alpha_sum1 = base1.alpha + base3.alpha;
         const T alpha_sum2 = base2.alpha + base4.alpha;
 
-        const T factor = T(2) * square(T(M_PI)) * sqrt(T(M_PI))
+        const T factor = T(2) * square(MathConst<T>::pi) * sqrt(MathConst<T>::pi)
                        / (alpha_sum1 * alpha_sum2 * sqrt(alpha_sum1 + alpha_sum2));
 
         const T inv_alpha_sum1 = reciprocal(alpha_sum1);
@@ -245,7 +245,7 @@ namespace Physica {
 
     template<Scalar T>
     T GaussBase<T>::squaredNorm() const {
-        const T temp = T(M_PI_2) / alpha;
+        const T temp = MathConst<T>::pi / T(2) / alpha;
         const T factor = temp * sqrt(temp);
         const T numerator = T(doubleFactorial(l != 0 ? (2 * l - 1) : 0UZ))
                           * T(doubleFactorial(m != 0 ? (2 * m - 1) : 0UZ))

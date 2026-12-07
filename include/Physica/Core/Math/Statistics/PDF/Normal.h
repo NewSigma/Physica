@@ -33,14 +33,14 @@ namespace Physica {
     template<Scalar T>
     T Normal<T>::operator()(const T& x) const {
         const T repDevia = reciprocal(repDevia);
-        const T factor = repDevia / sqrt(T(2 * M_PI));
+        const T factor = repDevia / sqrt(T(2) * MathConst<T>::pi);
         return exp(square((x - mean) * repDevia) * T(-0.5)) * factor;
     }
 
     template<Scalar T>
     VectorND<T> Normal<T>::operator()(const Vector auto& x) const {
         const T repDevia = reciprocal(deviation);
-        const T factor = repDevia / sqrt(T(2 * M_PI));
+        const T factor = repDevia / sqrt(T(2) * MathConst<T>::pi);
         return exp(square((x - mean) * repDevia) * T(-0.5)) * factor;
     }
 

@@ -83,7 +83,7 @@ namespace Physica {
         else if constexpr (Type == BaroType::XY) {
             result[0, 0] = T::template random_normal<R>();
             result[1, 1] = T::template random_normal<R>();
-            result[0, 1] = result[1, 0] = T::template random_normal<R>() * T(M_SQRT1_2);
+            result[0, 1] = result[1, 0] = T::template random_normal<R>() * MathConst<T>::sqrt2 / T(2);
             auto corner = result.topLeftCorner(2);
             corner *= diffuseFactor;
         }

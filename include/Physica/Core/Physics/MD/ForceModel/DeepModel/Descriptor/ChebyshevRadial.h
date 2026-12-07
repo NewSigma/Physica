@@ -119,7 +119,7 @@ namespace Physica {
     template<Scalar T, bool IsSmallCell>
     T ChebyshevRadial<T, IsSmallCell>::cutoff_functor(T normalR) noexcept {
         assert(normalR.isPositive() && (normalR <= T(1)) && "[Error]: Distance out of cutoff");
-        return square(cos(normalR * T(M_PI_2)));
+        return square(cos(normalR * MathConst<T>::pi / T(2)));
     }
 }
 

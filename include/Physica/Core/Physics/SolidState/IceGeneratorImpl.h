@@ -506,8 +506,8 @@ namespace Physica {
     template<Scalar T>
     template<RNG R>
     Vector3D<T> IceGenerator<T>::randUnitVector() {
-        const T theta(T::template random_uniform<R>() * M_PI);
-        const T phi(T::template random_uniform<R>() * M_PI * 2);
+        const T theta(T::template random_uniform<R>() * MathConst<T>::pi);
+        const T phi(T::template random_uniform<R>() * MathConst<T>::pi * 2);
         Vector3D<T> result{cos(phi) * sin(theta), sin(phi) * sin(theta), cos(theta)};
         return result;
     }

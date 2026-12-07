@@ -82,7 +82,7 @@ namespace Physica {
                         buffer[0, 0] *= factor_translational;
                     }
                     for (size_t j = 1; j < buffer.getCol(); ++j) {
-                        const T phase = M_PI * j / numReplica;
+                        const T phase = MathConst<T>::pi * j / numReplica;
                         const T viscosityY = sin(phase) * omegaW;
                         Langevin<T, Dim>::langevinImpl(
                                 buffer[0, j], deltaT, viscosityY, factor, fft.getKSpace()[j]);

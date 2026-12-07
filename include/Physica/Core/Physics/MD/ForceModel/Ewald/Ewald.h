@@ -127,7 +127,7 @@ namespace Physica {
                     kSpaceSum += (square(sum_cos) + square(sum_sin)) / (squaredNorm * exp(squaredNorm * factor));
                 }
             });
-        kSpaceSum *= Tv(4 * M_PI) * Base::getInvVolume();
+        kSpaceSum *= Tv(4) * MathConst<Tv>::pi * Base::getInvVolume();
         kSpaceSum += gammaPointE;
         return kSpaceSum + rSpaceSum - selfE;
     }
@@ -174,7 +174,7 @@ namespace Physica {
                     }
                 }
             });
-        kSpaceSum *= T(8 * M_PI) * Base::getInvVolume(); // 8 Pi because time reversal symmetry
+        kSpaceSum *= T(8) * MathConst<T>::pi * Base::getInvVolume(); // 8 Pi because time reversal symmetry
         return kSpaceSum;
     }
     /**
@@ -231,7 +231,7 @@ namespace Physica {
                     kSpaceVirial += temp;
                 }
             });
-        kSpaceVirial *= T(-M_PI) * square(Base::getInvVolume() / getIntegralLimit());
+        kSpaceVirial *= -MathConst<T>::pi * square(Base::getInvVolume() / getIntegralLimit());
         const T gammaPointP = gammaPointE * Base::getInvVolume();
         for (unsigned int i = 0; i < Dim; ++i)
             kSpaceVirial[i, i] += gammaPointP;
@@ -330,7 +330,7 @@ namespace Physica {
                 }
                 kSpaceSum += temp;
             });
-        kSpaceSum *= Tv(4 * M_PI) * Base::getInvVolume();
+        kSpaceSum *= Tv(4) * MathConst<Tv>::pi * Base::getInvVolume();
         return kSpaceSum;
     }
 

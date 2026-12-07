@@ -33,7 +33,7 @@ namespace {
     T initial(Vector2D<T> pos) {
         constexpr double square_sigma = 1.0 / 9;
         constexpr double square_sigma_2 = 1 / (square_sigma * 2);
-        constexpr double factor = square_sigma_2 / M_PI;
+        constexpr double factor = square_sigma_2 / MathConst<T>::pi.toMachine();
         constexpr double x0 = 5;
         constexpr double p0 = 5;
         const T temp = exp(-(square(pos[0] - x0) + square(pos[1] - p0)) * square_sigma_2);
@@ -42,7 +42,7 @@ namespace {
 
     T theory_stationary(Vector2D<T> pos) {
         const T a = T(gammaY / (diffuseD_ * 2));
-        const T factor = a * std::sqrt(massM) / M_PI;
+        const T factor = a * std::sqrt(massM) / MathConst<T>::pi;
         return exp(-a * (square(pos[0]) * massM + square(pos[1]))) * factor;
     }
 }

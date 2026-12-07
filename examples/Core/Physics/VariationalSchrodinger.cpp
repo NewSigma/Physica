@@ -36,7 +36,7 @@ namespace {
             std::ranges::sort(energy);
 
             for (size_t i = 0; i < NumBasis; ++i) {
-                const double temp = double(i + 1) * M_PI;
+                const double temp = double(i + 1) * MathConst<T>::pi.toMachine();
                 std::cout << '\t' << energy[i] << "\t\t" << (temp * temp * 0.25) << '\n';
             }
 
@@ -108,7 +108,7 @@ namespace {
             DenseVector<T, SampleCount> y{};
             const T step = T(2) / T(SampleCount);
             T temp = -T(1);
-            const T factor = square(T(n) * T(M_PI * 0.25));
+            const T factor = square(T(n) * MathConst<T>::pi * T(0.25));
             if (n % 2U == 0) {
                 for (size_t i = 0; i < SampleCount; ++i) {
                     x[i] = temp;
@@ -164,8 +164,8 @@ namespace {
             return MatrixType::generate([](size_t i, size_t j) {
                 const T sum = T(BasisCoeff[i] + BasisCoeff[j]);
                 const T pro = T(BasisCoeff[i] * BasisCoeff[j]);
-                const T kinetic = T(3) * pro * sqrt(T(M_PI) / sum) * T(M_PI) / square(sum);
-                const T coulomb = T(-2) * T(M_PI) / sum;
+                const T kinetic = T(3) * pro * sqrt(MathConst<T>::pi / sum) * MathConst<T>::pi / square(sum);
+                const T coulomb = T(-2) * MathConst<T>::pi / sum;
                 return kinetic + coulomb;
             }, NumBasis, NumBasis);
         }
@@ -173,7 +173,7 @@ namespace {
         static MatrixType getOverlapMatrix() {
             return MatrixType::generate([](size_t i, size_t j) {
                 const T sum = T(BasisCoeff[i] + BasisCoeff[j]);
-                const T temp = T(M_PI) / sum;
+                const T temp = MathConst<T>::pi / sum;
                 return temp * sqrt(temp);
             }, NumBasis, NumBasis);
         }
@@ -208,7 +208,7 @@ namespace {
             T temp = T(0);
             for (size_t i = 0; i < SampleCount; ++i) {
                 x[i] = temp;
-                y[i] = exp(-temp) / sqrt(T(M_PI)); // The wave function in [1] is not normalized
+                y[i] = exp(-temp) / sqrt(MathConst<T>::pi); // The wave function in [1] is not normalized
                 temp += step;
             }
             auto& spline = plot.spline(x, y);
@@ -268,7 +268,7 @@ namespace {
         static MatrixType getOverlapMatrix() {
             return MatrixType::generate([](size_t i, size_t j) {
                 const T sum = T(BasisCoeff[i] + BasisCoeff[j]);
-                const T temp = T(M_PI) / sum;
+                const T temp = MathConst<T>::pi / sum;
                 return temp * sqrt(temp);
             }, NumBasis, NumBasis);
         }
@@ -276,8 +276,8 @@ namespace {
         static T calcValueH(size_t p, size_t r) {
             const T sum = T(BasisCoeff[p] + BasisCoeff[r]);
             const T pro = T(BasisCoeff[p] * BasisCoeff[r]);
-            const T kinetic = T(3) * pro * sqrt(T(M_PI) / sum) * T(M_PI) / square(sum);
-            const T coulomb1 = T(-4 * M_PI) / sum;
+            const T kinetic = T(3) * pro * sqrt(MathConst<T>::pi / sum) * MathConst<T>::pi / square(sum);
+            const T coulomb1 = T(-4) * MathConst<T>::pi / sum;
             return kinetic + coulomb1;
         }
 
@@ -285,7 +285,7 @@ namespace {
             const T sum = T(BasisCoeff[p] + BasisCoeff[q]);
             const T sum1 = T(BasisCoeff[r] + BasisCoeff[s]);
             const T demoninator = sum * sum1 * sqrt(sum + sum1);
-            const T numerator = T(2) * sqrt(T(M_PI)) * square(T(M_PI));
+            const T numerator = T(2) * sqrt(MathConst<T>::pi) * square(MathConst<T>::pi);
             return numerator / demoninator;
         }
 

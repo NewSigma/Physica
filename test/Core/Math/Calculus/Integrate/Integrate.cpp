@@ -14,7 +14,7 @@ using T = float64;
 int main() {
     {
         auto simpleFn = [](T x) static noexcept -> T {
-            return T(M_PI_2) * x * sin(T(M_PI) * x);
+            return MathConst<T>::pi / T(2) * x * sin(MathConst<T>::pi * x);
         };
 
         IntegrateRange<T, 1> range({-1}, {1});

@@ -33,7 +33,7 @@ struct ProgramArgs {
             , r_max(r_max_)
             , energy(energy_)
             , radialNum(radialNum_) {
-        wave_length = sqrt(T(2) / (T(reducedMass) * energy * PhyConst<SI>::unitCharge * 1E-3)) * T(M_PI * PhyConst<SI>::reducedPlanck * 1E10); //1E10 for conversion from meter to angstrom
+        wave_length = sqrt(T(2) / (T(reducedMass) * energy * PhyConst<SI>::unitCharge * 1E-3)) * T(MathConst<T>::pi * PhyConst<SI>::reducedPlanck * 1E10); // 1E10 for conversion from meter to angstrom
     }
 };
 
@@ -60,7 +60,7 @@ std::unique_ptr<ODE> solveEqu(const ProgramArgs& args) {
 }
 
 T calcPhase(const ProgramArgs& args, const VectorND<T>& h, const VectorND<T>& wave) {
-    const T wave_vector = T(2 * M_PI) / args.wave_length;
+    const T wave_vector = T(2) * MathConst<T>::pi / args.wave_length;
     const size_t length = h.getLength();
     assert(length == wave.getLength());
     T r1, r2, wave1 = 1, wave2;
@@ -88,7 +88,7 @@ T calcPhase(const ProgramArgs& args, const VectorND<T>& h, const VectorND<T>& wa
 T calcCrossSection(double energy) {
     const double reducedMass = MassKr / (MassKr + 1) * PhyConst<SI>::protonMass;
     ProgramArgs args(5.9, 3.57, reducedMass, 5 * 3.57, energy, 0);
-    const T l_max = T(2 * M_PI) * args.r_max / args.wave_length;
+    const T l_max = T(2) * MathConst<T>::pi * args.r_max / args.wave_length;
     T crossSection = 0;
 
     for (; args.radialNum < l_max; args.radialNum += T(1)) {

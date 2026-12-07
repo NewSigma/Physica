@@ -21,7 +21,7 @@ set_target_properties(PhysicaCore PROPERTIES
     SOVERSION ${PROJECT_VERSION_MAJOR})
 
 if(CMAKE_CXX_COMPILER_ID MATCHES MSVC)
-    target_compile_definitions(PhysicaCore PUBLIC _USE_MATH_DEFINES NOMINMAX)
+    target_compile_definitions(PhysicaCore PUBLIC NOMINMAX)
 endif()
 
 target_include_directories(PhysicaCore PUBLIC

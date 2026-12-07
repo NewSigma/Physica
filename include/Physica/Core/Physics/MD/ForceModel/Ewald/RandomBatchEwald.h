@@ -132,14 +132,14 @@ namespace Physica {
                 force_i[2] += temp * waveG[2];
             }
         }
-        kSpaceSum *= T(4 * M_PI) * Base::getInvVolume() * sumGauss / T(batchSize);
+        kSpaceSum *= T(4) * MathConst<T>::pi * Base::getInvVolume() * sumGauss / T(batchSize);
         return kSpaceSum;
     }
 
     template<Scalar T, RNG R>
     T RandomBatchEwald<T, R>::calcDefaultIntegralLimit() const {
         const T averageCellSize = cbrt(Base::getVolume());
-        const T result = cbrt(T(getNumParticle())) * T(M_PI * 0.5) / averageCellSize; // Constant estimated from results of [1]
+        const T result = cbrt(T(getNumParticle())) * MathConst<T>::pi * T(0.5) / averageCellSize; // Constant estimated from results of [1]
         return result;
     }
 
@@ -191,7 +191,7 @@ namespace Physica {
             const auto& repLattice = Base::getRepLattice();
             const auto lattVec = repLattice.row(i);
             const T deviation = sqrt(T(2) * square(Base::getIntegralLimit() / lattVec.squaredNorm()));
-            const T factor = reciprocal(deviation * M_SQRT2);
+            const T factor = reciprocal(deviation * MathConst<T>::sqrt2);
             const T propAtZero = erf(T(0.5) * factor);
             int sample = 0;
             T prop_last = reciprocal(propAtZero);

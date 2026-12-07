@@ -44,7 +44,7 @@ namespace Physica {
         [[nodiscard]] size_t getDataLength() const noexcept { return dipoleCorr.getLength(); }
         [[nodiscard]] T getDeltaT() const noexcept { return filter.getDelta(); }
         [[nodiscard]] T getDeltaOmegaW() const noexcept { return fft.getKSpaceDelta(getDeltaT()); }
-        [[nodiscard]] T getDeltaWaveNum() const noexcept { return getDeltaOmegaW() / T(2 * M_PI * PhyConst<AU>::speedOfLight); }
+        [[nodiscard]] T getDeltaWaveNum() const noexcept { return getDeltaOmegaW() / (T(2) * MathConst<T>::pi * PhyConst<AU>::speedOfLight); }
     };
 
     template<Scalar T>
@@ -71,7 +71,7 @@ namespace Physica {
         rSpace = dipoleCorr;
         {
             for (size_t i = 0; i < rSpace.getLength(); ++i) {
-                T hann = cos(T(M_PI * i / (rSpace.getLength() - 1))) * 0.5 + 0.5;
+                T hann = cos(MathConst<T>::pi * i / (rSpace.getLength() - 1)) * 0.5 + 0.5;
                 rSpace[i] *= hann;
             }
             rSpace[0] *= T(0.5);

@@ -16,7 +16,7 @@ namespace Physica {
         SI,
         AU,
         ESU,
-        QE
+        QE,
     };
 
     template<UnitSystem unitSystem = SI> class PhyConst;
@@ -65,8 +65,8 @@ namespace Physica {
                 "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar",
                 "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ga", "Ge", "As", "Se", "Br", "Kr"};
 
-        [[nodiscard]] constexpr static double degreeToRadian(double degree) { return degree / 180 * M_PI; }
-        [[nodiscard]] constexpr static double radianToDegree(double radian) { return radian / M_PI * 180; }
+        [[nodiscard]] constexpr static double degreeToRadian(double degree) { return degree / 180 * std::numbers::pi; }
+        [[nodiscard]] constexpr static double radianToDegree(double radian) { return radian / std::numbers::pi * 180; }
         [[nodiscard]] constexpr static double atomMass(int atomicNum) {
             assert(0 <= atomicNum && atomicNum < static_cast<int>(relativeAtomMass.size()));
             return relativeAtomMass[atomicNum] * atomicMassConst;
@@ -93,7 +93,7 @@ namespace Physica {
         constexpr static double pressInGPa = hartreeInJoule / (PhyConst<SI>::bohrRadius * PhyConst<SI>::bohrRadius * PhyConst<SI>::bohrRadius) * 1E-9;
     public:
         /* Universal */
-        constexpr static double planck = M_PI * 2;
+        constexpr static double planck = std::numbers::pi * 2;
         constexpr static double reducedPlanck = 1;
         constexpr static double speedOfLight = PhyConst<SI>::speedOfLight / PhyConst<SI>::bohrRadius * timeInSecond;
         constexpr static double vacuumDielectric = (PhyConst<SI>::vacuumDielectric * PhyConst<SI>::bohrRadius) / (jouleInHartree * PhyConst<SI>::unitCharge * PhyConst<SI>::unitCharge);
@@ -124,7 +124,7 @@ namespace Physica {
 
     template<>
     class PhyConst<ESU> {
-        constexpr static double esuToCoulombFactor = 3.335640951084828E-10; // std::sqrt(PhyConst<SI>::vacuumDielectric * 4 * M_PI * 10E-9);
+        constexpr static double esuToCoulombFactor = 3.335640951084828E-10; // std::sqrt(PhyConst<SI>::vacuumDielectric * 4 * std::numbers::pi * 10E-9);
     public:
         constexpr static double unitCharge = PhyConst<SI>::unitCharge / esuToCoulombFactor;
     private:
@@ -138,7 +138,7 @@ namespace Physica {
     template<>
     class PhyConst<QE> {
     public:
-        constexpr static double planck = M_PI * 4;
+        constexpr static double planck = std::numbers::pi * 4;
         constexpr static double reducedPlanck = 2;
     };
 }

@@ -223,7 +223,7 @@ namespace Physica {
         }
         const std::unordered_set<uint16_t> species = cell.getSpecies();
         const auto strucFactorGrids = makeStructureFactor();
-        const T factor1 = T(-4 * M_PI * PhyConst<AU>::unitCharge * PhyConst<AU>::unitCharge) / cell.getVolume();
+        const T factor1 = T(-4) * MathConst<T>::pi * PhyConst<AU>::unitCharge * PhyConst<AU>::unitCharge / cell.getVolume();
         size_t i = 0;
         for (uint16_t element : species) {
             const T chargeZ = T(element);

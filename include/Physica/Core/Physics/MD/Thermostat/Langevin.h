@@ -79,7 +79,7 @@ namespace Physica {
                     langevinImpl(buffer[0, 0], deltaT, momentumViscosityY, factor, fft.getKSpace()[0]);
                 }
                 for (size_t j = 1; j < buffer.getCol(); ++j) {
-                    const T phase = M_PI * j / numReplica;
+                    const T phase = MathConst<T>::pi * j / numReplica;
                     const T viscosityY = sin(phase) * omegaW;
                     langevinImpl(buffer[0, j], deltaT, viscosityY, factor, fft.getKSpace()[j]);
                 }

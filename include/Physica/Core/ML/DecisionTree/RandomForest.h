@@ -224,7 +224,7 @@ namespace Physica {
         auto& gen = R::getInstance();
         /* make randomFeature */ {
             const size_t numAvailableFeature = std::distance(availableFeature.cbegin(), availableFeature.cend());
-            const size_t numRandFeature = double(ln(T(numAvailableFeature)) / M_LN2 + 1.0);
+            const size_t numRandFeature = double(ln(T(numAvailableFeature)) / MathConst<T>::ln2 + 1.0);
             const bool isResultValid = numAvailableFeature > 0;
             const bool shouldRemoveElem = numRandFeature != numAvailableFeature;
             if (isResultValid && shouldRemoveElem) {

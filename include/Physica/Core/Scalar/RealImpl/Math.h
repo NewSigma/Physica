@@ -332,7 +332,7 @@ namespace Physica {
         const T x1 = abs(x);
         if (x1 <= T(Internal::lncosh_threshold<Prec>()))
             return T(0.5) * ln1p(square(sinh(x1)));
-        return x1 + ln1p(exp(-x1 * T(2))) - T(M_LN2);
+        return x1 + ln1p(exp(-x1 * T(2))) - MathConst<T>::ln2;
     }
 
     template<FloatPrec Prec>

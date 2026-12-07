@@ -703,7 +703,7 @@ namespace Physica {
         assert(timeStep_.isPositive());
         timeStep = timeStep_;
         if constexpr (!IsClassical) {
-            const T cycle = Tv(2 * M_PI) / ringPolymer.calcOmegaW(temperatureT);
+            const T cycle = Tv(2) * MathConst<Tv>::pi / ringPolymer.calcOmegaW(temperatureT);
             bool isSmallEnough = timeStep < cycle / Tv(4);
             if (!isSmallEnough)
                 throw std::invalid_argument("[Error]: Time step is too large");

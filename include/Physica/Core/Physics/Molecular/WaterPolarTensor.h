@@ -68,9 +68,9 @@ namespace Physica {
         const T bondLength1 = posOH1.norm();
         const T bondLength2 = posOH2.norm();
         const T bondAngle = arccos(posOH1 * posOH2 / (bondLength1 * bondLength2));
-        const T curvePos1 = (bondLength1 + bondLength2 - T(2 * refBondLength)) * T(M_SQRT1_2);
+        const T curvePos1 = (bondLength1 + bondLength2 - T(2 * refBondLength)) * MathConst<T>::sqrt2 / T(2);
         const T curvePos2 = T(normalLength) * (bondAngle - T(refBondAngle));
-        const T curvePos3 = (bondLength2 - bondLength1) * T(M_SQRT1_2);
+        const T curvePos3 = (bondLength2 - bondLength1) * MathConst<T>::sqrt2 / T(2);
         polarTensor = makePolarTensor(curvePos1, curvePos2, curvePos3);
 
         posOH1 *= reciprocal(bondLength1);

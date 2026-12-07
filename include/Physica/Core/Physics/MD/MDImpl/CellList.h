@@ -294,7 +294,7 @@ namespace Physica {
     template<Scalar T>
     Index3D CellList<T>::makeGridDim(const LatticeMatrix& lattice, T cutoff) {
         const auto repLatt = MDCellType::makeRepLattice(lattice);
-        const T factor = reciprocal(cutoff) * T(2 * M_PI);
+        const T factor = reciprocal(cutoff) * T(2) * MathConst<T>::pi;
         auto dimX = static_cast<size_t>(double(factor * reciprocal(repLatt.row(0).norm())));
         auto dimY = static_cast<size_t>(double(factor * reciprocal(repLatt.row(1).norm())));
         auto dimZ = static_cast<size_t>(double(factor * reciprocal(repLatt.row(2).norm())));

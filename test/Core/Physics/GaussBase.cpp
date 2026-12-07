@@ -28,7 +28,7 @@ namespace {
                             const ScalarType& alpha2,
                             const Vector3D<ScalarType>& v2) {
         const ScalarType alpha_sum = alpha1 + alpha2;
-        const ScalarType temp = ScalarType(M_PI) / alpha_sum;
+        const ScalarType temp = MathConst<ScalarType>::pi / alpha_sum;
         const ScalarType factor = temp * sqrt(temp);
         return factor * exp(-alpha1 * alpha2 / alpha_sum * (v1 - v2).squaredNorm());
     }
@@ -38,7 +38,7 @@ namespace {
                             const ScalarType& alpha2,
                             const Vector3D<ScalarType>& v2) {
         const ScalarType alpha_sum = alpha1 + alpha2;
-        const ScalarType temp = ScalarType(M_PI) / alpha_sum;
+        const ScalarType temp = MathConst<ScalarType>::pi / alpha_sum;
         const ScalarType factor = temp * sqrt(temp);
         const ScalarType temp1 = alpha1 * alpha2 / alpha_sum;
         const ScalarType squaredNorm = (v1 - v2).squaredNorm();
@@ -51,7 +51,7 @@ namespace {
                             const Vector3D<ScalarType>& v2,
                             const Vector3D<ScalarType>& corePos) {
         const ScalarType alpha_sum = alpha1 + alpha2;
-        const ScalarType factor = ScalarType(2 * M_PI) / alpha_sum;
+        const ScalarType factor = ScalarType(2) * MathConst<ScalarType>::pi / alpha_sum;
         const ScalarType temp1 = alpha1 / alpha_sum;
         const ScalarType temp2 = ScalarType(1) - temp1;
         const Vector3D<ScalarType> vector_p = temp1 * v1 + temp2 * v2;
@@ -69,7 +69,7 @@ namespace {
                             const Vector3D<ScalarType>& v4) {
         const ScalarType alpha_sum1 = alpha1 + alpha3;
         const ScalarType alpha_sum2 = alpha2 + alpha4;
-        const ScalarType factor = ScalarType(2 * std::pow(M_PI, 2.5)) / (alpha_sum1 * alpha_sum2 * sqrt(alpha_sum1 + alpha_sum2));
+        const ScalarType factor = ScalarType(2 * std::pow(MathConst<ScalarType>::pi.toMachine(), 2.5)) / (alpha_sum1 * alpha_sum2 * sqrt(alpha_sum1 + alpha_sum2));
         const ScalarType temp1 = alpha1 / alpha_sum1;
         const ScalarType temp2 = ScalarType(1) - temp1;
         const Vector3D<ScalarType> vector_p = temp1 * v1 + temp2 * v3;

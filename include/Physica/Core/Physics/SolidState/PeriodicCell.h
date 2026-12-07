@@ -600,7 +600,7 @@ namespace Physica {
         result.row(0) = cross(latt.row(1), latt.row(2));
         result.row(1) = cross(latt.row(2), latt.row(0));
         result.row(2) = cross(latt.row(0), latt.row(1));
-        const auto factor = Tv(2 * M_PI) / (latt.row(0) * result.row(0));
+        const auto factor = Tv(2) * MathConst<Tv>::pi / (latt.row(0) * result.row(0));
         result *= factor;
         return result;
     }
@@ -624,7 +624,7 @@ namespace Physica {
     template<Scalar T, unsigned int Dim>
     auto PeriodicCell<T, Dim>::estimateRange(const LatticeMatrix& lattice, Tv cutoff) -> SearchRangeType {
         const auto repLatt = makeRepLattice(lattice);
-        const Tv factor = cutoff * Tv(1 / (2 * M_PI));
+        const Tv factor = cutoff * Tv(1) / (Tv(2) * MathConst<Tv>::pi);
         SearchRangeType range{};
         if constexpr (Dim == 1) {
             range[0] = static_cast<ssize_t>(double(factor * repLatt.row(0).norm()) + 1);

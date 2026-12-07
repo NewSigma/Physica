@@ -50,12 +50,12 @@ namespace Physica {
 
     template<Scalar T>
     FFT<T, 1>::Tr FFT<T, 1>::getRSpaceDelta(Tr kSpaceDelta) const noexcept {
-        return Tr(2 * M_PI) / (kSpaceDelta * getRSpaceSize());
+        return Tr(2) * MathConst<Tr>::pi / (kSpaceDelta * getRSpaceSize());
     }
 
     template<Scalar T>
     FFT<T, 1>::Tr FFT<T, 1>::getKSpaceDelta(Tr rSpaceDelta) const noexcept {
-        return Tr(2 * M_PI) / (rSpaceDelta * getRSpaceSize());
+        return Tr(2) * MathConst<Tr>::pi / (rSpaceDelta * getRSpaceSize());
     }
 
     template<Scalar T>
@@ -169,13 +169,13 @@ namespace Physica {
     template<Scalar T, size_t Dim>
     FFT<T, Dim>::Tr FFT<T, Dim>::getRSpaceDelta(
             Tr kSpaceDelta, unsigned int dim) const noexcept{
-        return Tr(2 * M_PI) / (kSpaceDelta * getRSpaceSize()[dim]);
+        return Tr(2) * MathConst<Tr>::pi / (kSpaceDelta * getRSpaceSize()[dim]);
     }
 
     template<Scalar T, size_t Dim>
     FFT<T, Dim>::Tr FFT<T, Dim>::getKSpaceDelta(
             Tr rSpaceDelta, unsigned int dim) const noexcept {
-        return Tr(2 * M_PI) / (rSpaceDelta * getRSpaceSize()[dim]);
+        return Tr(2) * MathConst<Tr>::pi / (rSpaceDelta * getRSpaceSize()[dim]);
     }
 
     template<Scalar T, size_t Dim>

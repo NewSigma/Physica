@@ -28,8 +28,8 @@ constexpr double massMoleculeInSI = PhyConst<SI>::atomMass(1) * 2 + PhyConst<SI>
 
 namespace {
     Vector3D<ScalarType> randomVector() {
-        const ScalarType theta(ScalarType::random_uniform<RandomSource>() * M_PI);
-        const ScalarType phi(ScalarType::random_uniform<RandomSource>() * M_PI * 2);
+        const ScalarType theta(ScalarType::random_uniform<RandomSource>() * MathConst<ScalarType>::pi);
+        const ScalarType phi(ScalarType::random_uniform<RandomSource>() * MathConst<ScalarType>::pi * 2);
         Vector3D<ScalarType> result{cos(phi) * sin(theta), sin(phi) * sin(theta), cos(theta)};
         result *= ScalarType(ForceModel::equalR);
         return result;

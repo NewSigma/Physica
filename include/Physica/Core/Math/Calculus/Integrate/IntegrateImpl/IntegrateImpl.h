@@ -89,7 +89,7 @@ namespace Physica {
 
         const T constant1 = (to - from) >> 1;
         const T constant2 = constant1 + from;
-        const auto& PI_2 = T(M_PI_2);
+        const T PI_2 = MathConst<T>::pi / T(2);
 
         T result = PI_2 * fn(constant2); //Integral value at t = 0
         T t = 0;

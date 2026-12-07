@@ -117,7 +117,7 @@ namespace Physica {
         if (!Overflow.horizontal_or())
             return Pack(0.5) * ln1p(square(sinh(x1)));
 
-        const Pack large = x1 + ln1p(exp(-x1 * Pack(2))) - Pack(M_LN2);
+        const Pack large = x1 + ln1p(exp(-x1 * Pack(2))) - Pack(MathConst<Real<Prec>>::ln2);
         if (Overflow.horizontal_and())
             return large;
 

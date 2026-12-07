@@ -57,12 +57,12 @@ namespace Physica {
 
     template<Scalar T>
     Complex<T> sphericalHarmomicY(unsigned int l, int m, T theta, T phi) noexcept {
-        constexpr static double pi_4 = M_PI * 4;
+        const T pi_4 = MathConst<T>::pi * T(4);
         const unsigned int abs_m = std::abs(m);
         assert(l >= abs_m);
         const T factorial1 = T(factorial(l - abs_m));
         const T factorial2 = T(factorial(l + abs_m));
-        const T factor = sqrt((T(2 * l + 1) * factorial1) / (T(pi_4) * factorial2));
+        const T factor = sqrt((T(2 * l + 1) * factorial1) / (pi_4 * factorial2));
         const T result_module = factor * legendreP(l, abs_m, cos(theta));
         const T m_phi = T(m) * phi;
         return Complex<T>(result_module * cos(m_phi), result_module * sin(m_phi));

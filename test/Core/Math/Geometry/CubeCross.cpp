@@ -26,7 +26,7 @@ int main() {
     }
     {
         const auto cross = CubeCross<ScalarType>({1, 1, 0, 1});
-        expect(scalarNear(cross.getArea(), ScalarType(2 * M_SQRT2), 1E-15));
+        expect(scalarNear(cross.getArea(), ScalarType(2) * MathConst<ScalarType>::sqrt2, 1E-15));
     }
     {
         const auto cross = CubeCross<ScalarType>({1, 1, 1, 1});

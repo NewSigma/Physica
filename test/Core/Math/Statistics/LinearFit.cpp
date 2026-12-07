@@ -13,7 +13,7 @@ using VectorType = VectorND<ScalarType>;
 using Fit = LinearFit<ScalarType>;
 
 int main() {
-    const auto x = VectorType::linspace(0, 4 * M_PI, 10);
+    const auto x = VectorType::linspace(0, ScalarType(4) * MathConst<ScalarType>::pi, 10);
     const VectorType y = sin(x);
     const VectorType p = Fit::polyfit(x, y, 7);
     const VectorType y1 = Fit::polyval(x, p);

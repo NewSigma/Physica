@@ -113,7 +113,7 @@ namespace Physica {
         for (size_t i = 0; i < newDim; ++i) {
             auto elem = ComplexType(0);
             for (size_t k = 0; k < rSpaceSize; ++k) {
-                const RealType phase = 2 * M_PI * (k * i) / newDim;
+                const RealType phase = RealType(2) * MathConst<RealType>::pi * (k * i) / newDim;
                 const auto factor = ComplexType::fromPhase(phase);
                 if constexpr (!isComplex) {
                     if (k >= kSpaceSize)
@@ -151,7 +151,7 @@ namespace Physica {
         const RealType relative_x = x / period;
         auto elem = ComplexType(0);
         for (size_t k = 0; k < rSpaceSize; ++k) {
-            const RealType phase = RealType(2 * M_PI * k) * relative_x;
+            const RealType phase = RealType(2) * MathConst<RealType>::pi * k * relative_x;
             const auto factor = ComplexType::fromPhase(phase);
             if constexpr (!isComplex) {
                 if (k >= kSpaceSize)
@@ -195,7 +195,7 @@ namespace Physica {
                 RealType phase(0);
                 for (size_t dim = 0; dim < Dim; ++dim)
                     phase += RealType(kIndex[dim] * rIndex[dim]) / newDim[dim];
-                phase *= RealType(2 * M_PI);
+                phase *= MathConst<RealType>::pi * RealType(2);
                 const auto factor = ComplexType::fromPhase(phase);
                 if constexpr (!isComplex) {
                     if (kIndex[2] >= kSpace.dim(2)) {
@@ -244,7 +244,7 @@ namespace Physica {
             RealType phase(0);
             for (size_t dim = 0; dim < Dim; ++dim)
                 phase += RealType(kIndex[dim]) * relative_r[dim];
-            phase *= RealType(2 * M_PI);
+            phase *= MathConst<RealType>::pi * RealType(2);
             const auto factor = ComplexType::fromPhase(phase);
             if constexpr (!isComplex) {
                 if (kIndex[2] >= kSpace.dim(2)) {
