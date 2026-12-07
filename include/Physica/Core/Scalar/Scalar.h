@@ -148,5 +148,21 @@ namespace Physica {
         public:
             using Type = Type2;
         };
+
+        template<Scalar... Ts>
+        class ManyScalarOpRtnTy;
+
+        template<Scalar T>
+        class ManyScalarOpRtnTy<T> {
+        public:
+            using Type = T;
+        };
+
+        template<Scalar T1, Scalar T2, Scalar... Ts>
+        class ManyScalarOpRtnTy<T1, T2, Ts...> {
+            using Type1 = BinaryScalarOpRtnTy<T1, T2>::Type;
+        public:
+            using Type = ManyScalarOpRtnTy<Type1, Ts...>::Type;
+        };
     }
 }

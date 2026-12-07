@@ -31,6 +31,7 @@ namespace Physica {
     template<class, int GradOrder> class GradMatrix;
     template<Scalar, bool Pivot> class DenseLU;
     template<Matrix, Matrix> class GEMM;
+    template<Matrix...> class ChainedGEMM;
 
     namespace Internal {
         template<Matrix M1, Matrix M2>
@@ -207,6 +208,8 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static bool isMatrixExprMul() noexcept;
         template<class M>
         [[nodiscard]] __host__ __device__ constexpr static decltype(auto) minus2mul(M&& m) noexcept;
+        [[nodiscard]] static auto simplifyMul(auto&& lhs, auto&& rhs) noexcept;
+        [[nodiscard]] static auto toChainedGEMM(auto&& lhs, auto&& rhs) noexcept;
     };
 
     template<Matrix M1, Matrix M2>
@@ -250,6 +253,7 @@ namespace Physica {
 #include "RValueMatrixImpl/MainDiag.h"
 #include "RValueMatrixImpl/OffsetDiag.h"
 #include "MatrixProduct/GEMM.h"
+#include "MatrixProduct/ChainedGEMM.h"
 #include "MatrixProduct/GEMV.h"
 #include "MatrixProduct/GEVM.h"
 #include "MatrixProduct/Kronecker.h"

@@ -4,4 +4,5 @@
 # SPDX-License-Identifier: MPL-2.0
 target_sources(PhysicaCore PRIVATE
     GEMM_Micro.cpp
+    MatrixChainAnalyser.cpp
 )

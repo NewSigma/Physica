@@ -95,7 +95,7 @@ namespace Physica {
     void GEMV<M, V>::assign_base(Vector auto&& target) const noexcept {
         target.assert_assign(*this);
         if constexpr (std::remove_cvref_t<V>::isFastAssign()) {
-            DenseVector<T, Base::getSizeAtCompile(target)> buffer = getRHS();
+            DenseVector<T, std::remove_cvref_t<V>::getSizeAtCompile()> buffer = getRHS();
             (getLHS() * std::move(buffer)).template assign<P>(target);
         }
         else if constexpr (MatrixMajor::isColMatrix<M>()) {

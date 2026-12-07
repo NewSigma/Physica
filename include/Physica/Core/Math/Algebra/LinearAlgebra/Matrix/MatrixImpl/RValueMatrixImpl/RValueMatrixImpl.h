@@ -7,6 +7,7 @@
 #pragma once
 
 #include <cassert>
+#include <tuple>
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/MatrixImpl/RValueMatrix.h"
 #include "FormatedMatrix.h"
 
@@ -61,24 +62,12 @@ namespace Physica {
             auto&& rhs = minus2mul(std::forward<M>(m));
             using LHS = decltype(lhs);
             using RHS = decltype(rhs);
-            constexpr bool ScaledLHS = isMatrixExprMul<LHS>();
-            constexpr bool ScaledRHS = isMatrixExprMul<RHS>();
-            if constexpr (ScaledLHS || ScaledRHS) {
-                auto factor = [&]() {
-                    if constexpr (ScaledLHS && ScaledRHS)
-                        return lhs.getRHS() * rhs.getRHS();
-                    else if constexpr (ScaledLHS)
-                        return lhs.getRHS();
-                    else
-                        return rhs.getRHS();
-                }();
-                if constexpr (ScaledLHS && ScaledRHS)
-                    return (std::forward<LHS>(lhs).getLHS() * std::forward<RHS>(rhs).getLHS()) * std::move(factor);
-                else if constexpr (ScaledLHS)
-                    return (std::forward<LHS>(lhs).getLHS() * std::forward<RHS>(rhs)) * std::move(factor);
-                else
-                    return (std::forward<LHS>(lhs) * std::forward<RHS>(rhs).getLHS()) * std::move(factor);
-            }
+            constexpr bool LHSProduct = instanceof<LHS, GEMM> || instanceof<LHS, ChainedGEMM>;
+            constexpr bool RHSProduct = instanceof<RHS, GEMM> || instanceof<RHS, ChainedGEMM>;
+            if constexpr (isMatrixExprMul<LHS>() || isMatrixExprMul<RHS>())
+                return simplifyMul(std::forward<LHS>(lhs), std::forward<RHS>(rhs));
+            else if constexpr (LHSProduct || RHSProduct)
+                return toChainedGEMM(std::forward<LHS>(lhs), std::forward<RHS>(rhs));
             else
                 return GEMM<LHS, RHS>(std::forward<LHS>(lhs), std::forward<RHS>(rhs));
         }
@@ -845,6 +834,55 @@ namespace Physica {
         }
         else
             return std::forward<M>(m);
+    }
+
+    template<class Derived, Scalar ScalarT>
+    auto RValueMatrix<Derived, ScalarT>::simplifyMul(auto&& lhs, auto&& rhs) noexcept {
+        using LHSRef = decltype(lhs);
+        using RHSRef = decltype(rhs);
+        constexpr bool ScaledLHS = isMatrixExprMul<LHSRef>();
+        constexpr bool ScaledRHS = isMatrixExprMul<RHSRef>();
+        auto factor = [&]() {
+            if constexpr (ScaledLHS && ScaledRHS)
+                return lhs.getRHS() * rhs.getRHS();
+            else if constexpr (ScaledLHS)
+                return lhs.getRHS();
+            else
+                return rhs.getRHS();
+        }();
+        if constexpr (ScaledLHS && ScaledRHS)
+            return (std::forward<LHSRef>(lhs).getLHS() * std::forward<RHSRef>(rhs).getLHS()) * std::move(factor);
+        else if constexpr (ScaledLHS)
+            return (std::forward<LHSRef>(lhs).getLHS() * std::forward<RHSRef>(rhs)) * std::move(factor);
+        else
+            return (std::forward<LHSRef>(lhs) * std::forward<RHSRef>(rhs).getLHS()) * std::move(factor);
+    }
+
+    template<class Derived, Scalar ScalarT>
+    auto RValueMatrix<Derived, ScalarT>::toChainedGEMM(auto&& lhs, auto&& rhs) noexcept {
+        using LHSRef = decltype(lhs);
+        using RHSRef = decltype(rhs);
+        auto lhsTuple = [&]() {
+            if constexpr (instanceof<LHSRef, GEMM>)
+                return std::forward_as_tuple(std::forward<LHSRef>(lhs).getLHS(), std::forward<LHSRef>(lhs).getRHS());
+            else if constexpr (instanceof<LHSRef, ChainedGEMM>)
+                return std::forward<LHSRef>(lhs).asTuple();
+            else
+                return std::forward_as_tuple(std::forward<LHSRef>(lhs));
+        }();
+        auto rhsTuple = [&]() {
+            if constexpr (instanceof<RHSRef, GEMM>)
+                return std::forward_as_tuple(std::forward<RHSRef>(rhs).getLHS(), std::forward<RHSRef>(rhs).getRHS());
+            else if constexpr (instanceof<RHSRef, ChainedGEMM>)
+                return std::forward<RHSRef>(rhs).asTuple();
+            else
+                return std::forward_as_tuple(std::forward<RHSRef>(rhs));
+        }();
+        return std::apply([&](auto&&... l) {
+            return std::apply([&](auto&&... r) {
+                return ChainedGEMM<decltype(l)..., decltype(r)...>(std::forward<decltype(l)>(l)..., std::forward<decltype(r)>(r)...);
+            }, std::move(rhsTuple));
+        }, std::move(lhsTuple));
     }
 }
 

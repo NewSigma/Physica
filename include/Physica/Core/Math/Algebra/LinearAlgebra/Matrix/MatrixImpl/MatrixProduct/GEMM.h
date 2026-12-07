@@ -11,9 +11,13 @@
 namespace Physica {
     template<Scalar T, int Major, size_t Row, size_t Col, class Allocator>
     class DenseMatrix;
+    template<Matrix... Ms>
+    class ChainedGEMM;
 
     template<Matrix M1, Matrix M2>
     class GEMM : public RValueMatrix<GEMM<M1, M2>> {
+        static_assert(!instanceof<M1, GEMM> && !instanceof<M2, GEMM>, "[Error]: Nested GEMM should have been folded into ChainedGEMM");
+        static_assert(!instanceof<M1, ChainedGEMM> && !instanceof<M2, ChainedGEMM>, "[Error]: A GEMM must not take a ChainedGEMM as an operand");
         using This = GEMM<M1, M2>;
         using Base = RValueMatrix<This>;
 

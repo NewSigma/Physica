@@ -3,10 +3,12 @@
 # SPDX-FileCopyrightText: 2026 Weibo He
 # SPDX-License-Identifier: MPL-2.0
 physica_add_test(BatchedGEMM MatrixProduct/BatchedGEMM.cpp)
+physica_add_test(ChainedGEMM MatrixProduct/ChainedGEMM.cpp)
 physica_add_test(GEMM MatrixProduct/GEMM.cpp)
 physica_add_test(GEMV MatrixProduct/GEMV.cpp)
 physica_add_test(GEVM MatrixProduct/GEVM.cpp)
 physica_add_test(Kronecker MatrixProduct/Kronecker.cpp)
+physica_add_test(MatrixChainAnalyser MatrixProduct/MatrixChainAnalyser.cpp)
 if(${PHYSICA_CUDA})
     physica_add_test(BatchedGEMM_cuda MatrixProduct/BatchedGEMM.cu)
     physica_add_test(GEMM_cuda MatrixProduct/GEMM.cu)

@@ -15,7 +15,6 @@ physica_add_test(DenseHermiteMatrix DenseHermiteMatrix.cpp)
 physica_add_test(DenseSymmMatrix DenseSymmMatrix.cpp)
 physica_add_test(DiagMatrix DiagMatrix.cpp)
 physica_add_test(DiffDenseMatrix DiffDenseMatrix.cpp)
-physica_add_test(MatrixChain MatrixChain.cpp)
 physica_add_test(PermMatrix PermMatrix.cpp)
 physica_add_test(SparseMatrix SparseMatrix.cpp)
 
