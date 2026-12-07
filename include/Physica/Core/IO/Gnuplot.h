@@ -9,6 +9,10 @@
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DenseVector.h"
 
 namespace Physica {
+    class Gnuplot;
+    PHYSICA_API std::ostream& operator<<(std::ostream& os, const Gnuplot& gnuplot);
+    PHYSICA_API std::istream& operator>>(std::istream& is, Gnuplot& gnuplot);
+
     class PHYSICA_API Gnuplot {
     public:
         using DataArray = Array<VectorND<float64>>;
@@ -29,7 +33,4 @@ namespace Physica {
         [[nodiscard]] const DataArray& getXDatas() const noexcept { return xDatas; }
         [[nodiscard]] const DataArray& getYDatas() const noexcept { return yDatas; }
     };
-
-    PHYSICA_API std::ostream& operator<<(std::ostream& os, const Gnuplot& gnuplot);
-    PHYSICA_API std::istream& operator>>(std::istream& is, Gnuplot& gnuplot);
 }

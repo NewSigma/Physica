@@ -13,6 +13,7 @@
  #endif
 #include "Physica/Core/Parallel/Future/ProcessFuture.h"
 #include "Physica/Core/Exception/Syscall.h"
+#include "Physica/Core/Utils/NoImpl.h"
 
 using namespace Physica;
 

@@ -7,7 +7,8 @@
 #pragma once
 
 #include <string>
+#include "Physica/Macro.h"
 
 namespace Physica {
-    std::string version();
+    PHYSICA_API std::string version();
 }

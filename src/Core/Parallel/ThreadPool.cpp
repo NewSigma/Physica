@@ -15,6 +15,9 @@
 #ifdef __linux__
     #include <sched.h>
 #endif
+#ifdef _MSC_VER
+    #include <intrin.h>
+#endif
 #ifdef PHYSICA_MKL
     #include <mkl_vml.h>
 #endif
@@ -225,7 +228,13 @@ int ThreadPool::getThreadID() noexcept {
     return getThreadInfo().id;
 }
 
-void ThreadPool::spin() noexcept { __builtin_ia32_pause(); }
+void ThreadPool::spin() noexcept {
+#ifdef _MSC_VER
+    _mm_pause();
+#else
+    __builtin_ia32_pause();
+#endif
+}
 
 void ThreadPool::spawnWorkers() {
     const int numThread = getNumThreads();

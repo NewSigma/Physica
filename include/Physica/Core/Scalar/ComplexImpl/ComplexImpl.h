@@ -10,9 +10,6 @@
 
 namespace Physica {
     template<Scalar T>
-    __host__ __device__ Complex<T>::Complex(double _Complex x) : This(std::complex<Tm>(x)) {}
-
-    template<Scalar T>
     __host__ __device__ Complex<T>::Complex(Tm x) : This(T(x)) {}
 
     template<Scalar T>
@@ -23,6 +20,11 @@ namespace Physica {
 
     template<Scalar T>
     __host__ __device__ Complex<T>::Complex(std::complex<Tm> x) : re(x.real()), im(x.imag()) {}
+
+#ifndef _MSC_VER
+    template<Scalar T>
+    __host__ __device__ Complex<T>::Complex(double _Complex x) : This(std::complex<Tm>(x)) {}
+#endif
 
 #ifdef PHYSICA_MKL
     template<Scalar T>

@@ -28,7 +28,7 @@ target_include_directories(PhysicaCore PUBLIC
     $<BUILD_INTERFACE:${Physica_INCLUDE_DIR}>
     $<BUILD_INTERFACE:${Physica_GENERATED_INCLUDE_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
-target_link_libraries(PhysicaCore PUBLIC pthread)
+target_link_libraries(PhysicaCore PUBLIC Threads::Threads)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES IntelLLVM)
     target_link_libraries(PhysicaCore PUBLIC IntelSYCL::SYCL_CXX)

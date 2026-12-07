@@ -6,6 +6,7 @@
  */
 #include "Physica/Core/Scalar/ScalarImpl/ArrayArithmetic.h"
 #include "Physica/Core/Utils/Allocator/HostAllocator.h"
+#include "Physica/Core/Utils/NoImpl.h"
 
 using namespace Physica;
 

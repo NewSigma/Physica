@@ -470,9 +470,11 @@ namespace Physica {
         else
             return abs(x) >= abs(y);
     }
-
-    template<Scalar T>
-    void swap(T& x, T& y) noexcept {
+    /**
+     * FIXME: MSVC v19.52 rejects valid; cannot use 'void swap(T& x, T& y)'
+     */
+    template<Scalar T, Scalar U> requires(std::same_as<T, U>)
+    void swap(T& x, U& y) noexcept {
         x.swap(y);
     }
 }

@@ -7,13 +7,14 @@
 #pragma once
 
 #include <cassert>
+#include <cerrno>
+#include <cstdlib>
+#include <cstring>
 #include <vector>
 #include <unordered_map>
 #include <thread>
 #include <mutex>
 #include <memory>
-#include <cstring>
-#include <unistd.h>
 #include "LogBuffer.h"
 #include "LoggerType.h"
 #include "LoggerTimer.h"
@@ -39,7 +40,6 @@ namespace Physica {
         static LogLevel globalLevel;
     private:
         constexpr static size_t DefaultBufferSize = 1U << 20U;
-        thread_local static LogBuffer* threadLogBuffer;
 
         LoggerTimer timer;
         std::vector<LogBuffer*> bufferList;
@@ -74,7 +74,7 @@ namespace Physica {
         [[nodiscard]] LogInfo getLogInfo(size_t index) const { return logInfos[index]; }
         [[nodiscard]] RingBuffer& getBuffer();
         /* Setters */
-        void releaseBuffer() noexcept { threadLogBuffer->schedualDelete(); threadLogBuffer = nullptr; }
+        void releaseBuffer() noexcept;
         /* Static Members */
         [[nodiscard]] static LoggerRuntime& getInstance() noexcept;
     private:
@@ -119,8 +119,9 @@ namespace Physica {
                 LoggerRuntime::getInstance().registerLogInfo(info);                                 \
                 logID = LoggerRuntime::getInstance().getNextLogID();                                \
             }                                                                                       \
-            writeArgs(argArray.begin(), static_cast<size_t>(loggerID));                             \
-            Physica::log(argArray.begin(), logID, ##__VA_ARGS__);                           \
+            constexpr const ArgType* p_args = argCount == 0 ? nullptr : argArray.data();            \
+            writeArgs(p_args, static_cast<size_t>(loggerID));                                       \
+            Physica::log(p_args, logID, ##__VA_ARGS__);                                             \
         }                                                                                           \
     } while(false)
 

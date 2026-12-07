@@ -4,48 +4,40 @@
  * SPDX-FileCopyrightText: 2020-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
-#include <cmath>
-#include <iostream>
-#ifdef __linux__
-    #include <sys/time.h>
-#endif
 #include <cassert>
+#include <chrono>
+#include <cmath>
 #include "Physica/Core/Utils/Cycler.h"
 
 using namespace Physica;
 
 namespace {
-    timeval getTimeOfDay() noexcept {
-        timeval result{};
-        if (gettimeofday(&result, nullptr) != 0) [[unlikely]] {
-            std::cerr << "Cycler: gettimeofday failed";
-            std::abort();
-        }
-        return result;
-    }
-
+    /**
+     * There is one tricky aspect, which is that we could get interrupted
+     * between reading the clock and the cycle counter, in which case we
+     * won't have corresponding readings. To handle this (unlikely) case,
+     * compute the overall result repeatedly, and wait until we get two
+     * successive calculations that are within 0.001% of each other (or in
+     * other words, a drift of up to 10µs per second).
+     *
+     * Reference:
+     * [1] NanoLog; https://github.com/PlatformLab/NanoLog
+     */
     double makeCyclesPerSec() noexcept {
-    #ifdef __linux__
-        // There is one tricky aspect, which is that we could get interrupted
-        // between calling gettimeofday and reading the cycle counter, in which
-        // case we won't have corresponding readings.  To handle this (unlikely)
-        // case, compute the overall result repeatedly, and wait until we get
-        // two successive calculations that are within 0.001% of each other (or
-        // in other words, a drift of up to 10µs per second).
+        using Clock = std::chrono::steady_clock;
         double oldCycles = 0;
         double result = 0;
         while (true) {
             oldCycles = result;
-            const auto startTime = getTimeOfDay();
-
+            const auto startTime = Clock::now();
             const uint64_t startCycles = Cycler::now();
             while (true) {
-                const auto stopTime = getTimeOfDay();
+                const auto stopTime = Clock::now();
                 const uint64_t stopCycles = Cycler::now();
-                const uint64_t micros = (stopTime.tv_usec - startTime.tv_usec) + (stopTime.tv_sec - startTime.tv_sec) * 1000000;
+                const auto micros = std::chrono::duration_cast<std::chrono::microseconds>(stopTime - startTime).count();
                 if (micros > 10000) {
                     result = static_cast<double>(stopCycles - startCycles);
-                    result = 1000000.0 * result / static_cast<double>(micros);
+                    result = 1E6 * result / static_cast<double>(micros);
                     break;
                 }
             }
@@ -54,9 +46,6 @@ namespace {
                 break;
         }
         return result;
-    #else
-        noImpl();
-    #endif
     }
 }
 

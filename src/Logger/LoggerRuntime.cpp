@@ -6,15 +6,18 @@
  */
 #include "Physica/Logger/LoggerRuntime.h"
 #include <csignal>
+#include <cstdlib>
 #include <cstring>
 #include <iostream>
-#include <unistd.h>
 #include "Physica/Logger/Logger/StdLogger.h"
 
 using namespace Physica;
 
+namespace {
+    thread_local LogBuffer* threadLogBuffer = nullptr;
+}
+
 LogLevel LoggerRuntime::globalLevel = LogLevel::Info;
-thread_local LogBuffer* LoggerRuntime::threadLogBuffer = nullptr;
 
 LoggerRuntime::LoggerRuntime()
         : timer()
@@ -30,9 +33,8 @@ LoggerRuntime::LoggerRuntime()
 
     logThread = std::thread(&LoggerRuntime::logThreadMain, this);
 
-    if (std::signal(SIGABRT, abort_handler) == SIG_ERR) {
-        Debug(STDERR_FILENO, "Implementation forbid us from handling SIGABRT");
-    }
+    if (std::signal(SIGABRT, abort_handler) == SIG_ERR)
+        Debug(2, "Implementation forbid us from handling SIGABRT");
 }
 
 LoggerRuntime::~LoggerRuntime() {
@@ -70,6 +72,11 @@ RingBuffer& LoggerRuntime::getBuffer() {
         bufferList.push_back(threadLogBuffer);
     }
     return *threadLogBuffer;
+}
+
+void LoggerRuntime::releaseBuffer() noexcept {
+    threadLogBuffer->schedualDelete();
+    threadLogBuffer = nullptr;
 }
 
 LoggerRuntime& LoggerRuntime::getInstance() noexcept {

@@ -94,12 +94,12 @@ namespace Physica::Internal {
 
     template<class OutI, class WorkI, OutputFnType Type, class Stream>
     engine<OutI, WorkI, Type, Stream>::engine(WorkI state) noexcept
-            : state_(this->is_mcg ? (state | state_type(3U)) : bump(state + this->increment())) {}
+            : state_(Stream::is_mcg ? (state | state_type(3U)) : bump(state + Stream::increment())) {}
 
     template<class OutI, class WorkI, OutputFnType Type, class Stream>
     template<typename sm>
     engine<OutI, WorkI, Type, Stream>::engine(WorkI state, typename sm::stream_state stream_seed) noexcept
-            : Stream(stream_seed), state_(this->is_mcg ? state | state_type(3U) : bump(state + this->increment())) {}
+            : Stream(stream_seed), state_(Stream::is_mcg ? state | state_type(3U) : bump(state + Stream::increment())) {}
 
     template<class OutI, class WorkI, OutputFnType Type, class Stream>
     engine<OutI, WorkI, Type, Stream>::engine(auto& seedSeq) noexcept requires(!Stream::can_specify_stream)

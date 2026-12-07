@@ -26,7 +26,9 @@ namespace Physica {
         }
         else
             buffer.write(head);
-        writeArgs(p_args + 1, args...);
+
+        if constexpr (sizeof...(Ts) > 0)
+            writeArgs(p_args + 1, args...);
     }
     /**
      * \param p_args

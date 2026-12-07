@@ -44,11 +44,13 @@ namespace Physica {
         T im;
     public:
         Complex() = default;
-        __host__ __device__ Complex(double _Complex x);
         __host__ __device__ Complex(Tm x);
         __host__ __device__ Complex(T re_);
         __host__ __device__ Complex(T re_, T im_);
         __host__ __device__ Complex(std::complex<Tm> x);
+    #ifndef _MSC_VER
+        __host__ __device__ Complex(double _Complex x);
+    #endif
         Complex(MKL_Complex8 x);
         Complex(MKL_Complex16 x);
     #ifdef PHYSICA_CUDA

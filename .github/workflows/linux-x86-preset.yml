@@ -2,7 +2,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Weibo He
 # SPDX-License-Identifier: MPL-2.0
-name: Build-Test Preset
+name: Build-Test Linux x86 Preset
 
 on:
   workflow_call:

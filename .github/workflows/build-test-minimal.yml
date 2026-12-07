@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 jobs:
-  debug:
+  linux-debug:
     strategy:
       fail-fast: false
       matrix:
@@ -36,7 +36,7 @@ jobs:
             compiler: gcc
             compiler_version: '15'
     name: debug / ${{ matrix.compiler }}-${{ matrix.compiler_version }} / ${{ matrix.preset }}
-    uses: ./.github/workflows/preset.yml
+    uses: ./.github/workflows/linux-x86-preset.yml
     with:
       preset: ${{ matrix.preset }}
       compiler: ${{ matrix.compiler }}
@@ -46,8 +46,8 @@ jobs:
       test: true
       install: false
 
-  release:
-    needs: debug
+  linux-release:
+    needs: linux-debug
     strategy:
       fail-fast: false
       matrix:
@@ -65,7 +65,7 @@ jobs:
             compiler: gcc
             compiler_version: '15'
     name: release / ${{ matrix.compiler }}-${{ matrix.compiler_version }} / ${{ matrix.preset }}
-    uses: ./.github/workflows/preset.yml
+    uses: ./.github/workflows/linux-x86-preset.yml
     with:
       preset: ${{ matrix.preset }}
       compiler: ${{ matrix.compiler }}
@@ -73,4 +73,39 @@ jobs:
       features: minimal
       build_config: Release
       test: true
+      install: false
+
+  windows-debug:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - msvc: 'v19.52 VS18.12'
+            toolset: '14.52'
+    name: debug / msvc ${{ matrix.msvc }} / windows-x86
+    uses: ./.github/workflows/windows-x86-preset.yml
+    with:
+      preset: minimal-msvc
+      toolset: ${{ matrix.toolset }}
+      features: minimal
+      build_config: Debug
+      test: false
+      install: false
+
+  windows-release:
+    needs: windows-debug
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - msvc: 'v19.52 VS18.12'
+            toolset: '14.52'
+    name: release / msvc ${{ matrix.msvc }} / windows-x86
+    uses: ./.github/workflows/windows-x86-preset.yml
+    with:
+      preset: minimal-msvc
+      toolset: ${{ matrix.toolset }}
+      features: minimal
+      build_config: Release
+      test: false
       install: false

@@ -25,8 +25,9 @@ std::string LogBuffer::makeMsgString() {
         const LoggerTimer& timer = runtime.getTimer();
         uint64_t cycle;
         read(&cycle);
-        const timeval t = timer.toTime(cycle);
-        auto localTime = std::localtime(&t.tv_sec);
+        const LoggerTimer::WallTime t = timer.toTime(cycle);
+        std::time_t seconds = t.seconds;
+        auto* localTime = std::localtime(&seconds);
         logString << '['
                   << localTime->tm_hour
                   << ':'
@@ -34,7 +35,7 @@ std::string LogBuffer::makeMsgString() {
                   << ':'
                   << localTime->tm_sec
                   << ':'
-                  << (t.tv_usec / 1000);
+                  << (t.microseconds / 1000);
     }
     // Handle file, line and severity.
     logString << "] ["

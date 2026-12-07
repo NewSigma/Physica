@@ -12,6 +12,7 @@
 #endif
 #include "Physica/Core/Exception/MKL/VSL.h"
 #include "Physica/Core/Utils/Container/Array.h"
+#include "Physica/Core/Utils/UInt128.h"
 #include "Generator/PCG.h"
 #include "SeedSequence.h"
 
@@ -101,7 +102,7 @@ namespace Physica {
 
         template<RandomOption> struct GeneratorImpl;
         template<> struct GeneratorImpl<PCG32DXSM> { using Type = setseq_base<uint32_t, uint64_t, DXSM>; };
-        template<> struct GeneratorImpl<PCG64DXSM> { using Type = setseq_base<uint64_t, __uint128_t, DXSM>; };
+        template<> struct GeneratorImpl<PCG64DXSM> { using Type = setseq_base<uint64_t, uint128_t, DXSM>; };
         template<> struct GeneratorImpl<MCG> { using Type = std::minstd_rand; };
         template<> struct GeneratorImpl<MT19937> { using Type = std::mt19937; };
 

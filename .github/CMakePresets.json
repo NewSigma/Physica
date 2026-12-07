@@ -13,7 +13,7 @@
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++",
         "CMAKE_LINKER_TYPE": "LLD",
-        "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX}",
+        "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX};$env{CONDA_PREFIX}/Library",
         "CMAKE_C_FLAGS_DEBUG": "-gline-tables-only",
         "CMAKE_CXX_FLAGS_DEBUG": "-gline-tables-only",
         "CMAKE_CUDA_FLAGS_DEBUG": "-gline-tables-only",
@@ -54,6 +54,23 @@
       }
     },
     {
+      "name": "msvc",
+      "hidden": true,
+      "displayName": "MSVC",
+      "description": "MSVC toolchain",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "cl",
+        "CMAKE_CXX_COMPILER": "cl",
+        "CMAKE_LINKER_TYPE": "DEFAULT",
+        "CMAKE_C_FLAGS_DEBUG": "",
+        "CMAKE_CXX_FLAGS_DEBUG": "",
+        "CMAKE_CXX_FLAGS": "",
+        "PHYSICA_ARCH": "AVX2",
+        "PHYSICA_CCACHE": "OFF",
+        "BUILD_BENCHMARKS": "OFF"
+      }
+    },
+    {
       "name": "minimal",
       "inherits": "base",
       "displayName": "Minimal",
@@ -68,6 +85,11 @@
       "name": "minimal-gcc",
       "inherits": [ "gcc", "minimal" ],
       "displayName": "Minimal-GCC"
+    },
+    {
+      "name": "minimal-msvc",
+      "inherits": [ "msvc", "minimal" ],
+      "displayName": "Minimal-MSVC"
     },
     {
       "name": "full",
@@ -111,6 +133,10 @@
     {
       "name": "minimal-gcc",
       "configurePreset": "minimal-gcc"
+    },
+    {
+      "name": "minimal-msvc",
+      "configurePreset": "minimal-msvc"
     },
     {
       "name": "full",

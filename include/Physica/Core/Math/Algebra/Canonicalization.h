@@ -77,7 +77,11 @@ namespace Physica {
         template<class T>
         consteval std::string_view pretty_typename() noexcept {
             constexpr std::string_view marker = "T = ";
-            const std::string_view pretty = __PRETTY_FUNCTION__;
+            #if defined(_MSC_VER) && !defined(__clang__)
+                const std::string_view pretty = __FUNCSIG__;
+            #else
+                const std::string_view pretty = __PRETTY_FUNCTION__;
+            #endif
             const auto pos = pretty.find(marker);
             bool isUnrecognized = pos == std::string_view::npos;
             if (isUnrecognized)

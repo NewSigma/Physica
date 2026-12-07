@@ -1,15 +1,16 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2025 Weibo He
+ * SPDX-FileCopyrightText: 2020-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
 
-#include <exception>
 #include <cstdint>
-#ifdef __linux__
-    #include <x86intrin.h>
+#include <exception>
+#include "Physica/Macro.h"
+#if defined(PHYSICA_X64) || defined(__i386__) || defined(_M_IX86)
+    #include <immintrin.h>
 #endif
 
 namespace Physica {
@@ -22,7 +23,7 @@ namespace Physica {
 
         class RdrandException : public std::exception {};
     public:
-    #ifdef __linux__
+    #if defined(PHYSICA_X64) || defined(__i386__) || defined(_M_IX86)
         static void rdseed(uint16_t& __restrict integer) {
             for(int i = 0; i < RetryLimit; ++i) {
                 const int code = _rdseed16_step(&integer);

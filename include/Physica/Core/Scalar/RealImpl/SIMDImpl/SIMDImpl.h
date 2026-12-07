@@ -143,7 +143,7 @@ namespace Physica {
     }
 
     template<Scalar T, int Size>
-    void SIMD<T, Size>::load(this This& self, const T* p) noexcept {
+    void SIMD<T, Size>::load(this auto& self, const T* p) noexcept {
         self.pack.load(reinterpret_cast<const T::MachineType*>(p));
     }
 

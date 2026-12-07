@@ -29,7 +29,7 @@ namespace Physica {
         constexpr This& operator=(This&&) noexcept = default;
         /* Operations */
         constexpr void wait() const noexcept {}
-        [[nodiscard]] constexpr static std::exception_ptr wait(std::nothrow_t) noexcept { return nullptr; }
+        [[nodiscard]] static std::exception_ptr wait(std::nothrow_t) noexcept { return nullptr; }
 
         constexpr void swap(This&) noexcept {}
         /* Getters */

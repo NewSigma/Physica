@@ -16,6 +16,7 @@ namespace Physica {
     public:
         using typename Base::ScalarType;
     protected:
+        using typename Base::T;
         using typename Base::Tv;
     private:
         decay_rvalue_t<M> m;

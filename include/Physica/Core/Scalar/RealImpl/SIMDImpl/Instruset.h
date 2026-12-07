@@ -6,6 +6,8 @@
  */
 #pragma once
 
+#include "Physica/Macro.h"
+
 namespace Physica {
     /**
      * Reference:
@@ -128,7 +130,7 @@ namespace Physica {
     consteval bool Instruset::hasSSE2() noexcept {
         if constexpr (hasSSE3())
             return true;
-    #if defined (__SSE2__) || defined (__x86_64__)
+    #if defined(PHYSICA_X64) || defined(__SSE2__)
         return true;
     #elifdef _M_IX86_FP
         return _M_IX86_FP == 2;

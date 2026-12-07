@@ -19,7 +19,7 @@ using namespace Physica;
  * [1] vectorclass2; https://github.com/vectorclass/version2
  */
 template<Scalar T, int Size>
-void SIMD<T, Size>::load(this This& self, const T* p, int n) noexcept {
+void SIMD<T, Size>::load(this auto& self, const T* p, int n) noexcept {
     assert(0 < n && n < Size && "[Error]: Invalid size for partial operation");
     if constexpr (T::Prec == Float32) {
         if constexpr (Size == 4) {
@@ -169,7 +169,7 @@ void SIMD<T, Size>::store(T* p, int n) const noexcept {
     }
 }
 
-#if defined(__SSE2__) || defined(__x86_64__)
+#if defined(PHYSICA_X64) || defined(__SSE2__) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
 template void SIMD<float32, 4>::load(this SIMD<float32, 4>&, const float32*, int) noexcept;
 template void SIMD<float64, 2>::load(this SIMD<float64, 2>&, const float64*, int) noexcept;
 template void SIMD<float32, 4>::store(float32*, int) const noexcept;

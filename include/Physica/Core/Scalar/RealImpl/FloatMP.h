@@ -6,6 +6,7 @@
  */
 #pragma once
 
+#include <utility>
 #include "../Real.h"
 
 namespace Physica {
@@ -102,6 +103,7 @@ namespace Physica {
         [[nodiscard]] bool isZero() const { return byte[getSize() - 1] == 0; }
         [[nodiscard]] constexpr static bool isSubNormal() noexcept { return false; }
         [[nodiscard]] constexpr static bool isInfinity() noexcept { return false; }
+        [[nodiscard]] constexpr static bool isFinite() noexcept { return true; }
         [[nodiscard]] bool isPositive() const { return !isZero() && length > 0; }
         [[nodiscard]] bool isNegative() const { return !isZero() && length < 0; }
         [[nodiscard]] bool isInteger() const { return getSize() - 1 == power; }
@@ -140,7 +142,7 @@ namespace Physica {
     };
 
     Real<FloatMP>::Real(std::integral auto x) : Real(SignedMPUnit(x)) {
-        assert(x <= std::numeric_limits<SignedMPUnit>::max());
+        assert(std::cmp_less_equal(x, std::numeric_limits<SignedMPUnit>::max()));
     }
 
     template<Scalar T>

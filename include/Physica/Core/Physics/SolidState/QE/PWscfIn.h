@@ -11,6 +11,9 @@
 #include "Physica/Core/Scalar/Real.h"
 
 namespace Physica {
+    class PWscfIn;
+    PHYSICA_API std::ostream& operator<<(std::ostream& os, const PWscfIn& input);
+    PHYSICA_API std::istream& operator>>(std::istream& is, PWscfIn& input);
     /**
      * Reference:
      * [1] https://www.quantum-espresso.org/Doc/INPUT_PW.html
@@ -55,7 +58,4 @@ namespace Physica {
         void readStr(std::istream& is, Array<char>& buffer, Array<char>& saveTo);
         bool readBool(std::istream& is, Array<char>& buffer);
     };
-
-    PHYSICA_API std::ostream& operator<<(std::ostream& os, const PWscfIn& input);
-    PHYSICA_API std::istream& operator>>(std::istream& is, PWscfIn& input);
 }

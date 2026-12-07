@@ -18,7 +18,8 @@ namespace Physica {
         using This = Sobol;
         constexpr static int8_t Degree[]{1, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5};
         constexpr static int16_t PolyCoeff[]{0, 1, 1, 2, 1, 4, 2, 4, 7, 11, 13, 14};
-        constexpr static int MaxBit = 30, MaxDim = sizeof(Degree) / sizeof(int8_t);
+        constexpr static int MaxBit = 30;
+        constexpr static int MaxDim = sizeof(Degree) / sizeof(int8_t);
         static_assert(MaxDim == sizeof(PolyCoeff) / sizeof(int16_t), "[Error]: Data is not complete");
 
         unsigned int numStep;

@@ -1,0 +1,114 @@
+# This file is part of Physica.
+#
+# SPDX-FileCopyrightText: 2026 Weibo He
+# SPDX-License-Identifier: MPL-2.0
+name: Windows x86 Preset
+
+on:
+  workflow_call:
+    inputs:
+      preset:
+        required: true
+        type: string
+        description: 'Configure preset to use'
+      toolset:
+        required: true
+        type: string
+        description: 'MSVC toolset version'
+      features:
+        required: false
+        type: string
+        default: minimal
+        description: 'Dependency set, selects .github/env/<features>.yml'
+      build_config:
+        required: true
+        type: string
+        description: 'Debug or Release'
+      test:
+        required: false
+        type: boolean
+        default: false
+      install:
+        required: false
+        type: boolean
+        default: false
+    outputs:
+      artifact:
+        value: ${{ jobs.build.outputs.artifact }}
+        description: 'Name of the uploaded artifact'
+
+env:
+  PHYSICA_SRC: physica-src
+
+defaults:
+  run:
+    shell: bash -l {0}
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    outputs:
+      artifact: ${{ format('physica-windows-x86-{0}', inputs.build_config) }}
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7.0.1
+      with:
+        repository: ${{ job.workflow_repository }}
+        ref: ${{ job.workflow_sha }}
+        path: ${{ env.PHYSICA_SRC }}
+
+    - name: Set up MSVC
+      uses: ilammy/msvc-dev-cmd@v1
+      with:
+        arch: x64
+        toolset: ${{ inputs.toolset }}
+
+    - name: Install conda
+      uses: conda-incubator/setup-miniconda@v4.0.1
+      with:
+        activate-environment: physica
+        environment-file: ${{ env.PHYSICA_SRC }}/.github/env/${{ inputs.features }}.yml
+        channels: conda-forge
+
+    - name: Install minimum CMake
+      run: |
+        conda install -y --freeze-installed "cmake=$(python "$PHYSICA_SRC/.github/scripts/cmake_version.py").*"
+
+    - name: Add conda DLLs to PATH
+      shell: pwsh
+      run: |
+        "$env:CONDA_PREFIX\Library\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+    - name: Configure
+      run: >
+        cmake --preset ${{ inputs.preset }} -S "$PHYSICA_SRC"
+        -DCMAKE_BUILD_TYPE=${{ inputs.build_config }}
+        -DBUILD_TESTS=${{ inputs.test && 'ON' || 'OFF' }}
+
+    - name: Build
+      run: cmake --build "$PHYSICA_SRC/build/${{ inputs.preset }}" --parallel
+
+    - name: Test
+      if: ${{ inputs.test }}
+      working-directory: ${{ env.PHYSICA_SRC }}/build/${{ inputs.preset }}/test
+      run: ctest --parallel --output-on-failure .
+
+    - name: Install
+      if: ${{ inputs.install }}
+      run: cmake --install "$PHYSICA_SRC/build/${{ inputs.preset }}"
+
+    - name: Stage artifact
+      if: ${{ inputs.install }}
+      run: |
+        mkdir -p artifact
+        cp -a ${{ env.PHYSICA_SRC }}/dist artifact/dist
+        cp ${{ env.PHYSICA_SRC }}/.github/env/${{ inputs.features }}.yml artifact/physica-env.yml
+
+    - name: Upload artifact
+      if: ${{ inputs.install }}
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: ${{ format('physica-windows-x86-{0}', inputs.build_config) }}
+        path: artifact

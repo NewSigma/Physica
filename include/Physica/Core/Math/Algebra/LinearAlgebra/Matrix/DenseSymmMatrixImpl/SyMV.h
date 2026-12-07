@@ -17,6 +17,7 @@ namespace Physica {
         using typename Base::ScalarType;
         using Base::isReverseDiff;
     protected:
+        using typename Base::T;
         using typename Base::Tv;
         using typename Base::Trv;
     private:
@@ -34,7 +35,7 @@ namespace Physica {
         template<ExecutePolicy P = Sequential>
         void assign(Vector auto& target) const;
 
-        [[nodiscard]] CoDiff<ScalarType> calc(size_t index) const;
+        [[nodiscard]] CoDiff<T> calc(size_t index) const;
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
         /* Getters */
@@ -72,7 +73,7 @@ namespace Physica {
     }
 
     template<Matrix M, Vector V> requires(instanceof_tx<M, DenseSymmMatrix>)
-    auto GEMV<M, V>::calc(size_t index) const -> CoDiff<ScalarType> {
+    auto GEMV<M, V>::calc(size_t index) const -> CoDiff<T> {
         return m.row(index) * v;
     }
 

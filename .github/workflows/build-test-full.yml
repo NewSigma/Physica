@@ -18,8 +18,8 @@ permissions:
   contents: read
 
 jobs:
-  debug:
-    uses: ./.github/workflows/preset.yml
+  linux-debug:
+    uses: ./.github/workflows/linux-x86-preset.yml
     with:
       preset: full
       features: full
@@ -27,9 +27,9 @@ jobs:
       test: true
       install: false
 
-  release:
-    needs: debug
-    uses: ./.github/workflows/preset.yml
+  linux-release:
+    needs: linux-debug
+    uses: ./.github/workflows/linux-x86-preset.yml
     with:
       preset: full
       features: full

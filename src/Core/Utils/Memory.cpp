@@ -14,7 +14,7 @@
 #include "Physica/Core/Utils/Builtin.h"
 #include "Physica/Core/Utils/Memory.h"
 
-#if defined(__x86_64__) || defined(_M_X64) || defined(__SSE2__)
+#if defined(PHYSICA_X64) || defined(__SSE2__)
     #include <immintrin.h>
     #include "Physica/Core/Scalar/RealImpl/SIMDImpl/Instruset.h"
     #define PHYSICA_HAS_STREAM_NT

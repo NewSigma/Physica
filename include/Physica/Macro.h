@@ -32,6 +32,14 @@
     using ssize_t = SSIZE_T;
 #endif
 
+#ifndef __has_builtin
+    #define __has_builtin(x) 0
+#endif
+
+#if defined(__x86_64__) || defined(_M_X64) || defined(_M_AMD64) || defined(__amd64) || defined(__amd64__)
+    #define PHYSICA_X64
+#endif
+
 namespace Physica {
     #ifndef PHYSICA_MKL
         using MKL_INT64 = long long int;

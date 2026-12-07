@@ -40,6 +40,7 @@
 #include <cassert>
 #include <cstdint>
 #include <ranges>
+#include "Physica/Core/Utils/UInt128.h"
 
 namespace Physica {
     /**
@@ -126,25 +127,26 @@ namespace Physica {
     template<size_t Count>
     template<class T>
     T SeedSequence<Count>::generate() noexcept {
-        if constexpr (std::same_as<T, uint32_t>) {
+        // Dispatch on size instead of exact type: `unsigned long` is 32-bit on Windows and 64-bit on Linux
+        if constexpr (sizeof(T) <= sizeof(uint32_t)) {
             auto& dataval = mixer[counter];
             dataval ^= hasherB;
             hasherB *= MultB;
             dataval *= hasherB;
             dataval ^= dataval >> XShift;
             counter = (counter + 1) % Count;
-            return dataval;
+            return T(dataval);
         }
-        else if constexpr (std::same_as<T, uint64_t>) {
+        else if constexpr (sizeof(T) <= sizeof(uint64_t)) {
             uint32_t low = generate();
             uint32_t high = generate();
-            return (uint64_t(high) << 32U) + low;
+            return T((uint64_t(high) << 32U) + low);
         }
         else {
-            static_assert(std::same_as<T, __uint128_t>);
+            static_assert(std::same_as<T, uint128_t>);
             uint32_t low = generate<uint64_t>();
             uint32_t high = generate<uint64_t>();
-            return (__uint128_t(high) << 64U) + low;
+            return T((uint128_t(high) << 64U) + low);
         }
     }
 

@@ -10,7 +10,7 @@
 #include "Physica/Core/Utils/CUDA/device_obj.h"
 
 namespace Physica {
-    template<class Derived, Scalar = Traits<Derived>::ScalarType> class RValueMatrix;
+    template<class Derived, Scalar = typename Traits<Derived>::ScalarType> class RValueMatrix;
 
     template<class T>
     concept Matrix = requires { typename std::remove_cvref_t<T>::ScalarType; } && []() consteval {

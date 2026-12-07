@@ -11,10 +11,18 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN TRUE)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES MSVC)
-    add_compile_options(/Wall)
-    add_compile_options(/wd4068 /wd4201 /wd4242 /wd4244 /wd4251 /wd4267 /wd4275 /wd4305 /wd4365 /wd4458 /wd4514 /wd4623 /wd4625 /wd4626 /wd4710 /wd4711 /wd4800 /wd4819 /wd4820 /wd4996 /wd5026 /wd5027 /wd5045 /wd5051 /wd5219)
+    add_compile_options(/Wall /EHsc /bigobj /utf-8)
+    include(MSVCWarnings)
+
+    if(PHYSICA_ARCH)
+        add_compile_options(/arch:${PHYSICA_ARCH})
+    endif()
 else()
-    add_compile_options(-march=${PHYSICA_ARCH})
+    if(PHYSICA_ARCH)
+        add_compile_options(-march=${PHYSICA_ARCH})
+    else()
+        add_compile_options(-march=native)
+    endif()
     add_compile_options(-Wall -Wextra -Wfatal-errors -fno-rtti)
     if(NOT PHYSICA_EmitLLVM)
         # These options leak into the IR.
@@ -153,7 +161,8 @@ if(CMAKE_BUILD_TYPE MATCHES Release AND NOT PHYSICA_EmitLLVM)
 endif()
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 ##############################################Libs################################################
-# FFTW3
+find_package(Threads REQUIRED)
+
 if(PHYSICA_FFTW)
     find_package(FFTW3 REQUIRED)
 endif()

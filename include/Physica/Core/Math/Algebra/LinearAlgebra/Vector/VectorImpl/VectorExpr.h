@@ -19,6 +19,7 @@ namespace Physica {
         using Base = RValueVector<VectorExpr<ID, V>>;
 
         template<std::ranges::view Operand> class View;
+        template<std::ranges::view Operand> View(Operand) -> View<Operand>; // FIXME: MSVC v19.52 fails to deduce View before its definition is seen; remove this line once fixed
     protected:
         using typename Base::T;
     private:
@@ -94,6 +95,8 @@ namespace Physica {
         using Base = RValueVector<VectorExpr<ID, LHS, RHS>>;
 
         template<class OpLHS, class OpRHS> class View;
+        // FIXME: MSVC v19.52 fails to deduce View before its definition is seen
+        template<class OpLHS, class OpRHS> View(OpLHS, OpRHS) -> View<OpLHS, OpRHS>;
     protected:
         using typename Base::T;
     private:

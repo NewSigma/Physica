@@ -31,6 +31,7 @@
 #include <cstdint>
 #include <bit>
 #include "Physica/Core/Utils/Builtin.h"
+#include "Physica/Core/Utils/UInt128.h"
 
 namespace Physica::Internal {
     enum OutputFnType : char {
@@ -48,7 +49,7 @@ namespace Physica::Internal {
 
     template<class OutI, class WorkI, OutputFnType Type>
     class OutputFn {
-        using HalfI1 = std::conditional<std::same_as<WorkI, __uint128_t>, uint64_t, void>::type;
+        using HalfI1 = std::conditional<std::same_as<WorkI, uint128_t>, uint64_t, void>::type;
         using HalfI2 = std::conditional<std::same_as<WorkI, uint64_t>, uint32_t, HalfI1>::type;
         using HalfI3 = std::conditional<std::same_as<WorkI, uint32_t>, uint16_t, HalfI2>::type;
         using HalfI = std::conditional<std::same_as<WorkI, uint16_t>, uint8_t, HalfI3>::type;
@@ -121,8 +122,8 @@ namespace Physica::Internal {
         if constexpr (std::same_as<uint64_t, WorkI>)
             return 6364136223846793005ULL;
         else {
-            static_assert(std::same_as<__uint128_t, WorkI>);
-            return (__uint128_t(2549297995355413924ULL) << 64U) + 4865540595714422341ULL;
+            static_assert(std::same_as<uint128_t, WorkI>);
+            return (uint128_t(2549297995355413924ULL) << 64U) + 4865540595714422341ULL;
         }
     }
 
@@ -137,8 +138,8 @@ namespace Physica::Internal {
         if constexpr (std::same_as<uint64_t, WorkI>)
             return 1442695040888963407ULL;
         else {
-            static_assert(std::same_as<__uint128_t, WorkI>);
-            return (__uint128_t(6364136223846793005ULL) << 64U) + 1442695040888963407ULL;
+            static_assert(std::same_as<uint128_t, WorkI>);
+            return (uint128_t(6364136223846793005ULL) << 64U) + 1442695040888963407ULL;
         }
     }
 
@@ -153,8 +154,8 @@ namespace Physica::Internal {
         if constexpr (std::same_as<uint64_t, WorkI>)
             return 12605985483714917081ULL;
         else {
-            static_assert(std::same_as<__uint128_t, WorkI>);
-            return (__uint128_t(17766728186571221404ULL) << 64U) + 12605985483714917081ULL;
+            static_assert(std::same_as<uint128_t, WorkI>);
+            return (uint128_t(17766728186571221404ULL) << 64U) + 12605985483714917081ULL;
         }
     }
 
@@ -169,8 +170,8 @@ namespace Physica::Internal {
         if constexpr (std::same_as<uint64_t, WorkI>)
             return 15009553638781119849ULL;
         else {
-            static_assert(std::same_as<__uint128_t, WorkI>);
-            return (__uint128_t(14422606686972528997ULL) << 64U) + 15009553638781119849ULL;
+            static_assert(std::same_as<uint128_t, WorkI>);
+            return (uint128_t(14422606686972528997ULL) << 64U) + 15009553638781119849ULL;
         }
     }
     /*
@@ -185,7 +186,7 @@ namespace Physica::Internal {
         constexpr uint8_t xshift = (TopSpare + OutBits) / 2;
 
         internal ^= internal >> xshift;
-        OutI result = internal >> BottomSpare;
+        OutI result = OutI(internal >> BottomSpare);
         return result;
     }
     /**
@@ -213,7 +214,7 @@ namespace Physica::Internal {
         constexpr uint8_t xshift = TopSpare + (OutBits + MaxRandShift) / 2;
         uint8_t rshift = Opbits ? uint8_t(internal >> (WorkBits - Opbits)) & Mask : 0;
         internal ^= internal >> xshift;
-        return internal >> (BottomSpare - MaxRandShift + rshift);
+        return OutI(internal >> (BottomSpare - MaxRandShift + rshift));
     }
     /**
      * High xorshift, followed by a random rotate; Fast.
@@ -253,7 +254,7 @@ namespace Physica::Internal {
     auto OutputFn<OutI, WorkI, Type>::rxs(WorkI internal) noexcept -> OutI {
         constexpr uint8_t Shift = WorkBits - OutBits;
         constexpr uint8_t ExtraShift = (OutBits - Shift) / 2;
-        uint8_t rshift = [=]() noexcept {
+        uint8_t rshift = uint8_t([=]() noexcept {
             if (Shift > (64 + 8))
                 return (internal >> (WorkBits - 6)) & 63;
             if (Shift > (32 + 4))
@@ -265,10 +266,10 @@ namespace Physica::Internal {
             if (Shift > (4 + 1))
                 return (internal >> (WorkBits - 2)) & 3;
             return (Shift > (2 + 1)) ? (internal >> (WorkBits - 1)) & 1 : 0;
-        }();
+        }());
 
         internal ^= internal >> (Shift + ExtraShift - rshift);
-        OutI result = internal >> rshift;
+        OutI result = OutI(internal >> rshift);
         return result;
     }
     /**
@@ -289,10 +290,10 @@ namespace Physica::Internal {
         }();
         constexpr uint8_t Shift = WorkBits - OutBits;
         constexpr uint8_t Mask = (1 << Opbits) - 1;
-        uint8_t rshift = Opbits ? (internal >> (WorkBits - Opbits)) & Mask : 0;
+        uint8_t rshift = uint8_t(Opbits ? (internal >> (WorkBits - Opbits)) & Mask : 0);
         internal ^= internal >> (Opbits + rshift);
         internal *= multiplierMCG();
-        OutI result = internal >> Shift;
+        OutI result = OutI(internal >> Shift);
         return result;
     }
     /**
@@ -324,7 +325,7 @@ namespace Physica::Internal {
         uint8_t rshift = Opbits ? uint8_t(internal >> (WorkBits - Opbits)) & Mask : 0;
         internal ^= internal >> (Opbits + rshift);
         internal *= multiplierMCG();
-        OutI result = internal >> Shift;
+        OutI result = OutI(internal >> Shift);
         result ^= result >> ((2U * OutBits + 2U) / 3U);
         return result;
     }
@@ -340,7 +341,7 @@ namespace Physica::Internal {
         constexpr uint8_t xshift = (TopSpare + OutBits) / 2;
 
         internal ^= internal >> xshift;
-        OutI result = internal >> BottomSpare;
+        OutI result = OutI(internal >> BottomSpare);
         return result;
     }
     /*
@@ -404,13 +405,13 @@ namespace Physica::Internal {
         uint8_t rot = Opbits ? uint8_t(internal >> (WorkBits - Opbits)) & Mask : 0;
         uint8_t amprot = (rot << amplifier) & Mask;
         internal ^= internal >> xshift;
-        HalfI lowbits = internal;
+        HalfI lowbits = HalfI(internal);
         lowbits = std::rotr(lowbits, amprot);
-        HalfI highbits = internal >> TopSpare;
+        HalfI highbits = HalfI(internal >> TopSpare);
         uint8_t rot2 = lowbits & Mask;
         uint8_t amprot2 = (rot2 << amplifier) & Mask;
         highbits = std::rotr(highbits, amprot2);
-        return (WorkI(highbits) << TopSpare) ^ WorkI(lowbits);
+        return OutI((WorkI(highbits) << TopSpare) ^ WorkI(lowbits));
     }
     /*
      * DXSM -- double xorshift multiply
@@ -458,7 +459,7 @@ namespace Physica::Internal {
         internal = unxorshift(internal, WorkBits, (2U * WorkBits + 2U) / 3U);
         internal *= unmultiplierMCG();
 
-        uint8_t rshift = Opbits ? (internal >> (WorkBits - Opbits)) & Mask : 0;
+        uint8_t rshift = uint8_t(Opbits ? (internal >> (WorkBits - Opbits)) & Mask : 0);
         internal = unxorshift(internal, WorkBits, Opbits + rshift);
         return internal;
     }

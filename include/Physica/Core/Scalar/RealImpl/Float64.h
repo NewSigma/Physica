@@ -6,6 +6,7 @@
  */
 #pragma once
 
+#include <cmath>
 #include <format>
 #include <istream>
 #include "Physica/CRCoro.h"
@@ -144,7 +145,11 @@ namespace Physica {
     }
 
     [[clang::no_sanitize("numerical")]] __host__ __device__ constexpr bool Real<Float64>::isSubNormal() const noexcept {
+    #if __has_builtin(__builtin_isnormal)
         return isFinite() && !__builtin_isnormal(d); // Use builtin to help no_sanitize
+    #else
+        return isFinite() && !std::isnormal(d);
+    #endif
     }
 
     __host__ __device__ constexpr bool Real<Float64>::isFinite() const noexcept {

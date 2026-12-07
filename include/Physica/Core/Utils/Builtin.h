@@ -12,6 +12,7 @@
 #include <cassert>
 #include <cstddef>
 #include <cstring>
+#include <limits>
 #include <memory>
 #include "Physica/Macro.h"
 
@@ -65,7 +66,12 @@ namespace Physica {
     [[nodiscard, gnu::always_inline]] __host__ __device__ constexpr inline size_t ckd_mul(size_t a, size_t b) noexcept {
         size_t result{};
         [[maybe_unused]] bool overflow = false;
+    #if __has_builtin(__builtin_mul_overflow)
         overflow = __builtin_mul_overflow(a, b, &result);
+    #else
+        overflow = a != 0 && b > std::numeric_limits<size_t>::max() / a;
+        result = a * b;
+    #endif
         assert(!overflow && "[Error]: Size arithmetic overflow");
         return result;
     }

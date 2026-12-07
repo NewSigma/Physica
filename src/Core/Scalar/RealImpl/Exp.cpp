@@ -184,9 +184,17 @@ namespace Physica { \
     template auto expm1(SIMD<Real<Prec>, Size>) noexcept -> SIMD<Real<Prec>, Size>; \
 }
 
+#if defined(PHYSICA_X64) || defined(__SSE2__) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
 PHYSICA_INSTANTIATE(Float32, 4)
-PHYSICA_INSTANTIATE(Float32, 8)
-PHYSICA_INSTANTIATE(Float32, 16)
 PHYSICA_INSTANTIATE(Float64, 2)
+#endif
+
+#ifdef __AVX__
+PHYSICA_INSTANTIATE(Float32, 8)
 PHYSICA_INSTANTIATE(Float64, 4)
+#endif
+
+#if defined(__AVX512F__) || defined(__AVX512__)
+PHYSICA_INSTANTIATE(Float32, 16)
 PHYSICA_INSTANTIATE(Float64, 8)
+#endif

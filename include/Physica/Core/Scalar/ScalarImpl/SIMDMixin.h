@@ -89,7 +89,7 @@ namespace Physica {
         constexpr int Size1 = isComplex() ? size() * 2 : size();
         if constexpr (Size1 == 2)
             return x;
-        if constexpr (Size1 == 4)
+        else if constexpr (Size1 == 4)
             return x.template permute<0, 2, 1, 3>();
         else if constexpr (Size1 == 8)
             return x.template permute<0, 2, 4, 6, 1, 3, 5, 7>();
@@ -107,7 +107,7 @@ namespace Physica {
         constexpr int Size1 = isComplex() ? size() * 2 : size();
         if constexpr (Size1 == 2)
             return x;
-        if constexpr (Size1 == 4)
+        else if constexpr (Size1 == 4)
             return x.template permute<0, 2, 1, 3>();
         else if constexpr (Size1 == 8)
             return x.template permute<0, 4, 1, 5, 2, 6, 3, 7>();

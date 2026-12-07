@@ -19,6 +19,8 @@
 using namespace Physica;
 
 namespace {
+    [[maybe_unused]] constexpr const char* ErrorNoMPI = "[Error]: Cannot initialize MPI if not compiled with MPI support";
+
     constexpr void checkPID([[maybe_unused]] int pid) noexcept {
         assert(0 <= pid && pid < MPI::getNumRank());
     }
@@ -28,9 +30,9 @@ namespace {
         checkPID(pids...);
     }
 
-    [[maybe_unused]] constexpr MPI::op_handle toOpHandle(MPI::ReduceOp op) noexcept {
-        switch (op) {
+    [[maybe_unused]] constexpr MPI::op_handle toOpHandle([[maybe_unused]] MPI::ReduceOp op) noexcept {
     #ifdef PHYSICA_MPI
+        switch (op) {
         case MPI::ReduceOp::Sum:
             return MPI::op_handle(MPI_SUM);
         case MPI::ReduceOp::Prod:
@@ -51,10 +53,12 @@ namespace {
             return MPI::op_handle(MPI_LXOR);
         case MPI::ReduceOp::BXor:
             return MPI::op_handle(MPI_BXOR);
-    #endif
         default:
             unreachable();
         }
+    #else
+        noImpl(ErrorNoMPI);
+    #endif
     }
 }
 
@@ -76,7 +80,7 @@ MPI::MPI() noexcept {
         MPI_Abort(MPI_Comm(World), EXIT_FAILURE);
     }
 #else
-    noImpl("[Error]: Cannot initialize MPI if not compiled with MPI support");
+    noImpl(ErrorNoMPI);
 #endif
 }
 
@@ -250,9 +254,9 @@ void MPI::wait([[maybe_unused]] comm_handle comm) {
 #endif
 }
 
-auto MPI::dtype_primitive(PrimitiveType type) noexcept -> dtype_handle {
-    switch (type) {
+auto MPI::dtype_primitive([[maybe_unused]] PrimitiveType type) noexcept -> dtype_handle {
 #ifdef PHYSICA_MPI
+    switch (type) {
     case PrimitiveType::Int8:
         return dtype_handle(MPI_INT8_T);
     case PrimitiveType::Int16:
@@ -299,8 +303,10 @@ auto MPI::dtype_primitive(PrimitiveType type) noexcept -> dtype_handle {
         return dtype_handle(MPI_DOUBLE);
     case PrimitiveType::LongDouble:
         return dtype_handle(MPI_LONG_DOUBLE);
-#endif
     default:
         unreachable();
     }
+#else
+    noImpl(ErrorNoMPI);
+#endif
 }

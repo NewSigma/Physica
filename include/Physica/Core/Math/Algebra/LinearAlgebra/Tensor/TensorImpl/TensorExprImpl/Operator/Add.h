@@ -49,6 +49,8 @@ namespace Physica {
     class TensorExpr<ExprID::Add, X, U>
             : public BinaryTensorExpr<ExprID::Add, X, U> {
         using Base = BinaryTensorExpr<ExprID::Add, X, U>;
+    public:
+        using typename Base::IndexType;
     protected:
         using typename Base::T;
     public:

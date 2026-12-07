@@ -76,12 +76,11 @@ namespace Physica {
     public:
         using typename Base::ScalarType;
     protected:
-        using typename Base::T;
         using typename Base::Tv;
     public:
         using Base::Base;
         /* Operations */
-        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
+        [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const;
 
         void reverse(const Matrix auto& grad) const noexcept;
         using Base::reverse;
@@ -93,7 +92,7 @@ namespace Physica {
     };
 
     template<Matrix M1, Matrix M2>
-    auto MatrixExpr<ExprID::Div, M1, M2>::calc(size_t row, size_t col) const -> CoDiff<T> {
+    auto MatrixExpr<ExprID::Div, M1, M2>::calc(size_t row, size_t col) const -> CoDiff<ScalarType> {
         assert(!getRHS().calc(row, col).isSubNormal() && "[Error]: Division overflow");
         return getLHS().calc(row, col) / getRHS().calc(row, col);
     }

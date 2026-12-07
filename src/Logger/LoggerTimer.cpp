@@ -1,27 +1,22 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2025 Weibo He
+ * SPDX-FileCopyrightText: 2020-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #include <cassert>
-#include <sys/time.h>
+#include <chrono>
 #include "Physica/Logger/LoggerTimer.h"
 
 using namespace Physica;
 
-LoggerTimer::LoggerTimer() {
-    gettimeofday(&startTime, nullptr);
-    startCycle = Cycler::now();
-}
+LoggerTimer::LoggerTimer() : startTime(std::chrono::system_clock::now()), startCycle(Cycler::now()) {}
 
-timeval LoggerTimer::toTime(uint64_t cycle) const {
+auto LoggerTimer::toTime(uint64_t cycle) const -> WallTime {
     assert(cycle > startCycle);
-    const uint64_t delta = cycle - startCycle;
-    const uint64_t us = Cycler::toMicroseconds(delta) + startTime.tv_usec;
-    const uint64_t s = us / 1000000;
-    timeval result = startTime;
-    result.tv_sec += s;
-    result.tv_usec = us - 1000000 * s;
-    return result;
+    const auto delta = std::chrono::microseconds(Cycler::toMicroseconds(cycle - startCycle));
+    const auto time = startTime + delta;
+    const auto seconds = std::chrono::time_point_cast<std::chrono::seconds>(time);
+    const auto microseconds = std::chrono::duration_cast<std::chrono::microseconds>(time - seconds).count();
+    return {.seconds = std::chrono::system_clock::to_time_t(seconds), .microseconds = microseconds};
 }
