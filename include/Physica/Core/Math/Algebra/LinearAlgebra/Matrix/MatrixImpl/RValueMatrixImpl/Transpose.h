@@ -21,7 +21,7 @@ namespace Physica {
 
     template<Matrix M>
     class Transpose<M> : public RValueMatrix<Transpose<M>> {
-        using This = Transpose<M>;
+        using This = Transpose;
         using Base = RValueMatrix<This>;
     public:
         using typename Base::T;
@@ -141,7 +141,7 @@ namespace Physica {
 
     template<Vector V>
     class Transpose<V> : public RValueMatrix<Transpose<V>> {
-        using This = Transpose<V>;
+        using This = Transpose;
         using Base = RValueMatrix<This>;
     public:
         using typename Base::T;

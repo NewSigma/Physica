@@ -12,7 +12,7 @@
 namespace Physica {
     template<Tensor T> requires(std::remove_cvref_t<T>::isLValueTensor() && !std::remove_cvref_t<T>::isCompact())
     class Flatten<T> : public LValueVector<Flatten<T>> {
-        using This = Flatten<T>;
+        using This = Flatten;
 
         decay_rvalue_t<T> tensor;
     public:

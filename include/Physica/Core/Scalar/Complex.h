@@ -20,7 +20,7 @@ namespace Physica {
 
     template<Scalar T>
     class Complex<T> : public ScalarMixin<Complex<T>>, public CRCoro<Complex<T>> {
-        using This = Complex<T>;
+        using This = Complex;
         using Base = ScalarMixin<This>;
     #ifndef PHYSICA_MKL
         struct MKL_Complex8 {};

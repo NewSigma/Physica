@@ -11,7 +11,7 @@
 namespace Physica {
     template<Tensor X> requires(std::remove_cvref_t<X>::isCompact())
     class TensorBlock<X> : public StridedTensor<TensorBlock<X>> {
-        using This = TensorBlock<X>;
+        using This = TensorBlock;
         using Base = StridedTensor<This>;
     public:
         using IndexType = std::remove_cvref_t<X>::IndexType;

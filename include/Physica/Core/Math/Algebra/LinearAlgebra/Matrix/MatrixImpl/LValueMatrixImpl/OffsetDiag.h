@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M> requires(std::remove_cvref_t<M>::isLValueMatrix() && !std::remove_cvref_t<M>::isStrided())
     class OffsetDiag<M> : public LValueVector<OffsetDiag<M>> {
-        using This = OffsetDiag<M>;
+        using This = OffsetDiag;
         using Base = LValueVector<This>;
     private:
         decay_rvalue_t<M> mat;

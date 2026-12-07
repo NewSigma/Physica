@@ -11,7 +11,7 @@
 namespace Physica {
     template<class V, int GradOrder> requires(std::remove_cvref_t<V>::isLValueVector())
     class GradVector<V, GradOrder> : public LValueVector<GradVector<V, GradOrder>> {
-        using This = GradVector<V, GradOrder>;
+        using This = GradVector;
         using Base = LValueVector<This>;
         static_assert(std::remove_cvref_t<V>::isDiffable(), "[Error]: Redundant GradVector");
     protected:

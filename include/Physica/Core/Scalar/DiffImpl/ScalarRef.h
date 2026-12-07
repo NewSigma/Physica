@@ -14,7 +14,7 @@ namespace Physica {
      */
     template<Scalar T> requires(instanceof_tx<T, Diff>)
     class ScalarRef<T> : public ScalarMixin<ScalarRef<T>> {
-        using This = ScalarRef<T>;
+        using This = ScalarRef;
         using Base = ScalarMixin<This>;
 
         using Tr = std::remove_const_t<T>::RealType;

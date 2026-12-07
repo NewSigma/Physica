@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M> requires(std::remove_cvref_t<M>::isLValueMatrix() && !std::remove_cvref_t<M>::isStrided())
     class MainDiag<M> : public LValueVector<MainDiag<M>> {
-        using This = MainDiag<M>;
+        using This = MainDiag;
         using Base = LValueVector<This>;
     private:
         decay_rvalue_t<M> mat;

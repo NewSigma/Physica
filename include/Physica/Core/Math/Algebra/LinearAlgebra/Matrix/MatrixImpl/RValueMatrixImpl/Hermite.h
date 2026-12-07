@@ -23,7 +23,7 @@ namespace Physica {
 
     template<Matrix M>
     class Hermite<M> : public RValueMatrix<Hermite<M>> {
-        using This = Hermite<M>;
+        using This = Hermite;
         using Base = RValueMatrix<This>;
     protected:
         using typename Base::T;
@@ -112,7 +112,7 @@ namespace Physica {
 
     template<Vector V>
     class Hermite<V> : public RValueMatrix<Hermite<V>> {
-        using This = Hermite<V>;
+        using This = Hermite;
         using Base = RValueMatrix<This>;
     protected:
         using typename Base::T;

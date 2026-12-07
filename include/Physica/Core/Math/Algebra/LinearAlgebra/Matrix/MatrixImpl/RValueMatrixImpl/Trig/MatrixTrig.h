@@ -12,7 +12,7 @@
 namespace Physica {
     template<Matrix M, bool Upper, bool Unit>
     class MatrixTrig<M, Upper, Unit> : public RValueMatrix<MatrixTrig<M, Upper, Unit>> {
-        using This = MatrixTrig<M, Upper, Unit>;
+        using This = MatrixTrig;
         using Base = RValueMatrix<This>;
     protected:
         using typename Base::T;

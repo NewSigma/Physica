@@ -11,7 +11,7 @@
 namespace Physica {
     template<Tensor X> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isCompact())
     class TensorBlock<X> : public LValueTensor<TensorBlock<X>> {
-        using This = TensorBlock<X>;
+        using This = TensorBlock;
         using Base = LValueTensor<This>;
     public:
         using typename Base::ScalarType;

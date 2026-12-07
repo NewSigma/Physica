@@ -28,7 +28,7 @@ namespace Physica {
 
     template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())
     class TensorSlice<X, DimR, DimC> : public Internal::TensorSliceBase<X, DimR, DimC> {
-        using This = TensorSlice<X, DimR, DimC>;
+        using This = TensorSlice;
         using Base = Internal::TensorSliceBase<X, DimR, DimC>;
         using IndexType = std::remove_cvref_t<X>::IndexType;
 

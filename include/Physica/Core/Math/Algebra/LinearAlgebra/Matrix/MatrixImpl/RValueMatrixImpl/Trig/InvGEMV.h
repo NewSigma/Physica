@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M, Vector V> requires(instanceof<M, Inverse> && instanceof_tx<typename Traits<M>::ExprType, MatrixTrig>)
     class GEMV<M, V> : public RValueVector<GEMV<M, V>> {
-        using This = GEMV<M, V>;
+        using This = GEMV;
         using Base = RValueVector<This>;
     public:
         using Base::isComplex;

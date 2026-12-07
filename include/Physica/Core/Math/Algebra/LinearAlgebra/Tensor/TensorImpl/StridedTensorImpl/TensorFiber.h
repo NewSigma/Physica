@@ -20,7 +20,7 @@ namespace Physica {
 
     template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isStrided())
     class TensorFiber<X, Dim> : public Internal::TensorFiberBase<X, Dim> {
-        using This = TensorFiber<X, Dim>;
+        using This = TensorFiber;
         using Base = Internal::TensorFiberBase<X, Dim>;
         using IndexType = std::remove_cvref_t<X>::IndexType;
 

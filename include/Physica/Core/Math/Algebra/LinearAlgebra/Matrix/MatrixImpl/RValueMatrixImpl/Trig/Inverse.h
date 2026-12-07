@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M> requires(instanceof_tx<M, MatrixTrig>)
     class Inverse<M> : public RValueMatrix<Inverse<M>> {
-        using This = Inverse<M>;
+        using This = Inverse;
         using Base = RValueMatrix<This>;
     protected:
         using typename Base::T;

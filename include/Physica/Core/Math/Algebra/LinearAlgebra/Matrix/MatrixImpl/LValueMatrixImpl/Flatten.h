@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M> requires(std::remove_cvref_t<M>::isLValueMatrix() && !std::remove_cvref_t<M>::isCompact())
     class Flatten<M> : public LValueVector<Flatten<M>> {
-        using This = Flatten<M>;
+        using This = Flatten;
         using Base = LValueVector<This>;
 
         decay_rvalue_t<M> mat;

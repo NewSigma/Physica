@@ -11,7 +11,7 @@
 namespace Physica {
     template<class V> requires(std::remove_cvref_t<V>::isLValueVector())
     class ValueVector<V> : public LValueVector<ValueVector<V>> {
-        using This = ValueVector<V>;
+        using This = ValueVector;
         using Base = LValueVector<This>;
     private:
         decay_rvalue_t<V> v;

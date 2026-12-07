@@ -15,7 +15,7 @@ namespace Physica {
 
     template<Matrix M, size_t Row, size_t Col>
     class CompactMatrixBlock<M, Row, Col> : public CompactVector<CompactMatrixBlock<M, Row, Col>> {
-        using This = CompactMatrixBlock<M, Row, Col>;
+        using This = CompactMatrixBlock;
         using Base = CompactVector<This>;
         using MaybeRowCount = std::conditional_t<Row == Dynamic, size_t, Empty>;
         using MaybeColCount = std::conditional_t<Col == Dynamic, size_t, Empty>;

@@ -13,7 +13,7 @@ namespace Physica {
 
     template<Matrix M>
     class Inverse<M> : public RValueMatrix<Inverse<M>> {
-        using This = Inverse<M>;
+        using This = Inverse;
         using Base = RValueMatrix<This>;
         using typename Base::T;
 

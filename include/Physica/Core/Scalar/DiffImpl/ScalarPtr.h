@@ -14,7 +14,7 @@ namespace Physica {
      */
     template<Scalar T> requires(instanceof_tx<T, Diff>)
     class ScalarPtr<T> {
-        using This = ScalarPtr<T>;
+        using This = ScalarPtr;
         using RefTy = ScalarRef<T>;
 
         using Tv = std::remove_const_t<T>::ValueType;

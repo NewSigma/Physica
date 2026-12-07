@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M>
     class Flatten<M> : public RValueVector<Flatten<M>> {
-        using This = Flatten<M>;
+        using This = Flatten;
         using Base = RValueVector<Flatten<M>>;
 
         decay_rvalue_t<M> mat;

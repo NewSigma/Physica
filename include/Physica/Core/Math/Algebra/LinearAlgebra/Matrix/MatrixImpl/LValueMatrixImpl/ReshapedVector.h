@@ -11,7 +11,7 @@
 namespace Physica {
     template<Vector V, int MatrixMajor, size_t Row, size_t Col> requires(std::remove_cvref_t<V>::isLValueVector() && !std::remove_cvref_t<V>::isStrided())
     class ReshapedVector<V, MatrixMajor, Row, Col> : public LValueMatrix<ReshapedVector<V, MatrixMajor, Row, Col>> {
-        using This = ReshapedVector<V, MatrixMajor, Row, Col>;
+        using This = ReshapedVector;
         using Base = LValueMatrix<This>;
         using MaybeRow = std::conditional_t<Row == Dynamic, size_t, Empty>;
         using MaybeCol = std::conditional_t<Col == Dynamic, size_t, Empty>;

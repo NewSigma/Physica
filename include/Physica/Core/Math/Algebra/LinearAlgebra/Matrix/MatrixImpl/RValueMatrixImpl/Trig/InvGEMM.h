@@ -23,7 +23,7 @@ namespace Physica {
 
     template<Matrix M1, Matrix M2> requires(Internal::isInvTrig<M1>() != Internal::isInvTrig<M2>())
     class GEMM<M1, M2> : public RValueMatrix<GEMM<M1, M2>> {
-        using This = GEMM<M1, M2>;
+        using This = GEMM;
         using Base = RValueMatrix<This>;
     public:
         using Base::isComplex;

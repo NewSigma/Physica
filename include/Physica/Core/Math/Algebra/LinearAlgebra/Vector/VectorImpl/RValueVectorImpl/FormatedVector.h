@@ -13,7 +13,7 @@ namespace Physica {
 
     template<Vector V>
     class FormatedVector<V> {
-        using This = FormatedVector<V>;
+        using This = FormatedVector;
 
         const V& data;
         std::string prefix;

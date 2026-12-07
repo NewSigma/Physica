@@ -12,7 +12,7 @@
 namespace Physica {
     template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
     class TensorSlice<X, DimR, DimC> : public LValueMatrix<TensorSlice<X, DimR, DimC>> {
-        using This = TensorSlice<X, DimR, DimC>;
+        using This = TensorSlice;
         using Base = LValueMatrix<TensorSlice<X, DimR, DimC>>;
         using IndexType = std::remove_cvref_t<X>::IndexType;
 

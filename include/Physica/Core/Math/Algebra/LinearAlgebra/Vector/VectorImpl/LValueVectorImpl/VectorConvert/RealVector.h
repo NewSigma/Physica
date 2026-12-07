@@ -11,7 +11,7 @@
 namespace Physica {
     template<class V> requires(std::remove_cvref_t<V>::isLValueVector() && !std::remove_cvref_t<V>::isStrided())
     class RealVector<V> : public LValueVector<RealVector<V>> {
-        using This = RealVector<V>;
+        using This = RealVector;
         using Base = LValueVector<This>;
     protected:
         using typename Base::T;

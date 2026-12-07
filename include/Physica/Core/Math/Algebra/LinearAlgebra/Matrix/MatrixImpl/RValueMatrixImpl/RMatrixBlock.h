@@ -15,7 +15,7 @@ namespace Physica {
 
     template<Matrix M, size_t Row, size_t Col> requires(Row == 1 || Col == 1)
     class RMatrixBlock<M, Row, Col> : public RValueVector<RMatrixBlock<M, Row, Col>> {
-        using This = RMatrixBlock<M, Row, Col>;
+        using This = RMatrixBlock;
         using Base = RValueVector<This>;
         using MaybeRowCount = std::conditional_t<Row == Dynamic, size_t, Empty>;
         using MaybeColCount = std::conditional_t<Col == Dynamic, size_t, Empty>;

@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M> requires(std::remove_cvref_t<M>::isCompact())
     class Transpose<M> : public CompactMatrix<Transpose<M>> {
-        using This = Transpose<M>;
+        using This = Transpose;
         using Base = CompactMatrix<This>;
     public:
         using typename Base::T;
@@ -144,7 +144,7 @@ namespace Physica {
 
     template<Vector V> requires(std::remove_cvref_t<V>::isCompact())
     class Transpose<V> : public CompactMatrix<Transpose<V>> {
-        using This = Transpose<V>;
+        using This = Transpose;
         using Base = CompactMatrix<This>;
     public:
         using typename Base::T;

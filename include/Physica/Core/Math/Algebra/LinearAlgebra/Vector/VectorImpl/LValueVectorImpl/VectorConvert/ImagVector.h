@@ -11,7 +11,7 @@
 namespace Physica {
     template<class V> requires(std::remove_cvref_t<V>::isLValueVector() && !std::remove_cvref_t<V>::isStrided())
     class ImagVector<V> : public LValueVector<ImagVector<V>> {
-        using This = ImagVector<V>;
+        using This = ImagVector;
         using Base = LValueVector<This>;
     protected:
         using typename Base::T;

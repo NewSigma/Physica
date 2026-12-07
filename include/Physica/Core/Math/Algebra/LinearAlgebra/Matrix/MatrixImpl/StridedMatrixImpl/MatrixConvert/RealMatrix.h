@@ -11,7 +11,7 @@
 namespace Physica {
     template<class M> requires(std::remove_cvref_t<M>::isStrided() && std::remove_cvref_t<M>::isComplex())
     class RealMatrix<M> : public StridedMatrix<RealMatrix<M>> {
-        using This = RealMatrix<M>;
+        using This = RealMatrix;
         using Base = StridedMatrix<This>;
     protected:
         using typename Base::T;

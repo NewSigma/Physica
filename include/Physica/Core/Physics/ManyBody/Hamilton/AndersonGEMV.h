@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M, Vector V> requires(instanceof_tx<M, AndersonMatrix>)
     class GEMV<M, V> : public RValueVector<GEMV<M, V>> {
-        using This = GEMV<M, V>;
+        using This = GEMV;
         using Base = RValueVector<This>;
         constexpr static int NumSite = Traits<std::remove_cvref_t<M>>::NumSite;
     public:

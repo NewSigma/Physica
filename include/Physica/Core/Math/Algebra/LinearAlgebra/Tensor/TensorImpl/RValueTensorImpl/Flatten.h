@@ -12,7 +12,7 @@
 namespace Physica {
     template<Tensor T>
     class Flatten<T> : public RValueVector<Flatten<T>> {
-        using This = Flatten<T>;
+        using This = Flatten;
         using Base = RValueVector<This>;
 
         decay_rvalue_t<T> tensor;

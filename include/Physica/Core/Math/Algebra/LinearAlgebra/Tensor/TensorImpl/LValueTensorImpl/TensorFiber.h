@@ -11,7 +11,7 @@
 namespace Physica {
     template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
     class TensorFiber<X, Dim> : public LValueVector<TensorFiber<X, Dim>> {
-        using This = TensorFiber<X, Dim>;
+        using This = TensorFiber;
         using Base = LValueVector<TensorFiber<X, Dim>>;
         using IndexType = std::remove_cvref_t<X>::IndexType;
 

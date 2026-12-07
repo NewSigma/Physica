@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M1, Matrix M2> requires(instanceof<M2, Inverse> && instanceof_tx<typename Traits<M2>::ExprType, DiagMatrix>)
     class GEMM<M1, M2> : public RValueMatrix<GEMM<M1, M2>> {
-        using This = GEMM<M1, M2>;
+        using This = GEMM;
         using Base = RValueMatrix<This>;
     protected:
         using typename Base::T;
@@ -72,7 +72,7 @@ namespace Physica {
 
     template<Matrix M1, Matrix M2> requires(instanceof<M1, Inverse> && instanceof_tx<typename Traits<M1>::ExprType, DiagMatrix>)
     class GEMM<M1, M2> : public RValueMatrix<GEMM<M1, M2>> {
-        using This = GEMM<M1, M2>;
+        using This = GEMM;
         using Base = RValueMatrix<This>;
     protected:
         using typename Base::T;

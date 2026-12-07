@@ -168,7 +168,7 @@ namespace Physica {
 
     template<Matrix M, size_t Row, size_t Col>
     class StridedMatrixBlock<M, Row, Col> : public StridedMatrix<StridedMatrixBlock<M, Row, Col>> {
-        using This = StridedMatrixBlock<M, Row, Col>;
+        using This = StridedMatrixBlock;
         using Base = StridedMatrix<This>;
         using MaybeRowCount = std::conditional_t<Row == Dynamic, size_t, Empty>;
         using MaybeColCount = std::conditional_t<Col == Dynamic, size_t, Empty>;

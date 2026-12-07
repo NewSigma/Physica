@@ -12,7 +12,7 @@
 namespace Physica {
     template<Matrix M, Vector V> requires(instanceof_tx<M, TransIsingMatrix>)
     class GEMV<M, V> : public RValueVector<GEMV<M, V>> {
-        using This = GEMV<M, V>;
+        using This = GEMV;
         using Base = RValueVector<This>;
         using M1 = std::remove_cvref<M>::type;
         constexpr static unsigned int NumSite = M1::NumSite;

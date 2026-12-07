@@ -12,7 +12,7 @@
 namespace Physica {
     template<Matrix M> requires(std::remove_cvref_t<M>::isStrided())
     class OffsetDiag<M> : public StridedVector<OffsetDiag<M>> {
-        using This = OffsetDiag<M>;
+        using This = OffsetDiag;
         using Base = StridedVector<This>;
     private:
         decay_rvalue_t<M> mat;

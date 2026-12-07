@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M1, MatrixTrig> || instanceof_tx<M2, MatrixTrig>)
     class GEMM<M1, M2> : public RValueMatrix<GEMM<M1, M2>> {
-        using This = GEMM<M1, M2>;
+        using This = GEMM;
         using Base = RValueMatrix<This>;
 
         constexpr static bool TrigLHS = instanceof_tx<M1, MatrixTrig>;

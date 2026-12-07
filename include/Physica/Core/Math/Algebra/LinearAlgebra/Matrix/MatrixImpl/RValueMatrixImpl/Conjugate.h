@@ -11,7 +11,7 @@
 namespace Physica {
     template<Matrix M>
     class Conjugate<M> : public RValueMatrix<Conjugate<M>> {
-        using This = Conjugate<M>;
+        using This = Conjugate;
         using Base = RValueMatrix<This>;
     protected:
         using typename Base::T;

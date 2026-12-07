@@ -12,7 +12,7 @@
 namespace Physica {
     template<Matrix M> requires(std::remove_cvref_t<M>::isStrided())
     class MainDiag<M> : public StridedVector<MainDiag<M>> {
-        using This = MainDiag<M>;
+        using This = MainDiag;
         using Base = StridedVector<This>;
     private:
         decay_rvalue_t<M> mat;

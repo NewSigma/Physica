@@ -11,7 +11,7 @@
 namespace Physica {
     template<class V> requires(std::remove_cvref_t<V>::isStrided())
     class ImagVector<V> : public StridedVector<ImagVector<V>> {
-        using This = ImagVector<V>;
+        using This = ImagVector;
         using Base = StridedVector<This>;
     protected:
         using typename Base::T;
