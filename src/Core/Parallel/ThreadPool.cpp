@@ -5,10 +5,16 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 #include "Physica/Core/Parallel/ThreadPool.h"
+#include <algorithm>
+#include <iostream>
 #include <queue>
 #include <thread>
+#include <utility>
 #include <xmmintrin.h>
 #include <pmmintrin.h>
+#ifdef __linux__
+    #include <sched.h>
+#endif
 #ifdef PHYSICA_MKL
     #include <mkl_vml.h>
 #endif
@@ -39,14 +45,31 @@ namespace {
 
     [[maybe_unused]] const GlobalEnv init{};
 
-    int getNumProcessor() noexcept {
+    [[nodiscard]] int getNumProcessor() noexcept {
     #ifdef __linux__
+        cpu_set_t set;
+        CPU_ZERO(&set);
+        if (sched_getaffinity(0, sizeof(set), &set) == 0)
+            return std::max(1, CPU_COUNT(&set));
         return get_nprocs();
     #else
+        DWORD_PTR processMask = 0;
+        DWORD_PTR systemMask = 0;
+        if (GetProcessAffinityMask(GetCurrentProcess(), &processMask, &systemMask))
+            return std::max(1, int(std::popcount(processMask)));
         SYSTEM_INFO sinfo;
         GetSystemInfo(&sinfo);
-        return sinfo.dwNumberOfProcessors;
+        return int(sinfo.dwNumberOfProcessors);
     #endif
+    }
+
+    void check(int numThreads) noexcept {
+        assert(numThreads > 0 && "[Error]: numThreads must be positive");
+        const int numProcessor = getNumProcessor();
+        if (numThreads > numProcessor) [[unlikely]] {
+            std::cerr << "Threads over-subscribe";
+            std::abort();
+        }
     }
     /**
      * Generate a sequence of random seed (using the PCG-XSH-RS scheme)
@@ -129,10 +152,10 @@ void ThreadPool::Scheduler::await_suspend(Handle handle) noexcept {
     getInstance().notify_one();
 }
 
-int ThreadPool::numThreadRequired = 0;
+int ThreadPool::numThreadRequired = Dynamic;
 
 ThreadPool::ThreadPool(int numThreads) : queues(numThreads) {
-    assert(numThreads > 0 && "[Error]: numThreads must be positive");
+    check(numThreads);
     spawnWorkers();
 }
 
@@ -178,9 +201,9 @@ void ThreadPool::waitExit() {
 }
 
 void ThreadPool::resize(int numThreads) {
-    assert(numThreads > 0 && "[Error]: numThreads must be positive");
     if (numThreads == getNumThreads())
         return;
+    check(numThreads);
     waitExit();
 
     exit = false;
@@ -190,10 +213,9 @@ void ThreadPool::resize(int numThreads) {
 
 auto ThreadPool::getInstance() noexcept -> This& {
     static ThreadPool pool([]() {
-        int numProcessor = getNumProcessor();
         int num = ThreadPool::numThreadRequired;
-        if (num == 0 || num > numProcessor)
-            num = std::max(1, numProcessor * 3 / 4);
+        if (std::cmp_equal(num , Dynamic))
+            num = std::max(1, getNumProcessor() * 3 / 4);
         return num;
     }());
     return pool;
