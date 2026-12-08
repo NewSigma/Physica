@@ -131,8 +131,8 @@ namespace Physica {
     template<ExprID ID, class LHS, class RHS>
     BinaryVectorExpr<ID, LHS, RHS>::BinaryVectorExpr(LHS lhs_, RHS rhs_) noexcept : lhs(std::forward<LHS>(lhs_)), rhs(std::forward<RHS>(rhs_)) {
         if constexpr (Vector<LHS> && Vector<RHS>) {
-            constexpr size_t Size1 = lhs.getSizeAtCompile();
-            constexpr size_t Size2 = rhs.getSizeAtCompile();
+            constexpr size_t Size1 = std::remove_cvref_t<LHS>::getSizeAtCompile();
+            constexpr size_t Size2 = std::remove_cvref_t<RHS>::getSizeAtCompile();
             static_assert(Size1 == Size2 || Size1 == Dynamic || Size2 == Dynamic);
             assert(lhs.getLength() == rhs.getLength());
         }

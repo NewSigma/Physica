@@ -197,7 +197,7 @@ namespace Physica {
     template<Scalar T>
     template<RNG R, ExecutePolicy P>
     bool HamiltonMC<T>::step_radial(auto&& forceModel, Trv sigmaR) {
-        static_assert(!kinetic.isPeriodBoundary(), "[Error]: Radial update only applies to noncompact system");
+        static_assert(!KineticModel::isPeriodBoundary(), "[Error]: Radial update only applies to noncompact system");
         assert(sigmaR.isPositive());
         sample.assign(root.getPhaseMatrix().col(0).tail(getDOF()));
         if (!samplePot.isFinite())

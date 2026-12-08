@@ -133,7 +133,7 @@ namespace Physica {
     template<Matrix M1, Matrix M2>
     void device_obj<GEMM<M1, M2>>::assign_impl_cublas(Matrix auto& target, Tv alpha, Tv beta) const {
         using Tm = decltype(std::declval<T>().toCUDA());
-        constexpr bool IsDeviceMatrix = getLHS().getSizeAtCompile() == Dynamic && getRHS().getSizeAtCompile() == Dynamic;
+        constexpr bool IsDeviceMatrix = std::remove_cvref_t<M1>::getSizeAtCompile() == Dynamic && std::remove_cvref_t<M2>::getSizeAtCompile() == Dynamic;
         constexpr bool isTranspose1 = instanceof<M1, Transpose>;
         constexpr bool isTranspose2 = instanceof<M2, Transpose>;
         static_assert(IsDeviceMatrix, "[Error]: Fixed matrix is on host, pass it to device before calling cuBLAS");

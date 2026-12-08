@@ -55,9 +55,9 @@ namespace Physica {
         if constexpr (T::isForwardDiff()) {
             const auto& lhs = self.lhs;
             const auto& rhs = self.rhs;
-            if constexpr (!lhs.isForwardDiff())
+            if constexpr (!std::remove_cvref_t<LHS>::isForwardDiff())
                 return T(rhs.values() * lhs, rhs.grads() * lhs);
-            else if constexpr (!rhs.isForwardDiff())
+            else if constexpr (!std::remove_cvref_t<RHS>::isForwardDiff())
                 return T(lhs.values() * rhs, lhs.grads() * rhs);
             else {
                 constexpr static int Order = T::Order - 1;
@@ -83,7 +83,7 @@ namespace Physica {
             if constexpr (ReverseDiff<RHS>)
                 rhs.reverse(lhs.values() * result.grad());
         }
-        else if constexpr (self.lhs.isFastPacket() && self.rhs.isFastPacket()) {
+        else if constexpr (std::remove_cvref_t<LHS>::isFastPacket() && std::remove_cvref_t<RHS>::isFastPacket()) {
             if constexpr (Internal::EnableSIMD<LHS, RHS>::value)
                 co_return self.calc_base_simd();
             else if constexpr (T1::isComplex() && std::same_as<typename T1::RealType, T2>)

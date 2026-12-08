@@ -22,7 +22,7 @@ namespace {
     }
 }
 
-static_assert(device_obj<VectorND<float32>>{}.transpose().isCompact(), "Transpose of a compact vector is a compact vector");
+static_assert(std::remove_cvref_t<decltype(device_obj<VectorND<float32>>{}.transpose())>::isCompact(), "Transpose of a compact vector is a compact vector");
 
 int main() {
     const VectorType a{1, 2, 3, 4};

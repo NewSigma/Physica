@@ -14,7 +14,7 @@ namespace Physica {
         using Tm = decltype(std::declval<T>().toMKL());
         static_assert(std::remove_cvref_t<decltype(mat)>::getMinorStrideAtCompile() == 1,
                       "[Error]: MKL expects a contiguous minor direction");
-        constexpr auto Layout = mat.getMajor() == MatrixMajor::Row ? CblasRowMajor : CblasColMajor;
+        constexpr auto Layout = std::remove_cvref_t<M>::getMajor() == MatrixMajor::Row ? CblasRowMajor : CblasColMajor;
         constexpr auto Trans = CblasNoTrans;
 
         const size_t m = mat.getRow();
