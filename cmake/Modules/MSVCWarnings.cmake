@@ -12,6 +12,7 @@ add_compile_options(
     /wd4275 # non dll-interface class used as base for dll-interface class
     /wd4305 # truncation from 'type1' to 'type2'
     /wd4310 # cast truncates constant value
+    /wd4324 # structure was padded due to alignment specifier
     /wd4365 # conversion from 'type1' to 'type2', signed/unsigned mismatch
     /wd4458 # declaration of 'identifier' hides class member
     /wd4464 # relative include path contains '..'

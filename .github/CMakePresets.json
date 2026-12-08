@@ -5,21 +5,12 @@
       "name": "base",
       "hidden": true,
       "displayName": "Base",
-      "description": "Common configuration, not meant to be used directly.",
+      "description": "Platform-independent configuration, not meant to be used directly.",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
         "CMAKE_INSTALL_PREFIX": "${sourceDir}/dist",
-        "CMAKE_C_COMPILER": "clang",
-        "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_LINKER_TYPE": "LLD",
         "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX};$env{CONDA_PREFIX}/Library",
-        "CMAKE_C_FLAGS_DEBUG": "-gline-tables-only",
-        "CMAKE_CXX_FLAGS_DEBUG": "-gline-tables-only",
-        "CMAKE_CUDA_FLAGS_DEBUG": "-gline-tables-only",
-        "CMAKE_CXX_FLAGS": "-Werror -mrdseed",
-        "PHYSICA_ARCH": "x86-64-v3",
-        "PHYSICA_CCACHE": "ON",
         "PHYSICA_FFTW": "ON",
         "BUILD_BENCHMARKS": "ON",
         "BUILD_TESTS": "ON",
@@ -30,11 +21,28 @@
       }
     },
     {
-      "name": "libcxx",
+      "name": "clang-libstdcxx",
       "inherits": "base",
       "hidden": true,
-      "displayName": "libc++",
-      "description": "Use libc++ instead of libstdc++; benchmarks are disabled because conda's benchmark is built against libstdc++",
+      "displayName": "Clang-libstdc++",
+      "description": "Clang toolchain with libstdc++",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_LINKER_TYPE": "LLD",
+        "CMAKE_C_FLAGS_DEBUG": "-gline-tables-only",
+        "CMAKE_CXX_FLAGS_DEBUG": "-gline-tables-only",
+        "CMAKE_CXX_FLAGS": "-Werror -mrdseed",
+        "PHYSICA_ARCH": "x86-64-v3",
+        "PHYSICA_CCACHE": "ON"
+      }
+    },
+    {
+      "name": "clang-libcxx",
+      "inherits": "clang-libstdcxx",
+      "hidden": true,
+      "displayName": "Clang-libc++",
+      "description": "Clang toolchain with libc++; benchmarks are disabled because conda's benchmark is built against libstdc++",
       "cacheVariables": {
         "CMAKE_CXX_FLAGS": "-Werror -mrdseed -stdlib=libc++",
         "BUILD_BENCHMARKS": "OFF"
@@ -42,6 +50,7 @@
     },
     {
       "name": "gcc",
+      "inherits": "base",
       "hidden": true,
       "displayName": "GCC",
       "description": "GCC toolchain",
@@ -50,11 +59,15 @@
         "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_LINKER_TYPE": "DEFAULT",
         "CMAKE_C_FLAGS_DEBUG": "-g1",
-        "CMAKE_CXX_FLAGS_DEBUG": "-g1"
+        "CMAKE_CXX_FLAGS_DEBUG": "-g1",
+        "CMAKE_CXX_FLAGS": "-Werror -mrdseed",
+        "PHYSICA_ARCH": "x86-64-v3",
+        "PHYSICA_CCACHE": "ON"
       }
     },
     {
       "name": "msvc",
+      "inherits": "base",
       "hidden": true,
       "displayName": "MSVC",
       "description": "MSVC toolchain",
@@ -62,9 +75,6 @@
         "CMAKE_C_COMPILER": "cl",
         "CMAKE_CXX_COMPILER": "cl",
         "CMAKE_LINKER_TYPE": "DEFAULT",
-        "CMAKE_C_FLAGS_DEBUG": "",
-        "CMAKE_CXX_FLAGS_DEBUG": "",
-        "CMAKE_CXX_FLAGS": "",
         "PHYSICA_ARCH": "AVX2",
         "PHYSICA_CCACHE": "OFF",
         "BUILD_BENCHMARKS": "OFF"
@@ -72,28 +82,28 @@
     },
     {
       "name": "minimal",
-      "inherits": "base",
+      "inherits": "clang-libstdcxx",
       "displayName": "Minimal",
       "description": "fftw only"
     },
     {
       "name": "minimal-libcxx",
-      "inherits": [ "libcxx", "minimal" ],
+      "inherits": "clang-libcxx",
       "displayName": "Minimal-libc++"
     },
     {
       "name": "minimal-gcc",
-      "inherits": [ "gcc", "minimal" ],
+      "inherits": "gcc",
       "displayName": "Minimal-GCC"
     },
     {
       "name": "minimal-msvc",
-      "inherits": [ "msvc", "minimal" ],
+      "inherits": "msvc",
       "displayName": "Minimal-MSVC"
     },
     {
       "name": "full",
-      "inherits": "base",
+      "inherits": "clang-libstdcxx",
       "displayName": "Full",
       "description": "Every optional dependency except CUDA",
       "cacheVariables": {
@@ -114,6 +124,7 @@
         "CMAKE_CUDA_COMPILER": "clang++",
         "CMAKE_CUDA_ARCHITECTURES": "89",
         "CMAKE_CUDA_FLAGS": "-Werror -mrdseed",
+        "CMAKE_CUDA_FLAGS_DEBUG": "-gline-tables-only",
         "PHYSICA_CUDA": "ON",
         "WarpSize": "32",
         "FullUnifiedSupport": "true",

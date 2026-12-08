@@ -16,6 +16,7 @@ namespace Physica {
      * This class handle conversion between cycle at initialize and Unix time.
      */
     class PHYSICA_API LoggerTimer {
+        using This = LoggerTimer;
     public:
         struct WallTime {
             std::time_t seconds;
@@ -26,7 +27,12 @@ namespace Physica {
         uint64_t startCycle;
     public:
         LoggerTimer();
+        LoggerTimer(const This&) = default;
+        LoggerTimer(This&&) noexcept = default;
         ~LoggerTimer() = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] WallTime now() const { return toTime(Cycler::now()); }
         [[nodiscard]] WallTime toTime(uint64_t cycle) const;

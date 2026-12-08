@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024 Weibo He
+ * SPDX-FileCopyrightText: 2024-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -15,8 +15,9 @@ namespace Physica {
      * [1] LLVM; https://github.com/llvm/llvm-project/blob/main/clang/include/clang/AST/ASTDumperUtils.h
      */
     class PHYSICA_API ColorGuard {
+        using This = ColorGuard;
     public:
-        enum class Color {
+        enum class Color : int8_t {
             Black = 0,
             Red,
             Green,
@@ -26,7 +27,7 @@ namespace Physica {
             Cyan,
             White,
             SavedColor,
-            Reset
+            Reset,
         };
 
         static const char colorcodes[2][2][8][10];
@@ -34,7 +35,12 @@ namespace Physica {
         std::ostream& os;
     public:
         inline ColorGuard(std::ostream& os_, Color color, bool bold, bool background = false);
+        ColorGuard(const This&) = delete;
+        ColorGuard(This&&) noexcept = delete;
         inline ~ColorGuard();
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
     };
 
     inline ColorGuard::ColorGuard(std::ostream& os_, Color color, bool bold, bool background) : os(os_) {

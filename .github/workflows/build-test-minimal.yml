@@ -80,9 +80,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - msvc: 'v19.52 VS18.12'
-            toolset: '14.52'
-    name: debug / msvc ${{ matrix.msvc }} / windows-x86
+          - toolset: '14.52'
+    name: debug / msvc-${{ matrix.toolset }} / windows-x86
     uses: ./.github/workflows/windows-x86-preset.yml
     with:
       preset: minimal-msvc
@@ -98,9 +97,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - msvc: 'v19.52 VS18.12'
-            toolset: '14.52'
-    name: release / msvc ${{ matrix.msvc }} / windows-x86
+          - toolset: '14.52'
+    name: release / msvc-${{ matrix.toolset }} / windows-x86
     uses: ./.github/workflows/windows-x86-preset.yml
     with:
       preset: minimal-msvc
