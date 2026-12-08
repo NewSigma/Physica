@@ -79,6 +79,15 @@ namespace {
     }
 
     template<FloatPrec Prec>
+    void stripSignificand() {
+        using T = Real<Prec>;
+        expect(T(0.5).stripSignificand() == T(0.5));
+        expect(T(1.5).stripSignificand() == T(1));
+        expect(T(std::numeric_limits<T>::max()).stripSignificand() == (T(1) << (std::numeric_limits<T>::max_exponent - 1)));
+        expect(T(std::numeric_limits<T>::min()).stripSignificand() == (T(1) << (std::numeric_limits<T>::min_exponent - 1)));
+    }
+
+    template<FloatPrec Prec>
     void repinf() {
         using T = Real<Prec>;
         const T inf = std::numeric_limits<T>::infinity();
@@ -98,6 +107,8 @@ int main() {
     trig();
     subnormal<Float32>();
     subnormal<Float64>();
+    stripSignificand<Float32>();
+    stripSignificand<Float64>();
     repinf<Float32>();
     repinf<Float64>();
     return 0;

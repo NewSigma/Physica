@@ -33,6 +33,10 @@ namespace Physica {
                 else
                     err = LAPACKE_dgetrf_64(Layout, m, n, a, lda, ipiv.data());
             }
+            // err > 0 implies a singular matrix, we do not care about it,
+            // err < 0 means invalid arguments, in which case ipiv is left undefined
+            if (err < 0)
+                check_lapack(err);
             perm = PermType::fromLAPACK(ipiv);
         }
         else {
@@ -48,11 +52,10 @@ namespace Physica {
                 else
                     err = LAPACKE_mkl_dgetrfnp_64(Layout, m, n, a, lda);
             }
-        }
 
-        // err > 0 implies a singular matrix, we do not care about it
-        if (err < 0)
-            check_lapack(err);
+            if (err < 0)
+                check_lapack(err);
+        }
     }
 
     template<Scalar T, bool Pivot>

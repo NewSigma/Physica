@@ -9,6 +9,7 @@
 #include <cmath>
 #include <format>
 #include <istream>
+#include <tuple>
 #include "Physica/CRCoro.h"
 #include "Physica/Core/Utils/Handle.h"
 #include "../Real.h"
@@ -74,7 +75,7 @@ namespace Physica {
         friend std::istream& operator>>(std::istream& is, Real& scalar);
         /* Operations */
         [[nodiscard]] __host__ __device__ inline Real mod() const noexcept;
-        [[nodiscard]] __host__ __device__ Real stripSignificand() const noexcept;
+        [[nodiscard]] __host__ __device__ inline Real stripSignificand() const noexcept;
         void dump() const noexcept;
 
         using Base::random_uniform;
@@ -142,6 +143,13 @@ namespace Physica {
     __host__ __device__ inline Real<Float32> Real<Float32>::mod() const noexcept {
         float buffer{};
         return std::modf(toMachine(), &buffer);
+    }
+
+    __host__ __device__ inline auto Real<Float32>::stripSignificand() const noexcept -> Real {
+        assert(isPositive() && isFinite() && !isSubNormal() && "[Error]: Input must be a normal positive value");
+        int exp = 0;
+        std::ignore = std::frexp(f, &exp);
+        return Real(std::ldexp(Real(1).toMachine(), exp - 1));
     }
 
     [[clang::no_sanitize("numerical")]] __host__ __device__ constexpr bool Real<Float32>::isSubNormal() const noexcept {

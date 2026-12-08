@@ -6,6 +6,7 @@
  */
 #pragma once
 
+#include <tuple>
 #include "Physica/Core/Math/Calculus/Chebyshev.h"
 
 namespace Physica {
@@ -96,8 +97,8 @@ namespace Physica {
             T temp = fma(T(i) * two_x, bj, -bjp);
             bjp = std::move(bj);
             bj = std::move(temp);
-            int k;
-            std::frexp(bj.toMachine(), &k);
+            int k{};
+            std::ignore = std::frexp(bj.toMachine(), &k);
             if (k > iexp) {
                 bj = T(std::ldexp(bj.toMachine(), -iexp));
                 bjp = T(std::ldexp(bjp.toMachine(), -iexp));
