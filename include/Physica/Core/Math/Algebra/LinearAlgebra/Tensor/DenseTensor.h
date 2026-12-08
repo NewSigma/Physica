@@ -49,7 +49,6 @@ namespace Physica {
         /* Getters */
         [[nodiscard]] auto data_handle(this auto&&) noexcept;
         [[nodiscard]] constexpr IndexType getShape() const noexcept;
-        [[nodiscard]] constexpr size_t dim(int index) const noexcept;
         [[nodiscard]] auto&& asArray(this auto&&) noexcept;
         [[nodiscard]] constexpr size_t getSize() const noexcept;
         /* Static members */

@@ -50,11 +50,6 @@ namespace Physica {
     }
 
     template<Scalar T, int... Dims>
-    constexpr size_t DenseTensor<T, Dims...>::dim(int index) const noexcept {
-        return storage.dim(index);
-    }
-
-    template<Scalar T, int... Dims>
     auto&& DenseTensor<T, Dims...>::asArray(this auto&& self) noexcept {
         return self.storage.asArray();
     }

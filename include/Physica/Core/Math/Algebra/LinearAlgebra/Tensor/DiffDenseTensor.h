@@ -67,7 +67,6 @@ namespace Physica {
         /* Getters */
         [[nodiscard]] auto data_handle(this auto&&) noexcept;
         [[nodiscard]] constexpr IndexType getShape() const noexcept { return v.getShape(); }
-        [[nodiscard]] constexpr size_t dim(int index) const noexcept { return v.dim(index); }
         [[nodiscard]] constexpr size_t getSize() const noexcept { return v.getSize(); }
         [[nodiscard]] bool empty() const noexcept { return v.empty(); }
 

@@ -40,7 +40,6 @@ namespace Physica {
         template<int GradOrder = 1>
         [[nodiscard]] __host__ __device__ auto grads(this auto&& self) noexcept;
         /* Getters */
-        [[nodiscard]] __host__ __device__ constexpr size_t dim(int index) const noexcept { return shape[index]; }
         [[nodiscard]] __host__ __device__ constexpr IndexType getShape() const noexcept { return shape; }
         [[nodiscard]] __host__ __device__ auto data_ptr(this auto&&, const IndexType& index) noexcept;
     };

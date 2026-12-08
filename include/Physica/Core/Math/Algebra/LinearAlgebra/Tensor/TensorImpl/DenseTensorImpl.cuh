@@ -85,11 +85,6 @@ namespace Physica {
     }
 
     template<Scalar T, int... Dims>
-    __host__ __device__ constexpr size_t device_obj<DenseTensor<T, Dims...>>::dim(int index) const noexcept {
-        return storage.dim(index);
-    }
-
-    template<Scalar T, int... Dims>
     __host__ __device__ auto&& device_obj<DenseTensor<T, Dims...>>::asArray(this auto&& self) noexcept {
         return self.storage.asArray();
     }

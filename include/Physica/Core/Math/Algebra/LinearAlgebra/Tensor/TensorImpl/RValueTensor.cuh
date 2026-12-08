@@ -48,6 +48,8 @@ namespace Physica {
 
         void reverse(const Tensor auto& y, const Tensor auto& grad) const noexcept;
         [[nodiscard]] __host__ __device__ T sum() const;
+        template<int Dim>
+        [[nodiscard]] __host__ __device__ auto sum(this auto&& self);
 
         [[nodiscard]] __host__ __device__ auto fiber(this auto&&, IndexVar auto...) noexcept;
         [[nodiscard]] __host__ __device__ auto slice(this auto&&, IndexVar auto...) noexcept;
@@ -106,5 +108,6 @@ namespace Physica {
 #include "RValueTensorImpl/TensorFiber.cuh"
 #include "RValueTensorImpl/TensorSlice.cuh"
 #include "RValueTensorImpl/TensorBlock.cuh"
+#include "RValueTensorImpl/Sum.cuh"
 #include "RValueTensorImpl/TensorConvert.cuh"
 #include "TensorExpr.cuh" // IWYU pragma: export

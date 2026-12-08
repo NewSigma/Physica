@@ -42,7 +42,6 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ auto grads(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr IndexType getShape() const noexcept { return shape; }
-        [[nodiscard]] __host__ __device__ constexpr size_t dim(int index) const noexcept { return shape[index]; }
         [[nodiscard]] __host__ __device__ auto getStrides() const noexcept;
         [[nodiscard]] __host__ __device__ auto data_handle(this auto&& self) noexcept;
         /* Static members */

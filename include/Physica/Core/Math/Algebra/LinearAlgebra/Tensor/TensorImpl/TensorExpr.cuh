@@ -38,7 +38,6 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
-        [[nodiscard]] __host__ __device__ constexpr size_t dim(int index) const noexcept;
         [[nodiscard]] __host__ __device__ constexpr IndexType getShape() const noexcept;
         [[nodiscard]] __host__ __device__ auto&& getLHS(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ auto&& getRHS(this auto&&) noexcept;
@@ -51,14 +50,6 @@ namespace Physica {
             : lhs(asStruct(lhs_)), rhs(asStruct(rhs_)) {
         if constexpr (Tensor<LHS> && Tensor<RHS>)
             assert(getLHS().getShape() == getRHS().getShape());
-    }
-
-    template<ExprID ID, class LHS, class RHS>
-    __host__ __device__ constexpr size_t device_obj<BinaryTensorExpr<ID, LHS, RHS>>::dim(int index) const noexcept {
-        if constexpr (Tensor<LHS>)
-            return getLHS().dim(index);
-        else
-            return getRHS().dim(index);
     }
 
     template<ExprID ID, class LHS, class RHS>

@@ -31,7 +31,6 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
-        [[nodiscard]] constexpr size_t dim(int index) const noexcept;
         [[nodiscard]] constexpr decltype(auto) getShape() const noexcept;
         [[nodiscard]] auto&& getLHS(this auto&&) noexcept;
         [[nodiscard]] auto&& getRHS(this auto&&) noexcept;
@@ -45,14 +44,6 @@ namespace Physica {
     BinaryTensorExpr<ID, LHS, RHS>::BinaryTensorExpr(LHS&& lhs_, RHS&& rhs_) noexcept : lhs(std::forward<LHS>(lhs_)), rhs(std::forward<RHS>(rhs_)) {
         if constexpr (Tensor<LHS> && Tensor<RHS>)
             assert(lhs.getShape() == rhs.getShape());
-    }
-
-    template<ExprID ID, class LHS, class RHS>
-    constexpr size_t BinaryTensorExpr<ID, LHS, RHS>::dim(int index) const noexcept {
-        if constexpr (Tensor<LHS>)
-            return getLHS().dim(index);
-        else
-            return getRHS().dim(index);
     }
 
     template<ExprID ID, class LHS, class RHS>

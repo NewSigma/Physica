@@ -106,6 +106,13 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
+    template<int Dim>
+    __host__ __device__ auto device_obj<RValueTensor<Derived, ScalarT>>::sum(this auto&& self) {
+        using Self = decltype(self);
+        return device_obj<TensorSum<Derived, Dim>>(std::forward<Self>(self));
+    }
+
+    template<class Derived, Scalar ScalarT>
     __host__ __device__ auto device_obj<RValueTensor<Derived, ScalarT>>::fiber(this auto&& self, IndexVar auto... indices) noexcept {
         using Self = decltype(self);
         using X = remove_device_obj_t<Self>;
@@ -221,7 +228,7 @@ namespace Physica {
 
     template<class Derived, Scalar ScalarT>
     __host__ __device__ constexpr size_t device_obj<RValueTensor<Derived, ScalarT>>::dim(int index) const noexcept {
-        return Base::getDerived().dim(index);
+        return getShape()[index];
     }
 
     template<class Derived, Scalar ScalarT>

@@ -24,6 +24,7 @@ namespace Physica {
     template<class, int> class TensorFiber;
     template<class, int, int> class TensorSlice;
     template<class> class TensorBlock;
+    template<class, int> class TensorSum;
 
     template<class Derived, Scalar ScalarT>
     class RValueTensor : public CRTP<RValueTensor<Derived, ScalarT>> {
@@ -60,6 +61,8 @@ namespace Physica {
         void reverse(this const auto&, const Tensor auto& grad) noexcept;
         void reverse(this const auto&, const Tensor auto& y, const Tensor auto& grad) noexcept;
         [[nodiscard]] CoDiff<T> sum() const;
+        template<int Dim>
+        [[nodiscard]] auto sum(this auto&& self);
 
         [[nodiscard]] auto fiber(this auto&&, IndexVar auto...) noexcept;
         [[nodiscard]] auto slice(this auto&&, IndexVar auto...) noexcept;

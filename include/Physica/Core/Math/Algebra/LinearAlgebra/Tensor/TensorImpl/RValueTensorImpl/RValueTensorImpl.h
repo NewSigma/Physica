@@ -103,6 +103,13 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
+    template<int Dim>
+    auto RValueTensor<Derived, ScalarT>::sum(this auto&& self) {
+        using Self = decltype(self);
+        return TensorSum<Self, Dim>(std::forward<Self>(self));
+    }
+
+    template<class Derived, Scalar ScalarT>
     auto RValueTensor<Derived, ScalarT>::fiber(this auto&& self, IndexVar auto... indices) noexcept {
         using Self = decltype(self);
         constexpr int Dim = calcFiberDim<decltype(indices)...>();
@@ -338,3 +345,4 @@ namespace Physica {
 }
 
 #include "Flatten.h"
+#include "Sum.h"

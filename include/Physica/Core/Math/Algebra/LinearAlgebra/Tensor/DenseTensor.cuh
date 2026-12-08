@@ -58,7 +58,6 @@ namespace Physica {
         /* Getters */
         [[nodiscard]] __host__ __device__ auto data_handle(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ constexpr IndexType getShape() const noexcept;
-        [[nodiscard]] __host__ __device__ constexpr size_t dim(int index) const noexcept;
         [[nodiscard]] __host__ __device__ auto&& asArray(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ constexpr size_t getSize() const noexcept;
         /* Static members */
