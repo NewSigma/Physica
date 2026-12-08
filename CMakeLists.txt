@@ -47,6 +47,7 @@ if((CMAKE_BUILD_TYPE STREQUAL "Debug") OR (NOT CMAKE_CXX_COMPILER_ID MATCHES "^(
 endif()
 set(Physica_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/include")
 set(Physica_GENERATED_INCLUDE_DIR "${CMAKE_BINARY_DIR}/include")
+include(DevOptions)
 include(PhysicaConfigImpl)
 
 if(RUN_CHECKS)

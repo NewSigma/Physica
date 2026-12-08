@@ -19,6 +19,7 @@ set_target_properties(PhysicaCore PROPERTIES
     EXPORT_NAME Core
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR})
+target_compile_features(PhysicaCore PUBLIC cxx_std_${CMAKE_CXX_STANDARD})
 
 if(CMAKE_CXX_COMPILER_ID MATCHES MSVC)
     target_compile_definitions(PhysicaCore PUBLIC NOMINMAX)
