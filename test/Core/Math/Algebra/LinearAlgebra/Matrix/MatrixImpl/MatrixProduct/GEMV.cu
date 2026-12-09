@@ -33,7 +33,7 @@ namespace {
         device_obj<VectorND<T>> dy(N);
         (A.toDevice() * x.toDevice()).assign_cublas(dy);
         auto result = dy.toHost();
-        expect<RandomSource>(vectorNear(result, answer, 4UL));
+        expect<RandomSource>(vectorNear(result, answer, 4UZ));
     }
 
     void cublas_transpose() {
@@ -43,7 +43,7 @@ namespace {
             device_obj<VectorND<T>> dy(mat.getRow());
             (devMat * x.toDevice()).assign_cublas(dy);
             const auto result = dy.toHost();
-            expect<RandomSource>(vectorNear(result, answer, 8UL));
+            expect<RandomSource>(vectorNear(result, answer, 8UZ));
         };
 
         constexpr int Row = 64;

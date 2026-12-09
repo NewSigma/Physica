@@ -87,8 +87,8 @@ namespace Physica {
         [[nodiscard]] constexpr decltype(auto) calc(size_t row, size_t col) const;
         [[nodiscard]] decltype(auto) calc_value(size_t row, size_t col) const;
         [[nodiscard]] decltype(auto) calcFromMajorMinor(size_t major, size_t minor) const;
-        void reverse(this const auto&, const Matrix auto& grad) noexcept;
-        void reverse(this const auto&, const Matrix auto& y, const Matrix auto& grad) noexcept;
+        void reverse(this const This&, const Matrix auto& grad) noexcept;
+        void reverse(this const This&, const Matrix auto& y, const Matrix auto& grad) noexcept;
 
         void resize(this auto&, size_t order);
         void resize(this auto&, const Matrix auto& m, auto&&... args);

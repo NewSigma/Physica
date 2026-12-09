@@ -186,27 +186,30 @@ namespace Physica {
     constexpr auto RValueVector<Derived, ScalarT>::view(this auto&& self) noexcept {
         return View<std::remove_reference_t<decltype(self)>>(self);
     }
-
+    /**
+     * FIXME: MSVC v19.52 rejects valid: We have to use This& instead of auto&, drop it once they fixed it.
+     */
     template<class Derived, Scalar ScalarT>
-    void RValueVector<Derived, ScalarT>::reverse(this const auto& self, const auto& grad) noexcept {
+    void RValueVector<Derived, ScalarT>::reverse(this const This& self, const auto& grad) noexcept {
         static_assert(isReverseDiff());
-        const size_t length = self.getLength();
+        const Derived& derived = self.getDerived();
+        const size_t length = derived.getLength();
         if constexpr (Scalar<decltype(grad)>) {
             for (size_t i = 0; i < length; ++i)
-                self.calc(i).reverse(grad);
+                derived.calc(i).reverse(grad);
         }
         else {
             static_assert(Vector<decltype(grad)>, "[Error]: Unexpected type");
-            self.grads().assert_assign(grad);
+            derived.grads().assert_assign(grad);
             for (size_t i = 0; i < length; ++i)
-                self.calc(i).reverse(grad.calc(i));
+                derived.calc(i).reverse(grad.calc(i));
         }
     }
 
     template<class Derived, Scalar ScalarT>
-    void RValueVector<Derived, ScalarT>::reverse(this const auto& self, const Vector auto&, const Vector auto& grad) noexcept {
+    void RValueVector<Derived, ScalarT>::reverse(this const This& self, const Vector auto&, const Vector auto& grad) noexcept {
         static_assert(isReverseDiff());
-        self.reverse(grad);
+        self.getDerived().reverse(grad);
     }
 
     template<class Derived, Scalar ScalarT>

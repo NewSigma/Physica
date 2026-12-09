@@ -154,12 +154,4 @@ namespace Physica {
         static_assert(sizeof...(dims) == Base::NDim, "[Error]: NDim is not consistent");
         return self.data_ptr(IndexType({static_cast<size_t>(dims)...}));
     }
-
-    template<class Derived>
-    void operator*=(LValueTensor<Derived>& grid, typename Derived::ScalarType factor) {
-        for (size_t i = 0; i < grid.getDimX(); ++i)
-            for (size_t j = 0; j < grid.getDimY(); ++j)
-                for (size_t k = 0; k < grid.getDimZ(); ++k)
-                    grid(i, j, k) *= factor;
-    }
 }

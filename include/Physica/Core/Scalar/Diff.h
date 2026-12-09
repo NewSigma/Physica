@@ -16,8 +16,9 @@ namespace Physica {
      * \class Diff provides auto differential support for scalars
      */
     template<Scalar T, DiffMode Mode, int Order>
-    class Diff<T, Mode, Order> : public ScalarMixin<Diff<T, Mode, Order>>
-                               , public std::conditional<Mode == DiffMode::Forward, CRCoro<Diff<T, Mode, Order>>, Empty>::type {
+    class Diff<T, Mode, Order>
+            : public ScalarMixin<Diff<T, Mode, Order>>
+            , public std::conditional<Mode == DiffMode::Forward, CRCoro<Diff<T, Mode, Order>>, Empty>::type {
         using This = Diff;
         using Base = ScalarMixin<This>;
     public:

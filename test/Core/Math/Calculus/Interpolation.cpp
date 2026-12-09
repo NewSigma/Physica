@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2025 Weibo He
+ * SPDX-FileCopyrightText: 2022-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DenseVector.h"
@@ -31,10 +31,8 @@ namespace {
         for (size_t i = 0; i < result.getLength(); i += delta)
             expect(scalarNear(data[i / delta], result[i], 1E-11));
 
-        for (size_t i = 0; i < data.getLength(); ++i) {
-            ScalarType result = interpolate_fft(data, i, data.getLength());
-            expect(scalarNear(result, data[i], 1E-11));
-        }
+        for (size_t i = 0; i < data.getLength(); ++i)
+            expect(scalarNear(interpolate_fft(data, i, data.getLength()), data[i], 1E-11));
         /* Test periodicity */ {
             const ScalarType value = interpolate_fft(data, 0.2, 1);
             const ScalarType value1 = interpolate_fft(data, 1.2, 1);

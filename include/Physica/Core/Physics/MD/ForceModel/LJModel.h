@@ -68,8 +68,8 @@ namespace Physica {
         auto rep_r13 = rep_r7 * rep_r6;
         auto result = (rep_r13 * Tv(2) - rep_r7) * sigma1;
         if constexpr (ReverseDiff<T>) {
-            auto& r = co_yield result.value();
-            result.reverse(r.grad());
+            auto& g = co_yield result.value();
+            result.reverse(g.grad());
         }
         else
             co_return std::move(result);

@@ -50,7 +50,7 @@ namespace {
         auto result = VectorND<Tc>(order);
         for (size_t i = 0; i < order; ++i) {
             result = action * UnitVector<T>(i, order);
-            expect(vectorNear(answer.col(i), result, 2UL));
+            expect(vectorNear(answer.col(i), result, 2UZ));
         }
     }
 }

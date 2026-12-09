@@ -217,11 +217,11 @@ namespace {
             auto func = [](dfloat& x, dfloat& y) {
                 return square(x - T(1.0)) + square(y - T(2.0));
             };
-            dfloat x(3);
-            dfloat y(4);
-            func(x, y).reverse();
-            expect(scalarNear(x.grad(), (x.value() - 1.0) * 2.0, 1E-15));
-            expect(scalarNear(y.grad(), (y.value() - 2.0) * 2.0, 1E-15));
+            dfloat a(3);
+            dfloat b(4);
+            func(a, b).reverse();
+            expect(scalarNear(a.grad(), (a.value() - 1.0) * 2.0, 1E-15));
+            expect(scalarNear(b.grad(), (b.value() - 2.0) * 2.0, 1E-15));
         }
         /* Test expm1 */ {
             x.zero_grad();

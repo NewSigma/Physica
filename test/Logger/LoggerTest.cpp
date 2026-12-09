@@ -6,21 +6,20 @@
  */
 #include "Physica/Logger/Logger/AbstractLogger.h"
 #include "Physica/Logger/LoggerRuntime.h"
-#include <unistd.h>
 
 using namespace Physica;
 
 int main() {
-    Info(STDOUT_FILENO, "Test begin.");
-    Warn(STDERR_FILENO, "This is %c %s%c", 'a', "Logger", '.');
+    Info(LoggerRuntime::STDOUT, "Test begin.");
+    Warn(LoggerRuntime::STDERR, "This is %c %s%c", 'a', "Logger", '.');
 
     char str[] = "This is a dynamic string.";
-    Info(STDOUT_FILENO, "%s", str);
+    Info(LoggerRuntime::STDOUT, "%s", str);
 
-    AbstractLogger& stdoutLogger = getLogger(1);
+    AbstractLogger& stdoutLogger = getLogger(LoggerRuntime::STDOUT);
     stdoutLogger.localLevel = LogLevel::Debug;
-    Debug(STDOUT_FILENO, "This is debug mode.");
+    Debug(LoggerRuntime::STDOUT, "This is debug mode.");
     stdoutLogger.localLevel = LogLevel::Info;
-    Debug(STDERR_FILENO, "This message should not appear.");
+    Debug(LoggerRuntime::STDERR, "This message should not appear.");
     return 0;
 }

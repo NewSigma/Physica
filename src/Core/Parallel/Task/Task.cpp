@@ -54,10 +54,6 @@ bool Task::empty() const noexcept {
 
 Task::promise_type::promise_type() noexcept : continuation(noop_coroutine()) {}
 
-auto Task::promise_type::initial_suspend() noexcept -> suspend_never {
-    return {};
-}
-
 auto Task::promise_type::final_suspend() noexcept -> suspend_final {
     return {};
 }

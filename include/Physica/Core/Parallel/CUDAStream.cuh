@@ -23,7 +23,7 @@ namespace Physica {
         CUDAStream(This&& obj) noexcept;
         ~CUDAStream();
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(This obj) noexcept;
 
         [[nodiscard]] __host__ __device__ operator cudaStream_t() const noexcept;
         /* Operations */

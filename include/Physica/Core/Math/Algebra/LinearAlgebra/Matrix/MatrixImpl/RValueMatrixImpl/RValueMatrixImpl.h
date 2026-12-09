@@ -173,28 +173,29 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    void RValueMatrix<Derived, ScalarT>::reverse(this const auto& self, const Matrix auto& grad) noexcept {
+    void RValueMatrix<Derived, ScalarT>::reverse(this const This& self, const Matrix auto& grad) noexcept {
         static_assert(isReverseDiff());
         static_assert(!Diffable<decltype(grad)>, "[Error]: The gradient of reverse diff must be a plain value");
-        self.grads().assert_assign(grad);
-        if constexpr (MatrixMajor::isSameMajor<decltype(self), decltype(grad)>())
-            self.flatten().reverse(grad.flatten());
+        const Derived& derived = self.getDerived();
+        derived.grads().assert_assign(grad);
+        if constexpr (MatrixMajor::isSameMajor<decltype(derived), decltype(grad)>())
+            derived.flatten().reverse(grad.flatten());
         else {
-            for (size_t major = 0; major < self.getMaxMajor(); ++major) {
-                for (size_t minor = 0; minor < self.getMaxMinor(); ++minor) {
+            for (size_t major = 0; major < derived.getMaxMajor(); ++major) {
+                for (size_t minor = 0; minor < derived.getMaxMinor(); ++minor) {
                     size_t r = rowFromMajorMinor(major, minor);
                     size_t c = colFromMajorMinor(major, minor);
-                    self.calc(r, c).reverse(grad.calc(r, c));
+                    derived.calc(r, c).reverse(grad.calc(r, c));
                 }
             }
         }
     }
 
     template<class Derived, Scalar ScalarT>
-    void RValueMatrix<Derived, ScalarT>::reverse(this const auto& self, const Matrix auto&, const Matrix auto& grad) noexcept {
+    void RValueMatrix<Derived, ScalarT>::reverse(this const This& self, const Matrix auto&, const Matrix auto& grad) noexcept {
         static_assert(isReverseDiff());
         static_assert(!Diffable<decltype(grad)>, "[Error]: The gradient of reverse diff must be a plain value");
-        self.reverse(grad);
+        self.getDerived().reverse(grad);
     }
 
     template<class Derived, Scalar ScalarT>

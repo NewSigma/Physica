@@ -16,10 +16,10 @@ namespace {
     void sum() {
         using T = float32;
         const auto x = VectorND<T>::random_uniform<Random<>>(16);
-        expect<RandomSource>(scalarNear(x.sum(), std::ranges::fold_left(x.view(), T(0), std::plus<>()), 3UL));
+        expect<RandomSource>(scalarNear(x.sum(), std::ranges::fold_left(x.view(), T(0), std::plus<>()), 3UZ));
 
         const auto y = VectorND<T>::random_uniform<Random<>>(17);
-        expect<RandomSource>(scalarNear(y.sum(), std::ranges::fold_left(y.view(), T(0), std::plus<>()), 3UL));
+        expect<RandomSource>(scalarNear(y.sum(), std::ranges::fold_left(y.view(), T(0), std::plus<>()), 3UZ));
     }
 
     void argminTest() noexcept {

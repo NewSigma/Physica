@@ -68,7 +68,7 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] Task get_return_object() noexcept { return Task(Handle::from_promise(*this)); }
         [[nodiscard]] static Task get_return_object_on_allocation_failure() noexcept { unreachable("Expect coro frame is small"); }
-        [[nodiscard]] static suspend_never initial_suspend() noexcept;
+        [[nodiscard]] static suspend_never initial_suspend() noexcept { return {}; }
         [[nodiscard]] static suspend_final final_suspend() noexcept;
         [[nodiscard]] auto await_transform(auto&& expr) noexcept;
         static void return_void() noexcept {}

@@ -68,15 +68,15 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    auto SIMD<Diff<T, Mode, Order>, Size>::operator*(const Packet auto x) const noexcept {
+    auto SIMD<Diff<T, Mode, Order>, Size>::operator*(this const This& self, Packet auto x) noexcept {
         using RtnTy = SIMD<typename Internal::BinaryScalarOpRtnTy<ScalarType, typename decltype(x)::ScalarType>::Type, Size>;
         if constexpr (x.isDiffable()) {
             using RtnGradTy = RtnTy::GradType;
             constexpr int MaskOrder = RtnTy::ScalarType::Order;
-            return RtnTy(values * x.value(), RtnGradTy(x.template grad_mask<MaskOrder>() * grad() + grad_mask<MaskOrder>() * x.grad()));
+            return RtnTy(self.values * x.value(), RtnGradTy(x.template grad_mask<MaskOrder>() * self.grad() + self.grad_mask<MaskOrder>() * x.grad()));
         }
         else
-            return RtnTy(values * x, grads * x);
+            return RtnTy(self.values * x, self.grads * x);
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
@@ -141,6 +141,18 @@ namespace Physica {
     void SIMD<Diff<T, Mode, Order>, Size>::store(PtrTy p, int n) const noexcept {
         values.store(p.value_ptr(), n);
         grads.store(p.grad_ptr(), n);
+    }
+
+    template<Scalar T, DiffMode Mode, int Order, int Size>
+    template<int... Perm>
+    auto SIMD<Diff<T, Mode, Order>, Size>::shuffle() const noexcept -> SIMD requires(!T::isComplex()) {
+        return SIMD(values.template shuffle<Perm...>(), grads.template shuffle<Perm...>());
+    }
+
+    template<Scalar T, DiffMode Mode, int Order, int Size>
+    template<int... Perm>
+    auto SIMD<Diff<T, Mode, Order>, Size>::permute() const noexcept -> SIMD requires(!T::isComplex()) {
+        return SIMD(values.template permute<Perm...>(), grads.template permute<Perm...>());
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>

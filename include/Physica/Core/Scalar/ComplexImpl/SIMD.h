@@ -56,7 +56,7 @@ namespace Physica {
         [[nodiscard]] ScalarType operator[](int index) const noexcept;
         [[nodiscard]] auto operator+(Packet auto x) const noexcept;
         [[nodiscard]] auto operator-(Packet auto x) const noexcept;
-        [[nodiscard]] auto operator*(Packet auto x) const noexcept;
+        [[nodiscard]] auto operator*(this const This& self, Packet auto x) noexcept;
         [[nodiscard]] auto operator*(const Scalar auto& x) const noexcept;
         [[nodiscard]] auto operator/(Packet auto x) const noexcept;
         [[nodiscard]] SIMD operator-() const noexcept;

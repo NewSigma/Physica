@@ -27,6 +27,11 @@ CUDAStream::~CUDAStream() {
     }
 }
 
+CUDAStream& CUDAStream::operator=(CUDAStream obj) noexcept {
+    swap(obj);
+    return *this;
+}
+
 __host__ __device__ CUDAStream::operator cudaStream_t() const noexcept {
     return reinterpret_cast<cudaStream_t>(stream);
 }

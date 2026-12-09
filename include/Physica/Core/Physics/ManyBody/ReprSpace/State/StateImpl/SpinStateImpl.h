@@ -72,8 +72,8 @@ namespace Physica {
         const bool canHop = isOccupy(from) && !isOccupy(to);
         if (!canHop)
             return SpinState();
-        const IntType fromMask = 1UL << from;
-        const IntType toMask = 1UL << to;
+        const IntType fromMask = IntType(1) << from;
+        const IntType toMask = IntType(1) << to;
         return SpinState((occupyBits ^ fromMask) | toMask);
     }
 
@@ -137,7 +137,7 @@ namespace Physica {
     template<int Dim, int NumSite>
     bool SpinState<Dim, NumSite>::isOccupy(int8_t site) const noexcept {
         assert((0 <= site) && (static_cast<uint8_t>(site) < sizeof(occupyBits) * CHAR_BIT) && "[Error]: Invalid site");
-        const IntType mask = 1UL << site;
+        const IntType mask = IntType(1) << site;
         return (occupyBits & mask) != 0;
     }
 

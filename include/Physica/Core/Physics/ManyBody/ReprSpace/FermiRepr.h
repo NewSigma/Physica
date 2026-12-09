@@ -67,9 +67,11 @@ namespace Physica {
             : numSpinUp(numSpinUp_), numSpinDown(numSpinDown_) {
         assert((numSpinUp >= 0) && (numSpinDown >= 0));
         assert(((numSpinUp == numSpinDown) == UseInversionSymm) && "[Error]: Inconsistent inversion symmetry");
-        auto pair = makeSpinStates(numSpinUp);
-        upStates = std::move(pair.first);
-        upIndexMap = std::move(pair.second);
+        /* Up */ {
+            auto pair = makeSpinStates(numSpinUp);
+            upStates = std::move(pair.first);
+            upIndexMap = std::move(pair.second);
+        }
         if constexpr (!UseInversionSymm) {
             auto pair = makeSpinStates(numSpinDown);
             downStates = std::move(pair.first);

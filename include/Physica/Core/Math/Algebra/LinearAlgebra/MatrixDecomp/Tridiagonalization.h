@@ -91,15 +91,15 @@ namespace Physica {
             normBuffer[i] = -norm * factor;
 
             if (!norm.isZero()) {
-                const T factor = working[i, i + 1];
+                const T subdiag = working[i, i + 1];
                 working[i, i + 1] = T(1);
                 auto corner = working.bottomRightCorner(i + 1);
-                p = factor * (corner * temp);
-                p -= (p.conjugate() * temp * factor * T(0.5)) * temp;
+                p = subdiag * (corner * temp);
+                p -= (p.conjugate() * temp * subdiag * T(0.5)) * temp;
                 for (size_t r = 0; r < corner.getRow(); ++r)
                     for (size_t c = r; c < corner.getCol(); ++c)
                         working[r + i + 1, c + i + 1] -= temp.calc(r) * p[c].conjugate() + temp.calc(c).conjugate() * T(p[r]);
-                working[i, i + 1] = factor;
+                working[i, i + 1] = subdiag;
             }
         }
     }

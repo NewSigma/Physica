@@ -117,12 +117,12 @@ namespace Physica {
         if (!Overflow.horizontal_or())
             return Pack(0.5) * ln1p(square(sinh(x1)));
 
-        const Pack large = x1 + ln1p(exp(-x1 * Pack(2))) - Pack(MathConst<Real<Prec>>::ln2);
+        const Pack largeApprox = x1 + ln1p(exp(-x1 * Pack(2))) - Pack(MathConst<Real<Prec>>::ln2);
         if (Overflow.horizontal_and())
-            return large;
+            return largeApprox;
 
-        const Pack small = Pack(0.5) * ln1p(square(sinh(x1)));
-        return Pack::select(Overflow, large, small);
+        const Pack smallApprox = Pack(0.5) * ln1p(square(sinh(x1)));
+        return Pack::select(Overflow, largeApprox, smallApprox);
     }
 
     template<FloatPrec Prec, int Size>

@@ -15,6 +15,7 @@ add_compile_options(
     /wd4324 # structure was padded due to alignment specifier
     /wd4365 # conversion from 'type1' to 'type2', signed/unsigned mismatch
     /wd4458 # declaration of 'identifier' hides class member
+    /wd4459 # declaration of 'identifier' hides global declaration
     /wd4464 # relative include path contains '..'
     /wd4514 # unreferenced inline function has been removed
     /wd4623 # default constructor was implicitly defined as deleted
@@ -27,6 +28,7 @@ add_compile_options(
     /wd4819 # file contains a character that cannot be represented in the current code page
     /wd4820 # 'N' bytes padding added after data member
     /wd4866 # compiler may not enforce left-to-right evaluation order for call to 'operator'
+    /wd4868 # compiler may not enforce left-to-right evaluation order in a braced initializer list
     /wd4996 # deprecated declaration
     /wd5026 # move constructor was implicitly defined as deleted
     /wd5027 # move assignment operator was implicitly defined as deleted

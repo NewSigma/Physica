@@ -2,7 +2,7 @@
 #
 # SPDX-FileCopyrightText: 2026 Weibo He
 # SPDX-License-Identifier: MPL-2.0
-name: Windows x86 Preset
+name: Build-Test Windows x86 Preset
 
 on:
   workflow_call:
@@ -25,13 +25,11 @@ on:
         type: string
         description: 'Debug or Release'
       test:
-        required: false
+        required: true
         type: boolean
-        default: false
       install:
-        required: false
+        required: true
         type: boolean
-        default: false
     outputs:
       artifact:
         value: ${{ jobs.build.outputs.artifact }}
@@ -85,7 +83,6 @@ jobs:
       run: >
         cmake --preset ${{ inputs.preset }} -S "$PHYSICA_SRC"
         -DCMAKE_BUILD_TYPE=${{ inputs.build_config }}
-        -DBUILD_TESTS=${{ inputs.test && 'ON' || 'OFF' }}
 
     - name: Build
       run: cmake --build "$PHYSICA_SRC/build/${{ inputs.preset }}" --parallel

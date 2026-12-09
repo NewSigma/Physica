@@ -37,7 +37,7 @@ namespace Physica {
     struct StaticSuspend {
         // Discard the handle, suspension does not escape coroutine frame
         struct NoEscape {
-            NoEscape(auto) {}
+            NoEscape(auto) noexcept {}
         };
 
         // Static member function, suspension does not escape awaiter

@@ -72,7 +72,7 @@ namespace Physica {
         [[nodiscard]] ScalarType operator[](int index) const noexcept;
         [[nodiscard]] auto operator+(Packet auto x) const noexcept;
         [[nodiscard]] auto operator-(Packet auto x) const noexcept;
-        [[nodiscard]] auto operator*(Packet auto x) const noexcept;
+        [[nodiscard]] auto operator*(this const This& self, Packet auto x) noexcept;
         [[nodiscard]] auto operator*(const Scalar auto& x) const noexcept;
         [[nodiscard]] auto operator/(Packet auto x) const noexcept;
         [[nodiscard]] SIMD operator-() const noexcept;
@@ -87,6 +87,10 @@ namespace Physica {
         void load(ConstPtrTy p, int n) noexcept;
         void store(PtrTy p) const noexcept;
         void store(PtrTy p, int n) const noexcept;
+        template<int... Perm>
+        [[nodiscard]] SIMD shuffle() const noexcept requires(!T::isComplex());
+        template<int... Perm>
+        [[nodiscard]] SIMD permute() const noexcept requires(!T::isComplex());
 
         This& cutoff(int count) noexcept;
         [[nodiscard]] FullRealType swapRealImag() const noexcept;

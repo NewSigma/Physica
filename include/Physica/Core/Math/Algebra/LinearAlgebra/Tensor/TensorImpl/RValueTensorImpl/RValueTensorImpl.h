@@ -77,18 +77,19 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    void RValueTensor<Derived, ScalarT>::reverse(this const auto& self, const Tensor auto& grad) noexcept {
+    void RValueTensor<Derived, ScalarT>::reverse(this const This& self, const Tensor auto& grad) noexcept {
         static_assert(isReverseDiff());
         static_assert(!Diffable<decltype(grad)>, "[Error]: The gradient of reverse diff must be a plain value");
-        self.grads().assert_assign(grad);
-        self.flatten().reverse(grad.flatten());
+        const Derived& derived = self.getDerived();
+        derived.grads().assert_assign(grad);
+        derived.flatten().reverse(grad.flatten());
     }
 
     template<class Derived, Scalar ScalarT>
-    void RValueTensor<Derived, ScalarT>::reverse(this const auto& self, const Tensor auto&, const Tensor auto& grad) noexcept {
+    void RValueTensor<Derived, ScalarT>::reverse(this const This& self, const Tensor auto&, const Tensor auto& grad) noexcept {
         static_assert(isReverseDiff());
         static_assert(!Diffable<decltype(grad)>, "[Error]: The gradient of reverse diff must be a plain value");
-        self.reverse(grad);
+        self.getDerived().reverse(grad);
     }
 
     template<class Derived, Scalar ScalarT>

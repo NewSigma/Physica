@@ -34,7 +34,7 @@ LoggerRuntime::LoggerRuntime()
     logThread = std::thread(&LoggerRuntime::logThreadMain, this);
 
     if (std::signal(SIGABRT, abort_handler) == SIG_ERR)
-        Debug(2, "Implementation forbid us from handling SIGABRT");
+        Debug(STDERR, "Implementation forbid us from handling SIGABRT");
 }
 
 LoggerRuntime::~LoggerRuntime() {

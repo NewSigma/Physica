@@ -13,15 +13,15 @@ namespace Physica {
         // sinh(x)^2 overflows: float16 = 6.24; float32 = 45.1; float64 = 355.5
         template<FloatPrec Prec>
         constexpr int lncosh_threshold() noexcept {
-            switch (Prec) {
-            case Float16:
+            if constexpr (Prec == Float16)
                 return 6;
-            case Float32:
+            else if constexpr (Prec == Float32)
                 return 40;
-            case Float64:
+            else if constexpr (Prec == Float64)
                 return 355;
-            default:
-                return 0;
+            else {
+                static_assert(Prec == FloatMP, "[Error]: Unknown precision");
+                return std::numeric_limits<int>::max(); // Unlimited
             }
         }
     }

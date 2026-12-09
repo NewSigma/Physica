@@ -124,8 +124,8 @@ namespace Physica {
             T sum{};
             for (size_t c = 0; c < sizeContract; ++c) {
                 const Index<NumIndexIn> contractIndex = Index<NumIndexIn>::toIndexND(contractShape, c);
-                for (auto&& [i, f, n] : Physica::zip(index, first, count))
-                    if (i == f && n == 2)
+                for (auto&& [i, f, occurrence] : Physica::zip(index, first, count))
+                    if (i == f && occurrence == 2)
                         posValue[i] = contractIndex[i];
                 for (int p = 0; p < NDimLHS; ++p)
                     lhsIndex[p] = posValue[first[p]];

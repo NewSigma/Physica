@@ -19,7 +19,7 @@ namespace {
             auto z = (x / y) * y;
             // The round trip accumulates a few extra ULPs from the two complex operations.
             for (auto [x_elem, z_elem] : zip(x, z))
-                expect<RandomSource>(scalarNear(x_elem, z_elem.real(), 4UL));
+                expect<RandomSource>(scalarNear(x_elem, z_elem.real(), 4UZ));
         }
         /* Tanh */ {
             auto x = SIMD<cfloat64, 2>::random_uniform<Random<>>();

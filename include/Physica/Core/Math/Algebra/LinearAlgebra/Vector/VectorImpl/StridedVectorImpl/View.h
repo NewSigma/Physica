@@ -305,7 +305,7 @@ namespace Physica {
     template<int Size>
     auto StridedVector<Derived>::View<V>::Iterator::load_fallback() const noexcept -> SIMD<value_type, Size> {
         Array<value_type, Size> buffer{};
-        for (size_t i = 0; i < Size; ++i)
+        for (int i = 0; i < Size; ++i)
             buffer[i] = (*this)[i];
         SIMD<value_type, Size> pack{};
         pack.load(buffer.data());
@@ -329,7 +329,7 @@ namespace Physica {
     void StridedVector<Derived>::View<V>::Iterator::store_fallback(const Packet auto pack) noexcept {
         Array<value_type, pack.size()> buffer{};
         pack.store(buffer.data());
-        for (size_t i = 0; i < pack.size(); ++i)
+        for (int i = 0; i < pack.size(); ++i)
             (*this)[i] = buffer[i];
     }
 

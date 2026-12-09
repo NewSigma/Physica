@@ -37,6 +37,8 @@ namespace Physica {
     public:
         constexpr static const char* __restrict levelString[4] = { "Fatal", "Warn", "Info", "Debug" };
         constexpr static size_t unassignedLogID = 0;
+        constexpr static int STDOUT = 1;
+        constexpr static int STDERR = 2;
         static LogLevel globalLevel;
     private:
         constexpr static size_t DefaultBufferSize = 1U << 20U;

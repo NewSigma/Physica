@@ -93,9 +93,9 @@ namespace Physica {
         const bool isFirstLarger = firstSize >= secondSize;
         const size_t largeSize = isFirstLarger ? firstSize : secondSize;
         const size_t smallSize = isFirstLarger ? secondSize : firstSize;
-        This large{}, small{};
-        large.reserve(largeSize);
-        small.reserve(smallSize);
+        This largePart{}, smallPart{};
+        largePart.reserve(largeSize);
+        smallPart.reserve(smallSize);
 
         Array<size_t> permutation(getSize());
         for (size_t i = 0; i < getSize(); ++i)
@@ -105,14 +105,14 @@ namespace Physica {
             std::uniform_int_distribution<size_t> dist(i, getSize() - 1);
             const size_t j = dist(R::getInstance());
             std::swap(permutation[i], permutation[j]);
-            small.append((*this)[j]);
+            smallPart.append((*this)[j]);
         }
         for (size_t i = smallSize; i < getSize(); ++i)
-            large.append((*this)[permutation[i]]);
+            largePart.append((*this)[permutation[i]]);
 
         if (isFirstLarger)
-            return std::make_pair(std::move(large), std::move(small));
-        return std::make_pair(std::move(small), std::move(large));
+            return std::make_pair(std::move(largePart), std::move(smallPart));
+        return std::make_pair(std::move(smallPart), std::move(largePart));
     }
 
     template<class SampleType, class LabelType>

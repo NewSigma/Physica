@@ -33,8 +33,8 @@ namespace Physica {
         /* Operators */
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
-        [[nodiscard]] auto operator*(this auto&&, Vector auto&& v) noexcept;
         using Base::operator*;
+        [[nodiscard]] auto operator*(this auto&&, Vector auto&& v) noexcept;
         /* Operations */
         void assign(Matrix auto& target) const;
         void assign_base(Matrix auto& target) const;

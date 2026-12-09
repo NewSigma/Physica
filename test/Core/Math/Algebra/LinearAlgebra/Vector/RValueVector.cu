@@ -18,7 +18,7 @@ namespace {
         using T = float32;
         const auto v = VectorND<T>::random_uniform<RandomSource>(NumThread);
         const auto dv = v.toDevice();
-        expect<RandomSource>(scalarNear(v * v, dv * dv, 2UL));
+        expect<RandomSource>(scalarNear(v * v, dv * dv, 2UZ));
     }
 
     void cooperative_dot() {
@@ -31,7 +31,7 @@ namespace {
             T v2 = dot(v, v).calc(ThreadBlock<NumThread>{});
             v[threadIdx.x] = v2;
         }, {1, NumThread});
-        expect<RandomSource>(scalarNear(v * v, d_v.toHost()[0], 2UL));
+        expect<RandomSource>(scalarNear(v * v, d_v.toHost()[0], 2UZ));
     }
 
     void transpose_hermite() {

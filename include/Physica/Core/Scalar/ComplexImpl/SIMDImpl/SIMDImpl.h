@@ -20,13 +20,13 @@ namespace Physica {
         if constexpr (isSeparatable) {
             using Half = SIMD<Complex<T>, Size / 2>;
             const Half h(x);
-            *this = asComplex({h.asReal(), h.asReal()});
+            *this = asComplex(FullRealType(h.asReal(), h.asReal()));
         }
         else {
             if constexpr (T::Prec == Float32)
-                *this = asComplex({x.real(), x.imag(), x.real(), x.imag()});
+                *this = asComplex(FullRealType(x.real(), x.imag(), x.real(), x.imag()));
             else
-                *this = asComplex({x.real(), x.imag()});
+                *this = asComplex(FullRealType(x.real(), x.imag()));
         }
     }
 
@@ -59,18 +59,18 @@ namespace Physica {
     }
 
     template<Scalar T, int Size>
-    auto SIMD<Complex<T>, Size>::operator*(Packet auto x) const noexcept {
-        static_assert(x.size() == size(), "[Error]: Size mismatch");
+    auto SIMD<Complex<T>, Size>::operator*(this const This& self, Packet auto x) noexcept {
+        static_assert(x.size() == self.size(), "[Error]: Size mismatch");
         if constexpr (x.isComplex()) {
             /**
              * Reference:
              * [1] vectorclass add-on; https://github.com/vectorclass/add-on
              */
-            const auto [re, im] = makeFullRealImag();
-            return asComplex(mul_addsub(re, x.asReal(), im * x.swapRealImag()));
+            const auto [re, im] = self.makeFullRealImag();
+            return This::asComplex(mul_addsub(re, x.asReal(), im * x.swapRealImag()));
         }
         else
-            return asComplex(asReal() * FullRealType(x, x).scatterRealImag());
+            return This::asComplex(self.asReal() * typename This::FullRealType(x, x).scatterRealImag());
     }
 
     template<Scalar T, int Size>
