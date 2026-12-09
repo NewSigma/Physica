@@ -32,8 +32,8 @@ namespace Physica {
     public:
         constexpr ~SIMDMixin() = default;
         /* Operations */
-        [[nodiscard]] FullRealType squaredNorm() const;
-        [[nodiscard]] FullRealType swapRealImag() const;
+        [[nodiscard]] FullRealType squaredNorm() const noexcept;
+        [[nodiscard]] FullRealType swapRealImag() const noexcept;
         [[nodiscard]] FullRealType gatherRealImag() const noexcept;
         [[nodiscard]] FullRealType scatterRealImag() const noexcept;
         /* Getters */
@@ -55,7 +55,7 @@ namespace Physica {
     };
 
     template<class Derived>
-    auto SIMDMixin<Derived>::squaredNorm() const -> FullRealType {
+    auto SIMDMixin<Derived>::squaredNorm() const noexcept -> FullRealType {
         const FullRealType x2 = square(asReal());
         if constexpr (isComplex())
             return x2 + x2.swapRealImag();
@@ -64,7 +64,7 @@ namespace Physica {
     }
 
     template<class Derived>
-    auto SIMDMixin<Derived>::swapRealImag() const -> FullRealType {
+    auto SIMDMixin<Derived>::swapRealImag() const noexcept -> FullRealType {
         const auto x = asReal();
         if constexpr (ScalarType::Prec == Float32)
             return x.template shuffle<1, 0, 3, 2>();

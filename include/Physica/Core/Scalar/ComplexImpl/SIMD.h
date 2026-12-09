@@ -43,34 +43,34 @@ namespace Physica {
         FullRealType storage;
     public:
         SIMD() = default;
-        explicit SIMD(int x);
-        explicit SIMD(double x);
-        explicit SIMD(ScalarType x);
-        SIMD(ScalarType x, int count);
+        explicit SIMD(int x) noexcept;
+        explicit SIMD(double x) noexcept;
+        explicit SIMD(ScalarType x) noexcept;
+        SIMD(ScalarType x, int count) noexcept;
         SIMD(const SIMD&) = default;
         SIMD(SIMD&&) noexcept = default;
         ~SIMD() = default;
         /* Operators */
         SIMD& operator=(const SIMD&) = default;
         SIMD& operator=(SIMD&&) noexcept = default;
-        [[nodiscard]] ScalarType operator[](int index) const;
-        [[nodiscard]] auto operator+(Packet auto x) const;
-        [[nodiscard]] auto operator-(Packet auto x) const;
-        [[nodiscard]] auto operator*(Packet auto x) const;
-        [[nodiscard]] auto operator*(const Scalar auto& x) const;
-        [[nodiscard]] auto operator/(Packet auto x) const;
-        [[nodiscard]] SIMD operator-() const;
-        void operator+=(SIMD other) { *this = *this + other; }
-        void operator-=(SIMD other) { *this = *this - other; }
-        void operator*=(SIMD other) { *this = *this * other; }
-        void operator/=(SIMD other) { *this = *this / other; }
+        [[nodiscard]] ScalarType operator[](int index) const noexcept;
+        [[nodiscard]] auto operator+(Packet auto x) const noexcept;
+        [[nodiscard]] auto operator-(Packet auto x) const noexcept;
+        [[nodiscard]] auto operator*(Packet auto x) const noexcept;
+        [[nodiscard]] auto operator*(const Scalar auto& x) const noexcept;
+        [[nodiscard]] auto operator/(Packet auto x) const noexcept;
+        [[nodiscard]] SIMD operator-() const noexcept;
+        void operator+=(SIMD other) noexcept { *this = *this + other; }
+        void operator-=(SIMD other) noexcept { *this = *this - other; }
+        void operator*=(SIMD other) noexcept { *this = *this * other; }
+        void operator/=(SIMD other) noexcept { *this = *this / other; }
         /* Operations */
         void load(const ScalarType* p) noexcept;
         void load(const ScalarType* p, int n) noexcept;
         void store(ScalarType* p) const noexcept;
         void store(ScalarType* p, int n) const noexcept;
 
-        This& cutoff(int count);
+        This& cutoff(int count) noexcept;
 
         [[nodiscard]] This conjugate() const noexcept;
         [[nodiscard]] FullRealPair makeFullRealImag() const noexcept;
@@ -79,7 +79,7 @@ namespace Physica {
         using Base::squaredNorm;
 
         //void insert(int index, const ScalarType& value);
-        [[nodiscard]] ScalarType sum() const;
+        [[nodiscard]] ScalarType sum() const noexcept;
         void swap(SIMD& __restrict other) noexcept { storage.swap(other.storage); }
         /* Getters */
         using Base::size;
@@ -95,7 +95,7 @@ namespace Physica {
         /* Static members */
         [[nodiscard]] static SIMD zeros() noexcept;
         template<RNG R>
-        [[nodiscard]] static SIMD random_uniform() { return asComplex(FullRealType::template random_uniform<R>()); }
+        [[nodiscard]] static SIMD random_uniform() noexcept { return asComplex(FullRealType::template random_uniform<R>()); }
         [[nodiscard, gnu::always_inline]] inline static SIMD asComplex(FullRealType storage) noexcept;
     };
 }

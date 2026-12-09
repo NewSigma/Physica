@@ -69,7 +69,7 @@ namespace Physica {
     SIMD<T, Size>::SIMD(BoolSIMDType x) noexcept : pack(x.toMachine()) {}
 
     template<Scalar T, int Size>
-    T SIMD<T, Size>::operator[](int index) const {
+    T SIMD<T, Size>::operator[](int index) const noexcept {
         if constexpr (isForward)
             return T(pack.operator[](index * 2), pack.operator[](index * 2 + 1));
         else
@@ -77,68 +77,68 @@ namespace Physica {
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::operator+(const SIMD other) const {
+    SIMD<T, Size> SIMD<T, Size>::operator+(const SIMD other) const noexcept {
         return SIMD(toMachine() + other.toMachine());
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::operator-(const SIMD other) const {
+    SIMD<T, Size> SIMD<T, Size>::operator-(const SIMD other) const noexcept {
         return SIMD(toMachine() - other.toMachine());
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::operator*(const SIMD other) const {
+    SIMD<T, Size> SIMD<T, Size>::operator*(const SIMD other) const noexcept {
         return SIMD(toMachine() * other.toMachine());
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::operator*(const T& x) const {
+    SIMD<T, Size> SIMD<T, Size>::operator*(const T& x) const noexcept {
         return operator*(SIMD(x));
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::operator/(const SIMD other) const {
+    SIMD<T, Size> SIMD<T, Size>::operator/(const SIMD other) const noexcept {
         // Vector partial reciprocal might divide by zero, do not assert it.
         return SIMD(toMachine() / other.toMachine());
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::operator-() const {
+    SIMD<T, Size> SIMD<T, Size>::operator-() const noexcept {
         return SIMD(-toMachine());
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::operator&(const SIMD other) const {
+    SIMD<T, Size> SIMD<T, Size>::operator&(const SIMD other) const noexcept {
         return SIMD(toMachine() & other.toMachine());
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::operator|(const SIMD other) const {
+    SIMD<T, Size> SIMD<T, Size>::operator|(const SIMD other) const noexcept {
         return SIMD(toMachine() | other.toMachine());
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::operator^(const SIMD other) const {
+    SIMD<T, Size> SIMD<T, Size>::operator^(const SIMD other) const noexcept {
         return SIMD(toMachine() ^ other.toMachine());
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::operator!() const {
+    SIMD<T, Size> SIMD<T, Size>::operator!() const noexcept {
         return SIMD(!toMachine());
     }
 
     template<Scalar T, int Size>
-    auto SIMD<T, Size>::operator==(const SIMD other) const {
+    auto SIMD<T, Size>::operator==(const SIMD other) const noexcept {
         return BoolSIMDType(toMachine() == other.toMachine());
     }
 
     template<Scalar T, int Size>
-    auto SIMD<T, Size>::operator>(const SIMD other) const {
+    auto SIMD<T, Size>::operator>(const SIMD other) const noexcept {
         return BoolSIMDType(toMachine() > other.toMachine());
     }
 
     template<Scalar T, int Size>
-    auto SIMD<T, Size>::operator<(const SIMD other) const {
+    auto SIMD<T, Size>::operator<(const SIMD other) const noexcept {
         return BoolSIMDType(toMachine() < other.toMachine());
     }
 
@@ -158,7 +158,7 @@ namespace Physica {
     }
 
     template<Scalar T, int Size>
-    void SIMD<T, Size>::insert(int index, const T& value) {
+    void SIMD<T, Size>::insert(int index, const T& value) noexcept {
         if constexpr (isForward) {
             pack.insert(index * 2, value.value().toMachine());
             pack.insert(index * 2 + 1, value.grad().toMachine());
@@ -169,7 +169,7 @@ namespace Physica {
 
     template<Scalar T, int Size>
     template<int... Order>
-    SIMD<T, Size> SIMD<T, Size>::shuffle() const {
+    SIMD<T, Size> SIMD<T, Size>::shuffle() const noexcept {
         constexpr unsigned int mask = makeShuffleMask<Order...>(0);
         if constexpr (T::Prec == Float32) {
             static_assert(sizeof...(Order) == 4, "[Error]: Invalid number of orders");
@@ -198,7 +198,7 @@ namespace Physica {
 
     template<Scalar T, int Size>
     template<int... Order>
-    SIMD<T, Size> SIMD<T, Size>::permute() const {
+    SIMD<T, Size> SIMD<T, Size>::permute() const noexcept {
         static_assert(sizeof...(Order) == Size, "[Error]: Size of Order do not match the packet");
         if constexpr (Size == 2)
             return VCL::permute2<Order...>(toMachine());
@@ -214,29 +214,29 @@ namespace Physica {
 
     template<Scalar T, int Size>
     template<int... Flags>
-    SIMD<T, Size> SIMD<T, Size>::change_sign() const {
+    SIMD<T, Size> SIMD<T, Size>::change_sign() const noexcept {
         return VCL::change_sign<Flags...>(toMachine());
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size>& SIMD<T, Size>::cutoff(int count) {
+    SIMD<T, Size>& SIMD<T, Size>::cutoff(int count) noexcept {
         assert(0 < count && count < int(Size) && "[Error]: Invalid count");
         pack.cutoff(count);
         return *this;
     }
 
     template<Scalar T, int Size>
-    T SIMD<T, Size>::sum() const {
+    T SIMD<T, Size>::sum() const noexcept {
         return VCL::horizontal_add(toMachine());
     }
 
     template<Scalar T, int Size>
-    T SIMD<T, Size>::max() const {
+    T SIMD<T, Size>::max() const noexcept {
         return VCL::horizontal_max1(toMachine());
     }
 
     template<Scalar T, int Size>
-    T SIMD<T, Size>::min() const {
+    T SIMD<T, Size>::min() const noexcept {
         return VCL::horizontal_min1(toMachine());
     }
 
@@ -291,7 +291,7 @@ namespace Physica {
 
     template<Scalar T, int Size>
     template<int... Order>
-    SIMD<T, Size> SIMD<T, Size>::blend(const SIMD x, const SIMD y) {
+    SIMD<T, Size> SIMD<T, Size>::blend(const SIMD x, const SIMD y) noexcept {
         static_assert(sizeof...(Order) == Size, "[Error]: Size of Order do not match the packet");
         if constexpr (Size == 2)
             return VCL::blend2<Order...>(x.toMachine(), y.toMachine());
@@ -347,7 +347,7 @@ namespace Physica {
 
     template<Scalar T, int Size>
     template<RNG R>
-    SIMD<T, Size> SIMD<T, Size>::random_uniform() {
+    SIMD<T, Size> SIMD<T, Size>::random_uniform() noexcept {
         SIMD result{};
         std::array<T, Size> buffer{};
         for (auto& elem : buffer)
@@ -362,13 +362,13 @@ namespace Physica {
     }
 
     template<Scalar T, int Size>
-    SIMD<T, Size> SIMD<T, Size>::select(BoolSIMDType flags, const SIMD x, const SIMD y) {
+    SIMD<T, Size> SIMD<T, Size>::select(BoolSIMDType flags, const SIMD x, const SIMD y) noexcept {
         return SIMD(VCL::select(flags.toMachine(), x.toMachine(), y.toMachine()));
     }
 
     template<Scalar T, int Size>
     template<int Order, int... Orders>
-    constexpr unsigned int SIMD<T, Size>::makeShuffleMask(int order) {
+    constexpr unsigned int SIMD<T, Size>::makeShuffleMask(int order) noexcept {
         int result = order;
         if constexpr (T::Prec == Float32) {
             static_assert(0 <= Order && Order < 4, "[Error]: Invalid order");

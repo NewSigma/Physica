@@ -43,9 +43,9 @@ namespace Physica {
     public:
         using Base::Base;
         SIMD() = default;
-        __host__ __device__ inline explicit SIMD(float16 v);
-        __host__ __device__ inline SIMD(float16 l, float16 h);
-        __host__ __device__ inline explicit SIMD(Base value);
+        __host__ __device__ inline explicit SIMD(float16 v) noexcept;
+        __host__ __device__ inline SIMD(float16 l, float16 h) noexcept;
+        __host__ __device__ inline explicit SIMD(Base value) noexcept;
         SIMD(const SIMD&) = default;
         SIMD(SIMD&&) noexcept = default;
         ~SIMD() = default;
@@ -81,13 +81,13 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ const Base& toMachine() const noexcept { return *this; }
     };
 
-    __host__ __device__ inline SIMD<Real<Float16>, 2>::SIMD(float16 v)
+    __host__ __device__ inline SIMD<Real<Float16>, 2>::SIMD(float16 v) noexcept
             : Base(__half2half2(v.toMachine())) {}
 
-    __host__ __device__ inline SIMD<Real<Float16>, 2>::SIMD(float16 l, float16 h)
+    __host__ __device__ inline SIMD<Real<Float16>, 2>::SIMD(float16 l, float16 h) noexcept
             : Base(make_half2(l.toMachine(), h.toMachine())) {}
 
-    __host__ __device__ inline SIMD<Real<Float16>, 2>::SIMD(Base value)
+    __host__ __device__ inline SIMD<Real<Float16>, 2>::SIMD(Base value) noexcept
             : Base(value) {}
 
     __host__ __device__ inline Real<Float16> SIMD<Real<Float16>, 2>::operator[](int index) const noexcept {

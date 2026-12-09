@@ -53,15 +53,15 @@ namespace Physica {
         GradType grads;
     public:
         SIMD() = default;
-        explicit SIMD(int x);
-        explicit SIMD(double x);
-        explicit SIMD(Scalar auto x);
-        SIMD(ScalarType x, int count);
-        explicit SIMD(ValueType values_);
-        SIMD(ValueType values_, GradType grads_);
-        SIMD(HalfType a, HalfType b);
+        explicit SIMD(int x) noexcept;
+        explicit SIMD(double x) noexcept;
+        explicit SIMD(Scalar auto x) noexcept;
+        SIMD(ScalarType x, int count) noexcept;
+        explicit SIMD(ValueType values_) noexcept;
+        SIMD(ValueType values_, GradType grads_) noexcept;
+        SIMD(HalfType a, HalfType b) noexcept;
         template<int OtherOrder>
-        explicit SIMD(const SIMD<Diff<T, Mode, OtherOrder>, Size>& other);
+        explicit SIMD(const SIMD<Diff<T, Mode, OtherOrder>, Size>& other) noexcept;
         SIMD(const SIMD&) = default;
         SIMD(SIMD&&) noexcept = default;
         ~SIMD() = default;
@@ -88,13 +88,13 @@ namespace Physica {
         void store(PtrTy p) const noexcept;
         void store(PtrTy p, int n) const noexcept;
 
-        This& cutoff(int count);
+        This& cutoff(int count) noexcept;
         [[nodiscard]] FullRealType swapRealImag() const noexcept;
         [[nodiscard]] FullRealType gatherRealImag() const noexcept;
 
-        [[nodiscard]] auto sum() const;
-        [[nodiscard]] auto max() const;
-        [[nodiscard]] auto min() const;
+        [[nodiscard]] auto sum() const noexcept;
+        [[nodiscard]] auto max() const noexcept;
+        [[nodiscard]] auto min() const noexcept;
         void swap(SIMD& __restrict obj) noexcept;
         /* Getters */
         [[nodiscard]] FullRealType asReal() const noexcept;
@@ -111,8 +111,8 @@ namespace Physica {
         [[nodiscard]] RealType imag() const noexcept;
         /* Static members */
         [[nodiscard]] static SIMD zeros() noexcept;
-        [[nodiscard]] static SIMD select(BoolSIMDType flags, const SIMD& x, const SIMD& y);
-        [[nodiscard]] static SIMD asComplex(const FullRealType& reals);
+        [[nodiscard]] static SIMD select(BoolSIMDType flags, const SIMD& x, const SIMD& y) noexcept;
+        [[nodiscard]] static SIMD asComplex(const FullRealType& reals) noexcept;
     };
 }
 

@@ -48,47 +48,47 @@ namespace Physica {
         /* Operators */
         SIMD& operator=(const SIMD&) = default;
         SIMD& operator=(SIMD&&) noexcept = default;
-        [[nodiscard]] T operator[](int index) const;
-        [[nodiscard]] SIMD operator+(SIMD other) const;
-        [[nodiscard]] SIMD operator-(SIMD other) const;
-        [[nodiscard]] SIMD operator*(SIMD other) const;
-        [[nodiscard]] SIMD operator*(const T& x) const;
-        [[nodiscard]] SIMD operator/(SIMD other) const;
-        [[nodiscard]] SIMD operator-() const;
-        [[nodiscard]] SIMD operator&(SIMD other) const;
-        [[nodiscard]] SIMD operator|(SIMD other) const;
-        [[nodiscard]] SIMD operator^(SIMD other) const;
-        [[nodiscard]] SIMD operator!() const;
-        void operator+=(const SIMD other) { *this = *this + other; }
-        void operator-=(const SIMD other) { *this = *this - other; }
-        void operator*=(const SIMD other) { *this = *this * other; }
-        void operator*=(const T& x) { *this = *this * x; }
-        void operator/=(const SIMD other) { *this = *this / other; }
-        void operator&=(const SIMD other) { *this = *this & other; }
-        void operator|=(const SIMD other) { *this = *this | other; }
-        void operator^=(const SIMD other) { *this = *this ^ other; }
-        [[nodiscard]] auto operator==(SIMD other) const;
-        [[nodiscard]] auto operator>(SIMD other) const;
-        [[nodiscard]] auto operator<(SIMD other) const;
-        [[nodiscard]] auto operator!=(const SIMD other) const { return !(*this == other); }
-        [[nodiscard]] auto operator>=(const SIMD other) const { return !(*this < other); }
-        [[nodiscard]] auto operator<=(const SIMD other) const { return !(*this > other); }
+        [[nodiscard]] T operator[](int index) const noexcept;
+        [[nodiscard]] SIMD operator+(SIMD other) const noexcept;
+        [[nodiscard]] SIMD operator-(SIMD other) const noexcept;
+        [[nodiscard]] SIMD operator*(SIMD other) const noexcept;
+        [[nodiscard]] SIMD operator*(const T& x) const noexcept;
+        [[nodiscard]] SIMD operator/(SIMD other) const noexcept;
+        [[nodiscard]] SIMD operator-() const noexcept;
+        [[nodiscard]] SIMD operator&(SIMD other) const noexcept;
+        [[nodiscard]] SIMD operator|(SIMD other) const noexcept;
+        [[nodiscard]] SIMD operator^(SIMD other) const noexcept;
+        [[nodiscard]] SIMD operator!() const noexcept;
+        void operator+=(const SIMD other) noexcept { *this = *this + other; }
+        void operator-=(const SIMD other) noexcept { *this = *this - other; }
+        void operator*=(const SIMD other) noexcept { *this = *this * other; }
+        void operator*=(const T& x) noexcept { *this = *this * x; }
+        void operator/=(const SIMD other) noexcept { *this = *this / other; }
+        void operator&=(const SIMD other) noexcept { *this = *this & other; }
+        void operator|=(const SIMD other) noexcept { *this = *this | other; }
+        void operator^=(const SIMD other) noexcept { *this = *this ^ other; }
+        [[nodiscard]] auto operator==(SIMD other) const noexcept;
+        [[nodiscard]] auto operator>(SIMD other) const noexcept;
+        [[nodiscard]] auto operator<(SIMD other) const noexcept;
+        [[nodiscard]] auto operator!=(const SIMD other) const noexcept { return !(*this == other); }
+        [[nodiscard]] auto operator>=(const SIMD other) const noexcept { return !(*this < other); }
+        [[nodiscard]] auto operator<=(const SIMD other) const noexcept { return !(*this > other); }
         /* Operations */
         void load(this auto& self, const T* p) noexcept;
         void load(this auto& self, const T* p, int n) noexcept;
         void store(T* p) const noexcept;
         void store_nt(T* p) const noexcept;
         void store(T* p, int n) const noexcept;
-        void insert(int index, const T& value);
-        template<int... Order> SIMD shuffle() const;
-        template<int... Order> SIMD permute() const;
-        template<int... Flags> SIMD change_sign() const;
+        void insert(int index, const T& value) noexcept;
+        template<int... Order> SIMD shuffle() const noexcept;
+        template<int... Order> SIMD permute() const noexcept;
+        template<int... Flags> SIMD change_sign() const noexcept;
 
-        This& cutoff(int count);
+        This& cutoff(int count) noexcept;
 
-        [[nodiscard]] T sum() const;
-        [[nodiscard]] T max() const;
-        [[nodiscard]] T min() const;
+        [[nodiscard]] T sum() const noexcept;
+        [[nodiscard]] T max() const noexcept;
+        [[nodiscard]] T min() const noexcept;
         void swap(SIMD& __restrict other) noexcept { std::swap(*this, other); }
         /* Getters */
         [[nodiscard]] Pack& toMachine() noexcept { return pack; }
@@ -104,18 +104,18 @@ namespace Physica {
         /* Static members */
         [[nodiscard]] static SIMD inf() noexcept;
         template<int... Order>
-        static SIMD blend(SIMD x, SIMD y);
+        static SIMD blend(SIMD x, SIMD y) noexcept;
         template<bool... Flags>
         [[nodiscard]] static SIMD makeSignBits() noexcept;
         template<RNG R>
-        [[nodiscard]] static SIMD random_uniform();
+        [[nodiscard]] static SIMD random_uniform() noexcept;
         [[nodiscard]] static SIMD zeros() noexcept;
-        [[nodiscard]] static SIMD select(BoolSIMDType flags, SIMD x, SIMD y);
+        [[nodiscard]] static SIMD select(BoolSIMDType flags, SIMD x, SIMD y) noexcept;
     private:
         [[nodiscard]] operator MachineType() const noexcept { return toMachine(); }
         /* Static members */
         template<int Order, int... Orders>
-        [[nodiscard]] constexpr static unsigned int makeShuffleMask(int order);
+        [[nodiscard]] constexpr static unsigned int makeShuffleMask(int order) noexcept;
         /* Friends */
         template<Scalar U, int Size1>
         friend SIMD<U, Size> nmul_add(SIMD<U, Size> a, SIMD<U, Size> b, SIMD<U, Size> c) noexcept;
@@ -172,7 +172,7 @@ namespace std {
 #define PacketType Physica::SIMD<T, Size>
 
     template<Physica::Scalar T, int Size>
-    PacketType max(PacketType a, PacketType b) {
+    PacketType max(PacketType a, PacketType b) noexcept {
         static_assert(!T::isComplex(), "[Error]: Compare between complex number is ill defined");
         if constexpr (T::isForwardDiff()) {
             using GradPacket = PacketType::GradType;
@@ -184,7 +184,7 @@ namespace std {
     }
 
     template<Physica::Scalar T, int Size>
-    PacketType min(PacketType a, PacketType b) {
+    PacketType min(PacketType a, PacketType b) noexcept {
         static_assert(!T::isComplex(), "[Error]: Compare between complex number is ill defined");
         if constexpr (T::isForwardDiff()) {
             using GradPacket = PacketType::GradType;

@@ -14,7 +14,7 @@ namespace Physica {
         using HalfType = std::conditional<sizeof(Base) * CHAR_BIT != 128, BoolSIMD<T, Size / 2>, Empty>::type;
     public:
         BoolSIMD() = default;
-        explicit BoolSIMD(Base value) : Base(value) {}
+        explicit BoolSIMD(Base value) noexcept : Base(value) {}
         using Base::Base;
         BoolSIMD(const This&) = default;
         BoolSIMD(This&&) noexcept = default;
@@ -26,11 +26,11 @@ namespace Physica {
         [[nodiscard]] This operator^(This other) const noexcept;
         [[nodiscard]] This operator!() const noexcept;
         /* Operations */
-        [[nodiscard]] bool horizontal_and() const;
-        [[nodiscard]] bool horizontal_or() const;
+        [[nodiscard]] bool horizontal_and() const noexcept;
+        [[nodiscard]] bool horizontal_or() const noexcept;
         /* Getters */
-        [[nodiscard]] constexpr static size_t size() { return Size; }
-        [[nodiscard]] constexpr static size_t getSize() { return Size; }
+        [[nodiscard]] constexpr static size_t size() noexcept { return Size; }
+        [[nodiscard]] constexpr static size_t getSize() noexcept { return Size; }
         [[nodiscard]] Base& toMachine() noexcept { return *this; }
         [[nodiscard]] const Base& toMachine() const noexcept { return *this; }
         [[nodiscard]] auto getLow() const noexcept { return HalfType(Base::get_low()); }
@@ -58,12 +58,12 @@ namespace Physica {
     }
 
     template<Scalar T, int Size>
-    bool BoolSIMD<T, Size>::horizontal_and() const {
+    bool BoolSIMD<T, Size>::horizontal_and() const noexcept {
         return VCL::horizontal_and(toMachine());
     }
 
     template<Scalar T, int Size>
-    bool BoolSIMD<T, Size>::horizontal_or() const {
+    bool BoolSIMD<T, Size>::horizontal_or() const noexcept {
         return VCL::horizontal_or(toMachine());
     }
 
@@ -75,17 +75,17 @@ namespace Physica {
         bool b;
     public:
         BoolSIMD() = default;
-        explicit BoolSIMD(bool value) : b(value) {}
+        explicit BoolSIMD(bool value) noexcept : b(value) {}
         BoolSIMD(const This&) = default;
         BoolSIMD(This&&) noexcept = default;
         /* Operators */
         This& operator=(const This&) = default;
         This& operator=(This&&) noexcept = default;
         /* Operations */
-        [[nodiscard]] bool horizontal_or() const { return b; }
+        [[nodiscard]] bool horizontal_or() const noexcept { return b; }
         /* Getters */
-        [[nodiscard]] constexpr static size_t size() { return 1; }
-        [[nodiscard]] constexpr static size_t getSize() { return 1; }
+        [[nodiscard]] constexpr static size_t size() noexcept { return 1; }
+        [[nodiscard]] constexpr static size_t getSize() noexcept { return 1; }
     };
 }
 

@@ -10,13 +10,13 @@
 
 namespace Physica {
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    SIMD<Diff<T, Mode, Order>, Size>::SIMD(int x) : values(x), grads(0) {}
+    SIMD<Diff<T, Mode, Order>, Size>::SIMD(int x) noexcept : values(x), grads(0) {}
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    SIMD<Diff<T, Mode, Order>, Size>::SIMD(double x) : values(x), grads(0) {}
+    SIMD<Diff<T, Mode, Order>, Size>::SIMD(double x) noexcept : values(x), grads(0) {}
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    SIMD<Diff<T, Mode, Order>, Size>::SIMD(Scalar auto x) {
+    SIMD<Diff<T, Mode, Order>, Size>::SIMD(Scalar auto x) noexcept {
         if constexpr (Diffable<decltype(x)>) {
             values = ValueType(x.value());
             grads = GradType(x.grad());
@@ -28,20 +28,20 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    SIMD<Diff<T, Mode, Order>, Size>::SIMD(ScalarType x, int count) : values(x.value(), count), grads(x.grad()) {}
+    SIMD<Diff<T, Mode, Order>, Size>::SIMD(ScalarType x, int count) noexcept : values(x.value(), count), grads(x.grad()) {}
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    SIMD<Diff<T, Mode, Order>, Size>::SIMD(ValueType values_) : values(std::move(values_)), grads(0) {}
+    SIMD<Diff<T, Mode, Order>, Size>::SIMD(ValueType values_) noexcept : values(std::move(values_)), grads(0) {}
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    SIMD<Diff<T, Mode, Order>, Size>::SIMD(ValueType values_, GradType grads_) : values(std::move(values_)), grads(std::move(grads_)) {}
+    SIMD<Diff<T, Mode, Order>, Size>::SIMD(ValueType values_, GradType grads_) noexcept : values(std::move(values_)), grads(std::move(grads_)) {}
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    SIMD<Diff<T, Mode, Order>, Size>::SIMD(HalfType a, HalfType b) : values(a.value(), b.value()), grads(a.grad(), b.grad()) {}
+    SIMD<Diff<T, Mode, Order>, Size>::SIMD(HalfType a, HalfType b) noexcept : values(a.value(), b.value()), grads(a.grad(), b.grad()) {}
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
     template<int OtherOrder>
-    SIMD<Diff<T, Mode, Order>, Size>::SIMD(const SIMD<Diff<T, Mode, OtherOrder>, Size>& other)
+    SIMD<Diff<T, Mode, Order>, Size>::SIMD(const SIMD<Diff<T, Mode, OtherOrder>, Size>& other) noexcept
             : values(other.value()), grads(other.grad()) {}
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
@@ -144,7 +144,7 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    auto SIMD<Diff<T, Mode, Order>, Size>::cutoff(int count) -> This& {
+    auto SIMD<Diff<T, Mode, Order>, Size>::cutoff(int count) noexcept -> This& {
         values.cutoff(count);
         grads.cutoff(count);
         return *this;
@@ -161,18 +161,18 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    auto SIMD<Diff<T, Mode, Order>, Size>::sum() const {
+    auto SIMD<Diff<T, Mode, Order>, Size>::sum() const noexcept {
         return ScalarType(values.sum(), grads.sum());
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    auto SIMD<Diff<T, Mode, Order>, Size>::max() const {
+    auto SIMD<Diff<T, Mode, Order>, Size>::max() const noexcept {
         const T x = values.max();
         return ScalarType(x, GradType::select(ValueType(x) == values, grads, GradType(0)).sum());
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    auto SIMD<Diff<T, Mode, Order>, Size>::min() const {
+    auto SIMD<Diff<T, Mode, Order>, Size>::min() const noexcept {
         const T x = values.min();
         return ScalarType(x, GradType::select(ValueType(x) == values, grads, GradType(0)).sum());
     }
@@ -220,12 +220,12 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    auto SIMD<Diff<T, Mode, Order>, Size>::select(BoolSIMDType flags, const SIMD& x, const SIMD& y) -> This {
+    auto SIMD<Diff<T, Mode, Order>, Size>::select(BoolSIMDType flags, const SIMD& x, const SIMD& y) noexcept -> This {
         return This(ValueType::select(flags, x.value(), y.value()), GradType::select(flags, x.grad(), y.grad()));
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
-    auto SIMD<Diff<T, Mode, Order>, Size>::asComplex(const FullRealType& reals) -> This {
+    auto SIMD<Diff<T, Mode, Order>, Size>::asComplex(const FullRealType& reals) noexcept -> This {
         This result{};
         result.values = ValueType::asComplex(reals.value());
         result.grads = GradType::asComplex(reals.grad());
