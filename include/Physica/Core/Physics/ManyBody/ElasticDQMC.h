@@ -8,7 +8,7 @@
 
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Eigen/SymmEigenSolver.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DiagMatrix.h"
-#include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DiffVector.h"
+#include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DenseVector.h"
 #include "Physica/Core/Utils/Container/Array.h"
 #include "DQMCImpl/HubbardParams.h"
 #include "DQMCImpl/ImagKinetic.h"
@@ -28,12 +28,9 @@ namespace Physica {
         constexpr static bool isComplex = T::isComplex();
     private:
         Params params;
-        VectorND<Trv> rSquareOmegas;
         VectorND<Trv> probs;
         Array<int> sites;
         GreenPair greens;
-        T correction;
-
         MatrixND<T> actionR;
         SymmEigenSolver<T> eig;
 
@@ -42,7 +39,7 @@ namespace Physica {
         uint64_t numAccept = 0;
     public:
         ElasticDQMC() = delete;
-        ElasticDQMC(Params params_, Trv freqDensity);
+        explicit ElasticDQMC(Params params_);
         ElasticDQMC(const This&) = default;
         ElasticDQMC(This&&) noexcept = default;
         ~ElasticDQMC() = default;
@@ -61,7 +58,6 @@ namespace Physica {
         /* Getters */
         [[nodiscard]] const auto& getParams() const noexcept { return params; }
         [[nodiscard]] int getNumSite() const noexcept { return params.getNumSite(); }
-        [[nodiscard]] int getNumFreq() const noexcept { return rSquareOmegas.getLength(); }
         [[nodiscard]] int getNumSplit() const noexcept { return params.getNumSplit(); }
         [[nodiscard]] const auto& getAuxField() const noexcept { return actionR; }
         [[nodiscard]] const auto& getGreens() const noexcept { return greens; }
@@ -72,9 +68,6 @@ namespace Physica {
         [[nodiscard]] uint64_t getNumAccept() const noexcept { return numAccept; }
         /* Setters */
         void setChemMu(Tr mu);
-        /* Static members */
-        [[nodiscard]] static int calcFreqCutoff(Trv beta, Trv freqDensity) noexcept;
-        [[nodiscard]] static T calcLocalCorrection(T beta, T repelU, T chemMu, int numFreq) noexcept;
     private:
         template<RNG R>
         [[nodiscard]] T randAuxField();
@@ -83,21 +76,13 @@ namespace Physica {
     };
 
     template<Scalar T>
-    ElasticDQMC<T>::ElasticDQMC(Params params_, Trv freqDensity)
+    ElasticDQMC<T>::ElasticDQMC(Params params_)
             : params(std::move(params_))
-            , rSquareOmegas(calcFreqCutoff(params.getBeta(), freqDensity))
             , probs(params.getNumSite())
             , sites(params.getNumSite())
             , greens(2, params.getNumSite())
-            , correction(calcLocalCorrection(params.getBeta(), params.getRepelU(), params.getChemMu(), getNumFreq()))
             , actionR(params.getHoppingMatrix() * params.getBeta())
             , eig(params.getNumSite(), true) {
-        assert(freqDensity.isPositive());
-        for (size_t i = 0; i < rSquareOmegas.getLength(); ++i)
-            rSquareOmegas[i] = T(2 * i + 1);
-        rSquareOmegas *= MathConst<T>::pi;
-        rSquareOmegas = reciprocal(square(rSquareOmegas));
-
         for (int i = 0; i < params.getNumSite(); ++i)
             sites[i] = i;
     }
@@ -145,14 +130,12 @@ namespace Physica {
     void ElasticDQMC<T>::swap(This& __restrict obj) noexcept {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
         params.swap(obj.params);
-        rSquareOmegas.swap(obj.rSquareOmegas);
-        greens.swap(obj.greens);
-        correction.swap(obj.correction);
 
         actionR.swap(obj.actionR);
         eig.swap(obj.eig);
         sites.swap(obj.sites);
         probs.swap(obj.probs);
+        greens.swap(obj.greens);
 
         lnAbsDet.swap(obj.lnAbsDet);
         std::swap(numTotal, obj.numTotal);
@@ -162,41 +145,6 @@ namespace Physica {
     template<Scalar T>
     void ElasticDQMC<T>::setChemMu(Tr mu) {
         params.setChemMu(mu);
-        correction = calcLocalCorrection(params.getBeta(), params.getRepelU(), mu, getNumFreq());
-    }
-
-    template<Scalar T>
-    int ElasticDQMC<T>::calcFreqCutoff(Trv beta, Trv freqDensity) noexcept {
-        int i = static_cast<int>((beta * freqDensity).toMachine() * 0.25);
-        return std::max(i, 1) * 4; // Multiple of 4 so that SIMD works
-    }
-    /**
-     * Simple correction on infinite summation
-     *
-     * Reference:
-     * [1] Phys. Rev. B 110, 085132 (2024); https://doi.org/10.1103/PhysRevB.110.085132
-     */
-    template<Scalar T>
-    T ElasticDQMC<T>::calcLocalCorrection(T beta, T repelU, T chemMu, int numFreq) noexcept {
-        const T shift = chemMu - repelU * 0.5;
-        if (shift.isSubNormal())
-            return 0; // Zero limit
-
-        const T c = beta * shift;
-        if (c.isSubNormal())
-            return 0;
-
-        auto calcBetaFreq = [](int m) static noexcept {
-            return Trv(2 * m + 1) * MathConst<T>::pi;
-        };
-        T omega1 = calcBetaFreq(numFreq);
-        T omega2 = calcBetaFreq(numFreq + 1);
-
-        auto calcPlusMinus = [=](T omega) noexcept {
-            return Trv(-2) * (c / (square(c) + square(omega)));
-        };
-        return fma(T(5), calcPlusMinus(omega2), calcPlusMinus(omega1)) / Trv(12)
-             + fma(arctan(omega2 / c), MathConst<T>::inv_pi, unit(shift) * -0.5);
     }
 
     template<Scalar T>
@@ -214,8 +162,8 @@ namespace Physica {
         T lnAbsDet = 0;
         for (int _ = 0; _ < 2; ++_) {
             eig.compute(actionR);
-            const auto eigenvalues = VectorND<Trv>(eig.getEigenvalues());
-            lnAbsDet += ln1p_elem(square(eigenvalues - shift) * rSquareOmegas.transpose()).sum();
+            const auto ev = VectorND<Trv>(eig.getEigenvalues());
+            lnAbsDet += lncosh((ev - shift) * Trv(0.5)).sum(); // Sum_m ln(1 + x^2 / omega_m^2) = ln(cosh(x / 2))
             actionR.diag() = -actionR.diag();
         }
         const Tr betaU = params.getBeta() * params.getRepelU();
@@ -226,18 +174,21 @@ namespace Physica {
     template<Scalar T>
     auto ElasticDQMC<T>::calcGreens() -> T {
         const Tr shift = params.getBeta() * fma(params.getRepelU(), Tr(-0.5), params.getChemMu());
-        using Tf = Diff<T, DiffMode::Reverse>;
         T lnAbsDet = 0;
         for (int spin : {0, 1}) {
             eig.compute(actionR);
-            auto eigenvalues = VectorND<Tf>(eig.getEigenvalues());
-            lnAbsDet += ln1p_elem(square(eigenvalues - shift) * rSquareOmegas.transpose()).sum().reverse();
+            const auto ev = VectorND<Trv>(eig.getEigenvalues());
+            lnAbsDet += lncosh((ev - shift) * Trv(0.5)).sum();
             actionR.diag() = -actionR.diag();
 
+            VectorND<T> weights(ev.getLength());
+            for (size_t k = 0; k < ev.getLength(); ++k)
+                weights[k] = tanh((ev[k] - shift) * Trv(0.5)) * Trv(0.5); // Sum_m 2x / (omega_m^2 + x^2) = tanh(x / 2) / 2
+
             auto& green = greens[spin];
-            MatrixND<T> temp = eig.getEigenvectors() * DiagMatrix<T>(eigenvalues.grads());
+            MatrixND<T> temp = eig.getEigenvectors() * DiagMatrix<T>(weights);
             green = temp * eig.getEigenvectors().transpose();
-            green.diag() += Trv(0.5) + correction;
+            green.diag() += Trv(0.5);
         }
         const Tr betaU = params.getBeta() * params.getRepelU();
         lnAbsDet -= softplus(lncosh(actionR.diag()) + fma(betaU, Trv(-0.5), MathConst<Trv>::ln2)).sum();

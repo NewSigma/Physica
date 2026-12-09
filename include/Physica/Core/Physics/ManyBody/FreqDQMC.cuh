@@ -32,7 +32,6 @@ namespace Physica {
         device_obj<MatrixND<T>> solBuffer;
         HamiltonMC<Tr> hmc;
         VectorND<Tr> luPos;
-        Trv correction;
 
         Array<device_obj<MatrixND<Tr>>, 2> greensD;
         Array<MatrixND<Tr>, 2> greensH;
@@ -91,9 +90,8 @@ namespace Physica {
     template<Scalar T>
     device_obj<FreqDQMC<T>>::device_obj(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson)
             : params(std::move(params_))
-            , action(params, ElasticDQMC<Trv>::calcFreqCutoff(params.getBeta(), freqDensity), maxBoson)
+            , action(params, host_obj::calcFreqCutoff(params.getBeta(), freqDensity), maxBoson)
             , hmc(host_obj::makeDefaultMass(getAuxField()))
-            , correction(ElasticDQMC<Trv>::calcLocalCorrection(params.getBeta(), params.getRepelU(), params.getChemMu(), getNumFreq()))
             , greensD(2, params.getNumSite())
             , greensH(2, params.getNumSite()) {
         size_t size = action.getOrder();
@@ -256,7 +254,6 @@ namespace Physica {
     void device_obj<FreqDQMC<T>>::setChemMu(Tr mu) {
         params.setChemMu(mu);
         action.setChemMu(mu);
-        correction = ElasticDQMC<Trv>::calcLocalCorrection(params.getBeta(), params.getRepelU(), mu, getNumFreq());
         luPos.resize(0);
     }
 
@@ -289,8 +286,7 @@ namespace Physica {
             solBuffer = lu[spin].inv();
             auto kernel = [solBuffer_ = asStruct(solBuffer),
                            green_ = asStruct(greensD[spin]),
-                           numFreq2,
-                           correction = correction] __device__() mutable {
+                           numFreq2] __device__() mutable {
                 const auto& solBuffer = solBuffer_.getDerived();
                 auto& green = green_.getDerived();
                 unsigned int row = blockIdx.x * blockDim.x + threadIdx.x;
@@ -303,7 +299,7 @@ namespace Physica {
                     elem += solBuffer[row * numFreq2 + freq, col * numFreq2 + freq].real();
 
                 if (row == col)
-                    elem += Tr(0.5) + correction;
+                    elem += Tr(0.5);
 
                 green[row, col] = elem;
             };

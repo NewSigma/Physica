@@ -9,7 +9,7 @@
 #include "Physica/Core/Math/Algebra/LinearAlgebra/MatrixDecomp/DenseLU.h"
 #include "Physica/Core/Physics/MC/HamiltonMC.h"
 #include "DQMCImpl/ActionMatrix.h"
-#include "ElasticDQMC.h"
+#include "DQMCImpl/ImagKinetic.h"
 
 namespace Physica {
     template<Scalar T>
@@ -26,7 +26,6 @@ namespace Physica {
         ActionMatrix<T> action;
         HamiltonMC<Tr> hmc;
         VectorND<Tr> luPos;
-        Trv correction;
 
         GreenPair greens;
         Trv lnWeight = Trv::nan();
@@ -71,6 +70,7 @@ namespace Physica {
         void setChemMu(Tr mu);
         /* Static members */
         [[nodiscard]] consteval static bool isPeriodBoundary() noexcept { return false; }
+        [[nodiscard]] static int calcFreqCutoff(Trv beta, Trv freqDensity) noexcept;
     private:
         template<ExecutePolicy P>
         void updateLU(const Vector auto& pos);
@@ -90,7 +90,6 @@ namespace Physica {
     FreqDQMC<T>::FreqDQMC(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson)
             : action(makeAction(std::move(params_), freqDensity, maxBoson))
             , hmc(makeDefaultMass(getAuxField()))
-            , correction(ElasticDQMC<Trv>::calcLocalCorrection(getParams().getBeta(), getParams().getRepelU(), getParams().getChemMu(), getNumFreq()))
             , greens(2, getNumSite()) {
         size_t size = action.getOrder();
         for (auto& spinLU : lu)
@@ -241,7 +240,6 @@ namespace Physica {
     template<Scalar T>
     void FreqDQMC<T>::setChemMu(Tr mu) {
         action.setChemMu(mu);
-        correction = ElasticDQMC<Trv>::calcLocalCorrection(getParams().getBeta(), getParams().getRepelU(), mu, getNumFreq());
         luPos.resize(0);
     }
 
@@ -285,7 +283,7 @@ namespace Physica {
             for (int site1 = 0; site1 < numSite; ++site1)
                 for (int site2 = 0; site2 < numSite; ++site2)
                     green[site1, site2] = inv.block(site1 * numFreq2, numFreq2, site2 * numFreq2, numFreq2).diag().reals().sum();
-            green.diag() += Trv(0.5) + correction;
+            green.diag() += Trv(0.5);
         }, 2);
     }
 
@@ -296,8 +294,14 @@ namespace Physica {
 
     template<Scalar T>
     auto FreqDQMC<T>::makeAction(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson) -> ActionMatrix<T> {
-        const int numFreq = ElasticDQMC<Trv>::calcFreqCutoff(params_.getBeta(), freqDensity);
+        const int numFreq = calcFreqCutoff(params_.getBeta(), freqDensity);
         return ActionMatrix<T>(std::move(params_), numFreq, maxBoson);
+    }
+
+    template<Scalar T>
+    int FreqDQMC<T>::calcFreqCutoff(Trv beta, Trv freqDensity) noexcept {
+        int i = static_cast<int>((beta * freqDensity).toMachine() * 0.25);
+        return std::max(i, 1) * 4; // Multiple of 4 so that SIMD works
     }
 
     template<Scalar T>

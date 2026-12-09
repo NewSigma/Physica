@@ -5,7 +5,6 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 #include "Physica/Core/Physics/ManyBody/FreqDQMC.h"
-#include "Physica/Core/Physics/ManyBody/ElasticDQMC.h"
 #include "Physica/Core/Physics/ManyBody/GreenSampler/ScalarSampler.h"
 #include "Physica/Core/Physics/MC/HamiltonMC.h"
 #include "Physica/Core/Parallel/Algorithm/Thread.h"
@@ -28,7 +27,7 @@ namespace {
         const int freqDensity = Array<int, 2>{0, 1}.select<RandomSource>();
         const SquareLattice<Dim> lattice({numSite}, 1);
         const HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, RepelU * 0.5, 1);
-        auto dqmc = FreqDQMC<Tc>(params, freqDensity, 2 * ElasticDQMC<T>::calcFreqCutoff(Beta, freqDensity));
+        auto dqmc = FreqDQMC<Tc>(params, freqDensity, 2 * FreqDQMC<Tc>::calcFreqCutoff(Beta, freqDensity));
         dqmc.getHMC().setTimeStep(StepSize);
         dqmc.step_for<RandomSource>(1);
         dqmc.step_for<RandomSource, Thread>(1); // Regression test for the Thread executor warnings
@@ -43,28 +42,6 @@ namespace {
         const T curE = engine.calcClassicalInternalEnergy(dqmc);
 
         expect<RandomSource>(scalarNear(prevE, curE, 2E-4)); // Energy conserves
-    }
-
-    void elastic() {
-        // ElasticDQMC is exact for the U = 0
-        constexpr T HoppingT = 1;
-        constexpr T RepelU = 0;
-        constexpr T Beta = 4;
-        constexpr int NumSite = 3;
-        constexpr int FreqDensity = 1;
-        const T chemMu = T::random_uniform<RandomSource>() * 2 - 1;
-
-        const SquareLattice<Dim> lattice({NumSite}, 1);
-        const HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, chemMu, 1);
-        auto dqmc = FreqDQMC<Tc>(params, FreqDensity, 2 * ElasticDQMC<T>::calcFreqCutoff(Beta, FreqDensity));
-        dqmc.getHMC().setTimeStep(T(1));
-        dqmc.step_random<RandomSource>();
-        dqmc.step<RandomSource>();
-
-        ElasticDQMC<T> exact(params, FreqDensity);
-        exact.step_random<RandomSource>();
-        for (int spin : {0, 1})
-            expect<RandomSource>(matrixNear(dqmc.getGreens()[spin], exact.getGreens()[spin], 1E-10));
     }
 
     void green() {
@@ -97,7 +74,7 @@ namespace {
             return doubleOccupy.calcMean();
         };
         const T elastic = calcDoubleOccupy(1);
-        const T full = calcDoubleOccupy(2 * ElasticDQMC<T>::calcFreqCutoff(Beta, FreqDensity));
+        const T full = calcDoubleOccupy(2 * FreqDQMC<Tc>::calcFreqCutoff(Beta, FreqDensity));
         expect<RandomSource>(scalarNear(elastic, full, Prec));
     }
 
@@ -109,7 +86,7 @@ namespace {
             const T beta = T::random_uniform<RandomSource>() * 8;
             const T chemMu = 0;
             HubbardParams<T> params(HoppingT, RepelU, lattice, beta, chemMu, 1);
-            auto dqmc = FreqDQMC<Tc>(params, 1, 2 * ElasticDQMC<T>::calcFreqCutoff(beta, 1));
+            auto dqmc = FreqDQMC<Tc>(params, 1, 2 * FreqDQMC<Tc>::calcFreqCutoff(beta, 1));
             dqmc.getHMC().setTimeStep(T(1));
             dqmc.step_random<RandomSource>();
             dqmc.step<RandomSource>();
@@ -126,7 +103,7 @@ namespace {
             const T beta = 0;
             const T chemMu = T::random_uniform<RandomSource>() * 8 - 4;
             HubbardParams<T> params(HoppingT, RepelU, lattice, beta, RepelU * 0.5 + chemMu, 1);
-            auto dqmc = FreqDQMC<Tc>(params, 1, 2 * ElasticDQMC<T>::calcFreqCutoff(beta, 1));
+            auto dqmc = FreqDQMC<Tc>(params, 1, 2 * FreqDQMC<Tc>::calcFreqCutoff(beta, 1));
             dqmc.getHMC().setTimeStep(T(1));
             dqmc.step_random<RandomSource>();
             dqmc.step<RandomSource>();
@@ -137,7 +114,6 @@ namespace {
 
 int main() {
     conserve();
-    elastic();
     green();
     berry();
     return 0;

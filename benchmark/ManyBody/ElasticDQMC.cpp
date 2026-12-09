@@ -19,7 +19,6 @@ constexpr T Beta = 8;
 constexpr int NumSiteX = 8;
 constexpr int NumSiteY = 8;
 constexpr int NumSplit = 1;
-constexpr int FreqDensity = 8;
 
 namespace {
     void kernel(benchmark::State& state) {
@@ -27,7 +26,7 @@ namespace {
 
         const SquareLattice<Dim> lattice({NumSiteX, NumSiteY}, 1);
         const HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, RepelU * T(0.5), NumSplit);
-        auto dqmc = ElasticDQMC<T>(params, FreqDensity);
+        auto dqmc = ElasticDQMC<T>(params);
         dqmc.step_random<RandomSource>();
         for (auto _ : state) {
             PHYSICA_BENCH(dqmc.step<RandomSource>(););
