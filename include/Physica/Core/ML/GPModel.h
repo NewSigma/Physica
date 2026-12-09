@@ -6,6 +6,8 @@
  */
 #pragma once
 
+#include <memory>
+#include <utility>
 #include "Physica/Core/Math/Algebra/LinearAlgebra/MatrixDecomp/DenseLU.h"
 
 namespace Physica {
@@ -17,19 +19,33 @@ namespace Physica {
         using This = GPModel;
         using Tv = T::ValueType;
     public:
+        class MeanFn {
+        public:
+            MeanFn() = default;
+            MeanFn(const MeanFn&) = default;
+            MeanFn(MeanFn&&) noexcept = default;
+            virtual ~MeanFn() = default;
+            /* Operators */
+            MeanFn& operator=(const MeanFn&) = default;
+            MeanFn& operator=(MeanFn&&) noexcept = default;
+            [[nodiscard]] virtual Tv operator()(const VectorND<Tv>& x) const noexcept = 0;
+        };
+        using MeanFnPtr = std::unique_ptr<MeanFn>;
+
         class GaussKernel;
     private:
         GaussKernel kernel;
+        MeanFnPtr meanFn;
 
         DenseLU<Tv, true> covarLU;
         VectorND<Tv> coeffs;
     public:
-        GPModel(size_t numFeature);
-        GPModel(const This&) = default;
+        GPModel(size_t numFeature, MeanFnPtr meanFn_ = nullptr);
+        GPModel(const This&) = delete;
         GPModel(This&&) noexcept = default;
         ~GPModel() = default;
         /* Operators */
-        This& operator=(const This&) = default;
+        This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = default;
         /* Operations */
         CoDiff<T> regression(const MatrixND<Tv>& sampleX, const VectorND<Tv>& sampleY, const auto& uncertainty);
@@ -40,14 +56,17 @@ namespace Physica {
         void swap(This& obj) noexcept;
         /* Getters */
         [[nodiscard]] const auto& getKernel() const noexcept { return kernel; }
+        [[nodiscard]] const auto& getMeanFn() const noexcept { return meanFn; }
         [[nodiscard]] const auto& getSampleX() const noexcept { return kernel.getSampleX(); }
         [[nodiscard]] size_t getNumFeature() const noexcept { return kernel.getNumFeature(); }
         [[nodiscard]] size_t getNumSamples() const noexcept { return kernel.getOrder(); }
         [[nodiscard]] const auto& getCovarLU() const noexcept { return covarLU; }
+        /* Setters */
+        void setMeanFn(MeanFnPtr meanFn_) noexcept { meanFn = std::move(meanFn_); }
     };
 
     template<Scalar T>
-    GPModel<T>::GPModel(size_t numFeature) : kernel(numFeature) {
+    GPModel<T>::GPModel(size_t numFeature, MeanFnPtr meanFn_) : kernel(numFeature), meanFn(std::move(meanFn_)) {
         assert(numFeature > 0);
     }
     /**
@@ -66,8 +85,16 @@ namespace Physica {
         covars.flatten() = kernel.values().flatten();
         covars.diag() = var + uncertainty;
         covarLU.compute();
-        coeffs = covarLU.inv() * sampleY;
-        const Tv likelihood = Tv(-0.5) * (sampleY * coeffs + covarLU.lnAbsDet() + ln(Tv(2) * MathConst<Tv>::pi));
+
+        VectorND<Tv> residual = sampleY;
+        if (meanFn) {
+            const VectorND<Tv> deltaY = VectorND<Tv>::generate([&](size_t i) {
+                return (*meanFn)(sampleX.col(i));
+            }, residual.getLength());
+            residual -= deltaY;
+        }
+        coeffs = covarLU.inv() * residual;
+        const Tv likelihood = Tv(-0.5) * (residual * coeffs + covarLU.lnAbsDet() + ln(Tv(2) * MathConst<Tv>::pi));
         if constexpr (T::isDiffable()) {
             const auto& l = co_yield likelihood;
             kernel.reverse(Tv(2) * l.grad() * reciprocal_elem(coeffs * coeffs.transpose() - MatrixND<Tv>(covarLU.inv())));
@@ -79,11 +106,12 @@ namespace Physica {
     template<Scalar T>
     auto GPModel<T>::predict(const VectorND<Tv>& x) const -> Vector2D<Tv> {
         assert(x.getLength() == getNumFeature());
+        const Tv priori = meanFn ? (*meanFn)(x) : Tv(0);
         if (getNumSamples() == 0) [[unlikely]]
-            return {0, 1};
+            return {priori, Tv(1)};
         auto buffer = VectorND<Tv>::generate([&](size_t i) { return kernel.dot(x, i); }, getNumSamples());
         auto sol = VectorND<Tv>(covarLU.inv() * buffer);
-        Tv mean = buffer * coeffs;
+        Tv mean = priori + buffer * coeffs;
         Tv devia = sqrt(std::max(kernel.getVar() - buffer * sol, Tv(0)));
         return {mean, devia};
     }
@@ -92,7 +120,7 @@ namespace Physica {
     void GPModel<T>::swap(This& obj) noexcept {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
         kernel.swap(obj.kernel);
-
+        meanFn.swap(obj.meanFn);
         covarLU.swap(obj.covarLU);
         coeffs.swap(obj.coeffs);
     }
