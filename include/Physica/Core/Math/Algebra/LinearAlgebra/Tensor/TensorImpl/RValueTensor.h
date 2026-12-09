@@ -115,9 +115,11 @@ namespace Physica {
         /* Friends */
         friend class device_obj<This>;
     };
-
+    /**
+     * Use std::same_as<double> to avoid ambiguous overload with the uint64_t version
+     */
     template<Tensor X1, Tensor X2>
-    bool tensorNear(const X1& t1, const X2& t2, double precision) noexcept {
+    bool tensorNear(const X1& t1, const X2& t2, std::same_as<double> auto precision) noexcept {
         using T = Internal::BinaryScalarOpRtnTy<typename X1::ScalarType, typename X2::ScalarType>::Type;
         assert(t1.getShape() == t2.getShape());
         for (size_t i = 0; i < t1.getSize(); ++i) {

@@ -226,9 +226,11 @@ namespace Physica {
         const T y_mean = y.mean();
         return hadamard((x - x_mean), (y - y_mean)).sum() / T(x.getLength() - 1);
     }
-
+    /**
+     * Use std::same_as<double> to avoid ambiguous overload with the uint64_t version
+     */
     template<Vector V1, Vector V2>
-    bool vectorNear(const V1& v1, const V2& v2, double precision) noexcept {
+    bool vectorNear(const V1& v1, const V2& v2, std::same_as<double> auto precision) noexcept {
         using T = Internal::BinaryScalarOpRtnTy<typename V1::ScalarType, typename V2::ScalarType>::Type;
         assert(v1.getLength() == v2.getLength());
         for (size_t i = 0; i < v1.getLength(); ++i)

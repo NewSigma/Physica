@@ -23,10 +23,10 @@ namespace Physica {
         DiagMatrix<Tr> matsubara;
         MatrixND<T> auxField;
 
-        const HubbardParams<Tr>& params;
+        HubbardParams<Tr> params;
     public:
-        ActionMatrix(const HubbardParams<Tr>& params, int numFreq, int maxBoson) noexcept;
-        ActionMatrix(const HubbardParams<Tr>& params, int numFreq) noexcept;
+        ActionMatrix(HubbardParams<Tr> params_, int numFreq, int maxBoson) noexcept;
+        ActionMatrix(HubbardParams<Tr> params_, int numFreq) noexcept;
         ActionMatrix(const This&) = default;
         ActionMatrix(This&&) noexcept = default;
         ~ActionMatrix() = default;
@@ -55,7 +55,10 @@ namespace Physica {
         [[nodiscard]] int getMaxBoson() const noexcept { return auxField.getRow(); }
         [[nodiscard]] Tr getRepelU() const noexcept { return params.getRepelU(); }
         [[nodiscard]] Tr getBeta() const noexcept { return params.getBeta(); }
+        [[nodiscard]] Tr getChemMu() const noexcept { return params.getChemMu(); }
         [[nodiscard]] const auto& getParams() const noexcept { return params; }
+        /* Setters */
+        void setChemMu(Tr mu) { params.setChemMu(mu); }
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSquare() noexcept { return true; }
         [[nodiscard]] __host__ __device__ consteval static int getMajor() noexcept { return MatrixMajor::BothMajor; }
@@ -66,10 +69,10 @@ namespace Physica {
     };
 
     template<Scalar T>
-    ActionMatrix<T>::ActionMatrix(const HubbardParams<Tr>& params, int numFreq, int maxBoson) noexcept
+    ActionMatrix<T>::ActionMatrix(HubbardParams<Tr> params_, int numFreq, int maxBoson) noexcept
             : matsubara(numFreq * 2)
-            , auxField(maxBoson, params.getNumSite())
-            , params(params) {
+            , auxField(maxBoson, params_.getNumSite())
+            , params(std::move(params_)) {
         assert((getNumSite() > 1 || params.getHoppingMatrix().norm1().isZero()) && "[Error]: Reject self hopping");
         assert(numFreq > 0);
         assert((1 <= maxBoson) && (maxBoson <= 2 * numFreq) && "[Error]: maxBoson out of range");
@@ -83,7 +86,7 @@ namespace Physica {
     }
 
     template<Scalar T>
-    ActionMatrix<T>::ActionMatrix(const HubbardParams<Tr>& params, int numFreq) noexcept : This(params, numFreq, numFreq * 2) {}
+    ActionMatrix<T>::ActionMatrix(HubbardParams<Tr> params_, int numFreq) noexcept : This(std::move(params_), numFreq, numFreq * 2) {}
 
     template<Scalar T>
     void ActionMatrix<T>::assign(Matrix auto&& target) const {

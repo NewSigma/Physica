@@ -116,6 +116,7 @@ namespace Physica {
         repelU.swap(obj.repelU);
         chemMu.swap(obj.chemMu);
         std::swap(numSplit, obj.numSplit);
+        lnSpinWeights.swap(obj.lnSpinWeights);
     }
 
     template<Scalar T>

@@ -107,7 +107,7 @@ namespace {
             dqmc.step<RandomSource>();
             expect<RandomSource>(dqmc.calcBerry().isZero());
 
-            params.setChemMu(T::random_uniform<RandomSource>() * 8 - 4);
+            dqmc.setChemMu(T::random_uniform<RandomSource>() * 8 - 4);
             dqmc.step_random<RandomSource>();
             dqmc.step<RandomSource>();
             expect<RandomSource>(scalarNear(dqmc.calcBerry(), T(0), 1E-5));

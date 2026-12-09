@@ -211,9 +211,11 @@ namespace Physica {
         [[nodiscard]] static auto simplifyMul(auto&& lhs, auto&& rhs) noexcept;
         [[nodiscard]] static auto toChainedGEMM(auto&& lhs, auto&& rhs) noexcept;
     };
-
+    /**
+     * Use std::same_as<double> to avoid ambiguous overload with the uint64_t version
+     */
     template<Matrix M1, Matrix M2>
-    bool matrixNear(const M1& m1, const M2& m2, double precision) noexcept {
+    bool matrixNear(const M1& m1, const M2& m2, std::same_as<double> auto precision) noexcept {
         using T = Internal::BinaryScalarOpRtnTy<typename M1::ScalarType, typename M2::ScalarType>::Type;
         assert(m1.getRow() == m2.getRow());
         assert(m1.getCol() == m2.getCol());

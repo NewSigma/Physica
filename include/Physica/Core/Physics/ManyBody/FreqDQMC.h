@@ -22,7 +22,6 @@ namespace Physica {
         using Cell = MDCell<Tr, 1>;
         using GreenPair = ImagKinetic<Tr>::GreenPair;
     private:
-        HubbardParams<Tr> params;
         Array<DenseLU<T, true>, 2> lu; // Pivoting is required for fp32 det/sign stability
         ActionMatrix<T> action;
         HamiltonMC<Tr> hmc;
@@ -59,14 +58,17 @@ namespace Physica {
 
         Tr calcBerry();
         /* Getters */
+        [[nodiscard]] const auto& getParams() const noexcept { return action.getParams(); }
         [[nodiscard]] auto&& getAuxField(this auto&& self) noexcept { return self.action.getAuxField(); }
-        [[nodiscard]] int getNumSite() const noexcept { return params.getNumSite(); }
+        [[nodiscard]] int getNumSite() const noexcept { return getParams().getNumSite(); }
         [[nodiscard]] int getNumFreq() const noexcept { return action.getNumFreq(); }
         [[nodiscard]] int getMaxBoson() const noexcept { return action.getMaxBoson(); }
         [[nodiscard]] auto&& getHMC(this auto&& self) noexcept { return self.hmc; }
         [[nodiscard]] const auto& getGreens() noexcept { return greens; }
         [[nodiscard]] Trv getSign() const noexcept { return sign; }
         [[nodiscard]] Trv getRSign() const noexcept { return getSign(); }
+        /* Setters */
+        void setChemMu(Tr mu);
         /* Static members */
         [[nodiscard]] consteval static bool isPeriodBoundary() noexcept { return false; }
     private:
@@ -78,6 +80,7 @@ namespace Physica {
         /* Getters */
         [[nodiscard]] Trv getBetaU() const noexcept;
         /* Static members */
+        [[nodiscard]] static ActionMatrix<T> makeAction(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson);
         [[nodiscard]] static VectorND<Trv> makeDefaultMass(const Matrix auto& auxField);
         /* Friends */
         friend class device_obj<This>;
@@ -85,11 +88,10 @@ namespace Physica {
 
     template<Scalar T>
     FreqDQMC<T>::FreqDQMC(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson)
-            : params(std::move(params_))
-            , action(params, ElasticDQMC<Trv>::calcFreqCutoff(params.getBeta(), freqDensity), maxBoson)
+            : action(makeAction(std::move(params_), freqDensity, maxBoson))
             , hmc(makeDefaultMass(getAuxField()))
-            , correction(ElasticDQMC<Trv>::calcLocalCorrection(params.getBeta(), params.getRepelU(), params.getChemMu(), getNumFreq()))
-            , greens(2, params.getNumSite()) {
+            , correction(ElasticDQMC<Trv>::calcLocalCorrection(getParams().getBeta(), getParams().getRepelU(), getParams().getChemMu(), getNumFreq()))
+            , greens(2, getNumSite()) {
         size_t size = action.getOrder();
         for (auto& spinLU : lu)
             spinLU.resize(size);
@@ -215,6 +217,10 @@ namespace Physica {
 
     template<Scalar T>
     auto FreqDQMC<T>::calcBerry() -> Tr {
+        VectorND<Tr> pos(getAuxField().getSize() * 2);
+        pos.read(getAuxField());
+        updateLU<Sequential>(pos);
+
         const int numSite = getNumSite();
         const int numFreq2 = 2 * getNumFreq();
         MatrixND<T> inv(numSite * numFreq2);
@@ -228,8 +234,15 @@ namespace Physica {
                 ptrace += inv.block(site * numFreq2, numFreq2, site * numFreq2, numFreq2).diag().imags();
             result -= ptrace * action.getMatsubara().diag();
         }
-        const Tr background = reciprocal(Trv(1) + square(divide(params.calcBetaMu(), action.getMatsubara().diag().head(getNumFreq())))).sum() * (4 * numSite);
+        const Tr background = reciprocal(Trv(1) + square(divide(getParams().calcBetaMu(), action.getMatsubara().diag().head(getNumFreq())))).sum() * (4 * numSite);
         return result - background;
+    }
+
+    template<Scalar T>
+    void FreqDQMC<T>::setChemMu(Tr mu) {
+        action.setChemMu(mu);
+        correction = ElasticDQMC<Trv>::calcLocalCorrection(getParams().getBeta(), getParams().getRepelU(), mu, getNumFreq());
+        luPos.resize(0);
     }
 
     template<Scalar T>
@@ -278,7 +291,13 @@ namespace Physica {
 
     template<Scalar T>
     auto FreqDQMC<T>::getBetaU() const noexcept -> Trv {
-        return params.getBeta() * params.getRepelU();
+        return getParams().getBeta() * getParams().getRepelU();
+    }
+
+    template<Scalar T>
+    auto FreqDQMC<T>::makeAction(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson) -> ActionMatrix<T> {
+        const int numFreq = ElasticDQMC<Trv>::calcFreqCutoff(params_.getBeta(), freqDensity);
+        return ActionMatrix<T>(std::move(params_), numFreq, maxBoson);
     }
 
     template<Scalar T>

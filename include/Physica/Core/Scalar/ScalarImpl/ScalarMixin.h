@@ -418,9 +418,11 @@ namespace Physica {
         T mean = (abs(x) + abs(y)) * 0.5;
         return error / mean;
     }
-
+    /**
+     * Use std::same_as<double> to avoid ambiguous overload with the uint64_t version
+     */
     template<Scalar T>
-    [[clang::no_sanitize("numerical")]] bool scalarNear(const T& x, const T& y, double precision) noexcept {
+    [[clang::no_sanitize("numerical")]] bool scalarNear(const T& x, const T& y, std::same_as<double> auto precision) noexcept {
         assert(precision > 0);
         if constexpr (T::isDiffable())
             return scalarNear(x.value(), y.value(), precision) && scalarNear(x.grad(), y.grad(), precision);

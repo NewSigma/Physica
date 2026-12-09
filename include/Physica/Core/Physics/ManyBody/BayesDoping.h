@@ -6,6 +6,8 @@
  */
 #pragma once
 
+#include <concepts>
+#include <type_traits>
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DiffVector.h"
 #include "GreenSampler/ScalarSampler.h"
 #include "Physica/Core/ML/BayesOpt.h"
@@ -46,7 +48,7 @@ namespace Physica {
         /* Operations */
         void priori(Tr chemMu, Tr density, Tr noise);
         template<RNG R>
-        [[nodiscard]] Tr solve(Tr target, HubbardParams<T>& params, auto& dqmc, auto&&... args);
+        [[nodiscard]] Tr solve(Tr target, auto& dqmc, auto&&... args);
 
         void swap(This& __restrict obj) noexcept;
         /* Getters */
@@ -84,16 +86,16 @@ namespace Physica {
 
     template<Scalar T>
     template<RNG R>
-    auto BayesDoping<T>::solve(Tr target, HubbardParams<T>& params, auto& dqmc, auto&&... args) -> Tr {
+    auto BayesDoping<T>::solve(Tr target, auto& dqmc, auto&&... args) -> Tr {
         assert(Tr(0) <= target && target <= Tr(2) && "[Error]: Invalid density");
         assert(getNumSamples() > 0 && "[Error]: At least one priori must be injected");
-        const auto runDQMC = [&](Tr mu) {
-            params.setChemMu(mu + params.getRepelU() * 0.5);
+        const auto runDQMC = [&, repelU = dqmc.getParams().getRepelU()](Tr mu) {
+            dqmc.setChemMu(mu + repelU * 0.5);
             dqmc.template step_random<R>();
             for (int i = 0; i < numWarmupDQMC; ++i)
                 dqmc.template step<R>(std::forward<decltype(args)>(args)...);
 
-            ScalarSampler<T> sampler(params, numSampleDQMC);
+            ScalarSampler<T> sampler(dqmc.getParams(), numSampleDQMC);
             for (int i = 0; i < numSampleDQMC; ++i) {
                 dqmc.template step<R>(std::forward<decltype(args)>(args)...);
                 sampler.sample(dqmc.getGreens(), dqmc.getRSign(), ScalarSampler<T>::Density);

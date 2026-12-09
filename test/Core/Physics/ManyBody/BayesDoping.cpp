@@ -29,7 +29,7 @@ namespace {
         auto dqmc = DQMC<T>(params);
         auto dopant = BayesDoping<T>(Vegas<T, true>({T(-1), T(1)}, 10, 10), BayesIter, 1, 0, 4, 0);
         dopant.priori(T(0), T(1), T(0));
-        const T optimal = dopant.template solve<RandomSource>(T(1), params, dqmc);
+        const T optimal = dopant.template solve<RandomSource>(T(1), dqmc);
         expect<RandomSource>(dopant.getNumSamples() == BayesIter + 1);
         expect<RandomSource>(optimal.isZero());
     }
@@ -44,7 +44,7 @@ namespace {
         auto dqmc = DQMC<Tc>(params);
         auto dopant = BayesDoping<Tc>(Vegas<T, true>({T(-1), T(1)}, 10, 10), BayesIter, 1, 0, 4, 0);
         dopant.priori(T(0), T(1), T(0));
-        const T optimal = dopant.template solve<RandomSource>(T(1), params, dqmc);
+        const T optimal = dopant.template solve<RandomSource>(T(1), dqmc);
         expect<RandomSource>(dopant.getNumSamples() == BayesIter + 1);
         expect<RandomSource>(T(-1) <= optimal && optimal <= T(1));
     }
@@ -64,7 +64,7 @@ namespace {
         auto dqmc = DQMC<T>(params);
         auto dopant = BayesDoping<T>(Vegas<T, true>({T(From), T(To)}, NumVegasSample, 30), NumBayesIter, NumVegasIter, NumWarmup, NumSample, NumStepSGD);
         dopant.priori(T(0), T(1), T(0));
-        const T result = dopant.template solve<RandomSource>(Target, params, dqmc);
+        const T result = dopant.template solve<RandomSource>(Target, dqmc);
         expect<RandomSource>(T(From) <= result && result <= T(To));
 
         expect(std::ranges::contains(dopant.getChemMus(), result));

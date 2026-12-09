@@ -27,7 +27,7 @@ namespace Physica {
         constexpr static bool isComplex = T::isComplex();
         static_assert(T::Prec == Float64, "[Warn]: It is highly recommended to use high-precision floats");
     private:
-        const Params* params;
+        Params params;
         ImagKinetic<T> kinetic;
         GreenProd<T> productor;
 
@@ -40,7 +40,7 @@ namespace Physica {
         uint64_t numAccept = 0;
     public:
         DQMC() = delete;
-        explicit DQMC(const Params& params_);
+        explicit DQMC(Params params_);
         DQMC(const This&) = default;
         DQMC(This&&) noexcept = default;
         ~DQMC() = default;
@@ -59,7 +59,7 @@ namespace Physica {
         auto calcGreens(int split);
         void swap(This& __restrict obj) noexcept;
         /* Getters */
-        [[nodiscard]] const auto& getParams() const noexcept { return *params; }
+        [[nodiscard]] const auto& getParams() const noexcept { return params; }
         [[nodiscard]] int getNumSite() const noexcept { return kinetic.getNumSite(); }
         [[nodiscard]] int getNumSplit() const noexcept { return kinetic.getNumSplit(); }
         [[nodiscard]] const auto& getAuxField() const noexcept { return kinetic.getAuxField(); }
@@ -67,18 +67,20 @@ namespace Physica {
         [[nodiscard]] T getRSign() const noexcept;
         [[nodiscard]] uint64_t getNumTotal() const noexcept { return numTotal; }
         [[nodiscard]] uint64_t getNumAccept() const noexcept { return numAccept; }
+        /* Setters */
+        void setChemMu(Tr mu) { params.setChemMu(mu); }
     private:
         /* Operations */
         void metropolis(int site, int split, Trv prob);
     };
 
     template<Scalar T>
-    DQMC<T>::DQMC(const Params& params_)
-            : params(&params_)
-            , kinetic(params_.getNumSite(), params_.getNumSplit())
-            , productor(params_)
-            , probs(params_.getNumSite())
-            , sites(params_.getNumSite()) {
+    DQMC<T>::DQMC(Params params_)
+            : params(std::move(params_))
+            , kinetic(params.getNumSite(), params.getNumSplit())
+            , productor(params)
+            , probs(params.getNumSite())
+            , sites(params.getNumSite()) {
         assert(getNumSplit() % 2 == 0 && "[Error]: An even number of splits is required");
         for (int i = 0; i < getNumSite(); ++i)
             sites[i] = i;
@@ -88,7 +90,7 @@ namespace Physica {
     template<RNG R>
     auto DQMC<T>::step_random() {
         kinetic.template random_uniform<R>();
-        productor.invalidates(getAuxField(), params->getAlpha());
+        productor.invalidates(getAuxField(), params.getAlpha());
         cursor = 0;
         return calcGreens(0);
     }
@@ -121,22 +123,25 @@ namespace Physica {
     template<ExecutePolicy P>
     auto DQMC<T>::calcGreens(int split) {
         if constexpr (T::isDiffable()) {
-            const auto [lnAbsDet, _] = productor.template calcDetGreens<P>(kinetic.getGreens(), split, params->calcBetaMu());
+            const auto [lnAbsDet, _] = productor.template calcDetGreens<P>(kinetic.getGreens(), split, params.calcBetaMu());
             score = lnAbsDet.grad();
         }
         else
-            return productor.template calcGreens<P>(kinetic.getGreens(), split, params->calcBetaMu()).wait();
+            return productor.template calcGreens<P>(kinetic.getGreens(), split, params.calcBetaMu()).wait();
     }
 
     template<Scalar T>
     void DQMC<T>::swap(This& __restrict obj) noexcept {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
-        std::swap(params, obj.params);
+        params.swap(obj.params);
         kinetic.swap(obj.kinetic);
         productor.swap(obj.productor);
+        probs.swap(obj.probs);
         sites.swap(obj.sites);
         std::swap(score, obj.score);
         std::swap(cursor, obj.cursor);
+        std::swap(numTotal, obj.numTotal);
+        std::swap(numAccept, obj.numAccept);
     }
 
     template<Scalar T>
@@ -151,12 +156,12 @@ namespace Physica {
 
     template<Scalar T>
     void DQMC<T>::metropolis(int site, int split, Trv prob) {
-        const bool accept = prob < kinetic.calcP(site, split, params->getAlpha());
+        const bool accept = prob < kinetic.calcP(site, split, params.getAlpha());
         if (accept) {
-            const Tr x = Tr(2) * params->getAlpha() * getAuxField()[site, split];
+            const Tr x = Tr(2) * params.getAlpha() * getAuxField()[site, split];
             const Vector2D<Tr> arr = exp(Vector2D<Tr>{-x, x});
             productor.single_flip(site, split, arr);
-            kinetic.single_flip(site, split, params->getAlpha());
+            kinetic.single_flip(site, split, params.getAlpha());
             numAccept += 1;
         }
         numTotal += 1;

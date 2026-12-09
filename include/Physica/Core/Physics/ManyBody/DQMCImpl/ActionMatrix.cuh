@@ -59,6 +59,9 @@ namespace Physica {
         [[nodiscard]] int getMaxBoson() const noexcept { return auxField.getRow(); }
         [[nodiscard]] Tr getRepelU() const noexcept { return repelU; }
         [[nodiscard]] Tr getBeta() const noexcept { return beta; }
+        [[nodiscard]] Tr getChemMu() const noexcept { return chemMu; }
+        /* Setters */
+        void setChemMu(Tr mu) noexcept { chemMu = mu; }
     };
 
     template<Scalar T>

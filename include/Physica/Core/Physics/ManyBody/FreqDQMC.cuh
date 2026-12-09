@@ -65,6 +65,7 @@ namespace Physica {
 
         Tr calcBerry();
         /* Getters */
+        [[nodiscard]] const auto& getParams() const noexcept { return params; }
         [[nodiscard]] auto&& getAuxField(this auto&& self) noexcept { return self.action.getAuxField(); }
         [[nodiscard]] int getNumSite() const noexcept { return action.getNumSite(); }
         [[nodiscard]] int getNumFreq() const noexcept { return action.getNumFreq(); }
@@ -75,6 +76,8 @@ namespace Physica {
         [[nodiscard]] Trv getRSign() const noexcept { return getSign(); }
         [[nodiscard]] Trv getRepelU() const noexcept { return action.getRepelU(); }
         [[nodiscard]] Trv getBeta() const noexcept { return action.getBeta(); }
+        /* Setters */
+        void setChemMu(Tr mu);
         /* Static members */
         [[nodiscard]] consteval static bool isPeriodBoundary() noexcept { return host_obj::isPeriodBoundary(); }
     private:
@@ -248,6 +251,15 @@ namespace Physica {
         const Tr background = reciprocal(Trv(1) + square(divide(params.calcBetaMu(), action.getMatsubara().diag().head(getNumFreq())))).sum() * (4 * numSite);
         return result - background;
     }
+
+    template<Scalar T>
+    void device_obj<FreqDQMC<T>>::setChemMu(Tr mu) {
+        params.setChemMu(mu);
+        action.setChemMu(mu);
+        correction = ElasticDQMC<Trv>::calcLocalCorrection(params.getBeta(), params.getRepelU(), mu, getNumFreq());
+        luPos.resize(0);
+    }
+
     template<Scalar T>
     void device_obj<FreqDQMC<T>>::updateLU(const Vector auto& pos) {
         if (pos != luPos) {
