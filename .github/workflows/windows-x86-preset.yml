@@ -46,8 +46,10 @@ jobs:
   build:
     runs-on: windows-2025
     timeout-minutes: 90
+    env:
+      CCACHE_COMPILERCHECK: content
     outputs:
-      artifact: ${{ format('physica-windows-x86-{0}', inputs.build_config) }}
+      artifact: ${{ format('physica-{0}-{1}', inputs.preset, inputs.build_config) }}
 
     steps:
     - name: Checkout
@@ -56,6 +58,19 @@ jobs:
         repository: ${{ job.workflow_repository }}
         ref: ${{ job.workflow_sha }}
         path: ${{ env.PHYSICA_SRC }}
+
+    - name: Print hardware info
+      shell: pwsh
+      run: |
+        Get-CimInstance Win32_Processor | Format-List Name, NumberOfCores, NumberOfLogicalProcessors
+        echo "nproc: $env:NUMBER_OF_PROCESSORS"
+
+    - name: Install ccache
+      uses: hendrikmuhs/ccache-action@v1.2.23
+      with:
+        key: msvc-${{ inputs.toolset }}-${{ inputs.preset }}-${{ inputs.build_config }}
+        max-size: 1G
+        evict-old-files: job
 
     - name: Set up MSVC
       uses: ilammy/msvc-dev-cmd@v1
@@ -84,13 +99,31 @@ jobs:
         cmake --preset ${{ inputs.preset }} -S "$PHYSICA_SRC"
         -DCMAKE_BUILD_TYPE=${{ inputs.build_config }}
 
+    - name: Reset ccache statistics
+      run: ccache -z
+
     - name: Build
       run: cmake --build "$PHYSICA_SRC/build/${{ inputs.preset }}" --parallel
+
+    - name: Print ccache statistics
+      run: |
+        ccache -s
+        cleanups=$(ccache --print-stats | awk -F'\t' '$1=="cleanups_performed"{print $2}')
+        if [ "${cleanups:-0}" -gt 0 ]; then
+          echo "::warning::ccache hit its size limit and evicted entries (${cleanups} cleanup(s)); consider raising max-size."
+        fi
 
     - name: Test
       if: ${{ inputs.test }}
       working-directory: ${{ env.PHYSICA_SRC }}/build/${{ inputs.preset }}/test
       run: ctest --parallel --output-on-failure .
+
+    - name: Check headers
+      if: ${{ !inputs.install }}
+      env:
+        CCACHE_DISABLE: 1
+      run: >
+        cmake --build "$PHYSICA_SRC/build/${{ inputs.preset }}" --parallel --target HeaderCheck_verify_interface_header_sets
 
     - name: Install
       if: ${{ inputs.install }}
@@ -107,5 +140,5 @@ jobs:
       if: ${{ inputs.install }}
       uses: actions/upload-artifact@v7.0.2
       with:
-        name: ${{ format('physica-windows-x86-{0}', inputs.build_config) }}
+        name: ${{ format('physica-{0}-{1}', inputs.preset, inputs.build_config) }}
         path: artifact

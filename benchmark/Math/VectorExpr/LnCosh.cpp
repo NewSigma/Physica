@@ -13,7 +13,7 @@ using RandomSource = Random<MCG, std::mt19937::default_seed>;
 
 namespace {
     template<Scalar T>
-    void lncosh(benchmark::State& state) {
+    void kernel(benchmark::State& state) {
         RandomSource::getInstance().reseed();
 
         const VectorND<T> data = VectorND<T>::template random_uniform<RandomSource>(1024);
@@ -27,7 +27,7 @@ namespace {
     }
 }
 
-BENCHMARK(lncosh<float32>)->Name("lncosh float32");
-BENCHMARK(lncosh<float64>)->Name("lncosh float64");
-BENCHMARK(lncosh<cfloat32>)->Name("lncosh cfloat32");
-BENCHMARK(lncosh<cfloat64>)->Name("lncosh cfloat64");
+BENCHMARK(kernel<float32>)->Name("lncosh float32");
+BENCHMARK(kernel<float64>)->Name("lncosh float64");
+BENCHMARK(kernel<cfloat32>)->Name("lncosh cfloat32");
+BENCHMARK(kernel<cfloat64>)->Name("lncosh cfloat64");

@@ -6,6 +6,7 @@
  */
 #pragma once
 
+#include <memory>
 #include <type_traits>
 #include "Physica/Core/IO/HDF5/HDF5.h"
 #include "Physica/Core/Parallel/Algorithm/Sequential.h"
@@ -269,7 +270,7 @@ namespace Physica {
     template<class T, int Major, size_t Row, size_t Col, class Allocator>
     auto Array2D<T, Major, Row, Col, Allocator>::read(size_t row, size_t col, const T* __restrict p) noexcept -> This {
         This result{};
-        new (&result.arr) ArrayType::read(ckd_mul(row, col), p);
+        std::construct_at(&result.arr, ArrayType::read(ckd_mul(row, col), p));
         result.r = row;
         return result;
     }

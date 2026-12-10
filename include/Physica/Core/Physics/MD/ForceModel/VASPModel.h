@@ -6,16 +6,20 @@
  */
 #pragma once
 
-#include <fcntl.h>
 #include <filesystem>
+#include <fstream>
 #include <print>
-#include "Physica/Core/Physics/SolidState/VASP/Outcar.h"
-#include "Physica/Core/Exception/Syscall.h"
-#include "Physica/Core/Parallel/Executor/ProcessExecutor.h"
+#include <string>
+#include "Physica/Core/Parallel/Future/ProcessFuture.h"
 #include "Physica/Core/Physics/MD/MDCell.h"
+#include "Physica/Core/Physics/SolidState/VASP/Outcar.h"
 #include "Physica/Core/Utils/Unix/TempDir.h"
 
 namespace Physica {
+    namespace Internal {
+        [[nodiscard]] PHYSICA_API ProcessFuture runVASP(const std::string& pathToVasp, unsigned int numMPIProcess, const char* workingDir);
+    }
+
     template<Scalar T>
     class VASPModel {
         using This = VASPModel<T>;
@@ -24,7 +28,6 @@ namespace Physica {
     private:
         std::string pathToVasp;
         WorkingDirType workingDir;
-        int logFd;
         Array<size_t> numOfEachType;
         unsigned int numMPIProcess;
     public:
@@ -56,8 +59,6 @@ namespace Physica {
         [[nodiscard]] size_t getNumParticle() const noexcept;
         /* Static members */
         [[nodiscard]] consteval static bool isPeriodBoundary() noexcept { return true; }
-    private:
-        ProcessFuture run_vasp() const;
     };
 
     template<Scalar T>
@@ -72,9 +73,7 @@ namespace Physica {
             , numOfEachType(std::move(numOfEachType_))
             , numMPIProcess(numMPIProcess_) {
         const std::filesystem::path workingDirPath = workingDir.getName();
-        logFd = open((workingDirPath / "log").c_str(), O_WRONLY | O_TRUNC | O_CREAT, S_IRUSR | S_IWUSR);
-        check_syscall(logFd == -1);
-
+        std::ofstream logFile(workingDirPath / "log");
         constexpr auto Overwrite = std::filesystem::copy_options::overwrite_existing;
         std::filesystem::copy_file(pathToINCAR, workingDirPath / "INCAR", Overwrite);
         std::filesystem::copy_file(pathToPOTCAR, workingDirPath / "POTCAR", Overwrite);
@@ -104,7 +103,7 @@ namespace Physica {
                 os << "\nCartesian\n";
                 os << cell.getPos();
             }
-            const int error = run_vasp().wait();
+            const int error = Internal::runVASP(pathToVasp, numMPIProcess, workingDir.getName()).wait();
             if (error != 0) [[unlikely]]
                 throw std::runtime_error("[Error]: VASP finished with non zero exit code");
             const std::filesystem::path path = std::filesystem::path(workingDir.getName()) / "OUTCAR";
@@ -122,7 +121,6 @@ namespace Physica {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
         pathToVasp.swap(obj.pathToVasp);
         workingDir.swap(obj.workingDir);
-        std::swap(logFd, obj.logFd);
         numOfEachType.swap(obj.numOfEachType);
         std::swap(numMPIProcess, obj.numMPIProcess);
     }
@@ -133,26 +131,6 @@ namespace Physica {
         for (size_t elem : numOfEachType)
             result += elem;
         return result;
-    }
-
-    template<Scalar T>
-    ProcessFuture VASPModel<T>::run_vasp() const {
-        return ProcessExecutor::schedule([&]() {
-            const int standardErr = dup(STDERR_FILENO);
-            dup2(logFd, STDOUT_FILENO);
-            dup2(logFd, STDERR_FILENO);
-            [[maybe_unused]] int err = chdir(workingDir.getName());
-            /* Execute */ {
-                constexpr int BufferSize = 16; // 16 is enough for unsigned int
-                std::array<char, BufferSize> numProcess{};
-                [[maybe_unused]] const auto count = std::format_to_n(numProcess.data(), numProcess.size(), "%d", numMPIProcess).size;
-                assert(0 <= count && count < BufferSize && "[Error]: Unexpected bad printf");
-                execlp("mpirun", "mpirun", "-n", numProcess, pathToVasp.c_str(), nullptr);
-            }
-            dup2(standardErr, STDERR_FILENO);
-            perror("[Error]: Failed to execute VASP");
-            _exit(EXIT_FAILURE);
-        });
     }
 }
 

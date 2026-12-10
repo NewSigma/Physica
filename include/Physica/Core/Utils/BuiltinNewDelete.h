@@ -42,9 +42,10 @@ namespace Physica {
         [[nodiscard, gnu::always_inline]] static void* operator new(size_t size, std::align_val_t align, const std::nothrow_t&) noexcept;
         [[gnu::always_inline]] static void operator delete(void* p, const std::nothrow_t&) noexcept;
         [[gnu::always_inline]] static void operator delete(void* p, std::align_val_t align, const std::nothrow_t&) noexcept;
-
+    #if !defined(_MSC_VER) || defined(__clang__) // MSVC mis-selects this overload when allocating coroutine frames
         [[nodiscard, gnu::always_inline]] static void* operator new(size_t, void* p) noexcept { return p; }
         [[gnu::always_inline]] static void operator delete(void*, void*) noexcept {}
+    #endif
     };
 
     template<class Derived>

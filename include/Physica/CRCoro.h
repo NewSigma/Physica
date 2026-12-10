@@ -15,9 +15,9 @@
 
 namespace Physica {
     /**
-     * FIXME: GCC 15.2 (PR 118074) and Clang 22 (LLVM #151067)
+     * FIXME: GCC 15.2 (PR 118074), Clang 22 (LLVM #151067) and MSVC
      */
-    #if (defined(__clang__) && __clang_major__ < 22) || (!defined(__clang__) && defined(__GNUC__) && __GNUC__ * 100 + __GNUC_MINOR__ < 1502)
+    #if defined(_MSC_VER) || (defined(__clang__) && __clang_major__ < 22) || (!defined(__clang__) && defined(__GNUC__) && __GNUC__ * 100 + __GNUC_MINOR__ < 1502)
         #define PHYSICA_CWG2563_WORKAROUND
     #endif
     /**

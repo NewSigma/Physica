@@ -12,6 +12,8 @@
         "CMAKE_INSTALL_PREFIX": "${sourceDir}/dist",
         "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX};$env{CONDA_PREFIX}/Library",
         "PHYSICA_FFTW": "ON",
+        "PHYSICA_CCACHE": "ON",
+        "BUILD_EXAMPLES": "ON",
         "BUILD_BENCHMARKS": "ON",
         "BUILD_TESTS": "ON",
         "CacheSizeL1D": "32768",
@@ -33,8 +35,7 @@
         "CMAKE_C_FLAGS_DEBUG": "-gline-tables-only",
         "CMAKE_CXX_FLAGS_DEBUG": "-gline-tables-only",
         "CMAKE_CXX_FLAGS": "-Werror -mrdseed",
-        "PHYSICA_ARCH": "x86-64-v3",
-        "PHYSICA_CCACHE": "ON"
+        "PHYSICA_ARCH": "x86-64-v3"
       }
     },
     {
@@ -61,8 +62,7 @@
         "CMAKE_C_FLAGS_DEBUG": "-g1",
         "CMAKE_CXX_FLAGS_DEBUG": "-g1",
         "CMAKE_CXX_FLAGS": "-Werror -mrdseed",
-        "PHYSICA_ARCH": "x86-64-v3",
-        "PHYSICA_CCACHE": "ON"
+        "PHYSICA_ARCH": "x86-64-v3"
       }
     },
     {
@@ -75,9 +75,7 @@
         "CMAKE_C_COMPILER": "cl",
         "CMAKE_CXX_COMPILER": "cl",
         "CMAKE_LINKER_TYPE": "DEFAULT",
-        "PHYSICA_ARCH": "AVX2",
-        "PHYSICA_CCACHE": "OFF",
-        "BUILD_BENCHMARKS": "OFF"
+        "PHYSICA_ARCH": "AVX2"
       }
     },
     {
@@ -111,8 +109,7 @@
         "PHYSICA_MKL": "ON",
         "PHYSICA_MPI": "ON",
         "PHYSICA_MIMALLOC": "ON",
-        "PHYSICA_GUI": "ON",
-        "BUILD_EXAMPLES": "ON"
+        "PHYSICA_GUI": "ON"
       }
     },
     {

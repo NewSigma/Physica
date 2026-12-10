@@ -11,8 +11,23 @@
 #ifdef PHYSICA_MPI
     #include <mpi.h>
 #endif
+#ifdef _MSC_VER
+    #include <crtdbg.h>
+#endif
 
 namespace {
+#ifdef _MSC_VER
+    struct CrtReportMode {
+        CrtReportMode() noexcept {
+            _set_error_mode(_OUT_TO_STDERR);
+            _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+            _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
+            _CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
+            _CrtSetReportFile(_CRT_ERROR, _CRTDBG_FILE_STDERR);
+        }
+    } crtReportMode;
+#endif
+
     [[noreturn, gnu::cold]] void expect_fail(std::source_location loc, uint64_t seed) noexcept {
         std::println("Failed at file: {}:{}:{}", loc.file_name(), loc.line(), loc.column());
         std::println("          func: {}", loc.function_name());

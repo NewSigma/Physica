@@ -7,15 +7,19 @@
 #pragma once
 
 #include <print>
+#include <string>
 
 #include "Physica/Core/Physics/SolidState/VASP/Poscar.h"
 #include "Physica/Core/Physics/SolidState/QE/PWscfOut.h"
-#include "Physica/Core/Exception/Syscall.h"
-#include "Physica/Core/Parallel/Executor/ProcessExecutor.h"
+#include "Physica/Core/Parallel/Future/ProcessFuture.h"
 #include "Physica/Core/Physics/MD/MDCell.h"
 #include "Physica/Core/Utils/Unix/TempFile.h"
 
 namespace Physica {
+    namespace Internal {
+        [[nodiscard]] PHYSICA_API ProcessFuture runQE(const std::string& pathToPW, unsigned int numMPIProcess, const char* inputPath, const char* outputPath);
+    }
+
     template<Scalar T>
     class QEModel {
         using This = QEModel<T>;
@@ -48,8 +52,6 @@ namespace Physica {
         [[nodiscard]] unsigned int getNumMPIProcess() const noexcept { return numMPIProcess; }
         /* Static members */
         [[nodiscard]] consteval static bool isPeriodBoundary() noexcept { return true; }
-    private:
-        template<size_t N> ProcessFuture run_qe(TempFile<N>& input, TempFile<N>& output) const;
     };
 
     template<Scalar T>
@@ -97,7 +99,7 @@ namespace Physica {
                 }
             }
             auto outputTmp = TempFile("/tmp/tmpXXXXXX");
-            const int err = run_qe(inputTmp, outputTmp).wait();
+            const int err = Internal::runQE(pathToPW, numMPIProcess, inputTmp.getName(), outputTmp.getName()).wait();
             if (err != 0) [[unlikely]] {
                 inputTmp.release();
                 outputTmp.release();
@@ -119,46 +121,6 @@ namespace Physica {
         input.swap(obj.input);
         elementTypes.swap(obj.elementTypes);
         std::swap(numMPIProcess, obj.numMPIProcess);
-    }
-
-    template<Scalar T>
-    template<size_t N>
-    ProcessFuture QEModel<T>::run_qe(TempFile<N>& input, TempFile<N>& output) const {
-        Array<int, 2> fd{};
-        check_syscall(pipe(fd.data()) == -1);
-
-        ProcessFuture future;
-        future = ProcessExecutor::schedule([this, fd, &output]() {
-            const int standardErr = dup(STDERR_FILENO);
-            check_syscall(dup2(output.getFd(), STDOUT_FILENO) == -1);
-            check_syscall(dup2(output.getFd(), STDERR_FILENO) == -1);
-            close(fd[1]);
-            check_syscall(dup2(fd[0], STDIN_FILENO) == -1);
-            close(fd[0]);
-            /* Execute */ {
-                constexpr int BufferSize = 16; // 16 is enough for unsigned int
-                std::array<char, BufferSize> numProcess{};
-                [[maybe_unused]] const auto count = std::format_to_n(numProcess.data(), numProcess.size(), "%d", getNumMPIProcess()).size;
-                assert(0 <= count && count < BufferSize && "[Error]: Unexpected bad printf");
-                execlp("mpirun", "mpirun", "-n", numProcess, pathToPW.c_str(), "-n", numProcess, "-nk", numProcess, nullptr);
-            }
-            dup2(standardErr, STDERR_FILENO);
-            perror("[Error]: Failed to execute QE");
-            _exit(EXIT_FAILURE);
-        });
-
-        close(fd[0]);
-        std::ifstream fin(input.getName());
-        if (!fin) [[unlikely]]
-            throw IOException("[Error]: No QE input found, this is impossible");
-        fin.seekg(0, std::ios::end);
-        const auto size = fin.tellg();
-        fin.seekg(0, std::ios::beg);
-        Array<char> buffer(size);
-        fin.read(buffer.data(), size);
-        check_syscall(write(fd[1], buffer.data(), size) == -1);
-        close(fd[1]);
-        return future;
     }
 }
 

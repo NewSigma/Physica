@@ -21,7 +21,7 @@ namespace Physica {
         using Base::Base;
         /* Operators */
         using Base::operator*;
-        [[nodiscard]] auto operator*(Scalar auto x) const noexcept;
+        [[nodiscard]] auto operator*(this const This& self, Scalar auto&& x) noexcept;
         [[nodiscard]] auto operator-(this auto&&) noexcept;
         /* Operations */
         void assign(Matrix auto&& target) const;
@@ -36,8 +36,8 @@ namespace Physica {
     };
 
     template<Matrix M, Scalar U> requires(instanceof_tx<M, IdentityMatrix>)
-    auto MatrixExpr<ExprID::Mul, M, U>::operator*(Scalar auto x) const noexcept {
-        return getLHS() * (x * getRHS());
+    auto MatrixExpr<ExprID::Mul, M, U>::operator*(this const This& self, Scalar auto&& x) noexcept {
+        return self.getLHS() * (x * self.getRHS());
     }
 
     template<Matrix M, Scalar U> requires(instanceof_tx<M, IdentityMatrix>)

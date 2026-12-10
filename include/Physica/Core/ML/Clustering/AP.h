@@ -63,6 +63,7 @@ namespace Physica {
 
         VectorND<T> buffer(order);
         exemplars.clear();
+        responsibility.zeros();
         availabilities.zeros();
 
         unsigned int iteration = 0;

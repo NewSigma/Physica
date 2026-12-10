@@ -6,6 +6,8 @@
  */
 #pragma once
 
+#ifndef _WIN32
+
 #include <cassert>
 #include <sys/mman.h>
 #include "Physica/Core/Exception/Syscall.h"
@@ -76,3 +78,5 @@ namespace Physica {
         return size;
     }
 }
+
+#endif

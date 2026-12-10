@@ -120,13 +120,13 @@ namespace {
                 kineticModel,
                 forceModel);
             for (size_t i = 0; i < 100; ++i) {
-                const PeriodicCell<ScalarType, 3> cell = rpmd.makeAverageCell();
+                const PeriodicCell<ScalarType, 3> centroid = rpmd.makeAverageCell();
                 ScalarType temp = 0;
                 const size_t numO = rpmd.getNumParticle() / 3;
                 const size_t numH = numO * 2;
                 for (size_t j = 0; j < numO; ++j) {
-                   temp.toNextMean(2 * j, cell.minDistVector(numH + j, 2 * j).norm());
-                   temp.toNextMean(2 * j + 1, cell.minDistVector(numH + j, 2 * j + 1).norm());
+                    temp.toNextMean(2 * j, centroid.minDistVector(numH + j, 2 * j).norm());
+                    temp.toNextMean(2 * j + 1, centroid.minDistVector(numH + j, 2 * j + 1).norm());
                 }
                 bond.toNextMean(i, temp);
                 rpmd.nvt_step<RandomSource, Thread>(thermo, kineticModel, forceModel);

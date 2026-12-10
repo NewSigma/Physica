@@ -21,7 +21,7 @@ namespace Physica {
         using Base::Base;
         /* Operators */
         using Base::operator*;
-        [[nodiscard]] auto operator*(Scalar auto x) const noexcept;
+        [[nodiscard]] auto operator*(this const This& self, Scalar auto&& x) noexcept;
         [[nodiscard]] auto operator-(this auto&&) noexcept;
         /* Operations */
         template<ExecutePolicy P = Sequential>
@@ -48,8 +48,8 @@ namespace Physica {
     };
 
     template<Matrix M, Scalar U>
-    auto MatrixExpr<ExprID::Mul, M, U>::operator*(Scalar auto x) const noexcept {
-        return getLHS() * (getRHS() * x);
+    auto MatrixExpr<ExprID::Mul, M, U>::operator*(this const This& self, Scalar auto&& x) noexcept {
+        return self.getLHS() * (self.getRHS() * x);
     }
 
     template<Matrix M, Scalar U>

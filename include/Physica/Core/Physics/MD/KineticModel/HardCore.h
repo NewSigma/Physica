@@ -7,6 +7,7 @@
 #pragma once
 
 #include "Physica/Core/Exception/BadConvergenceException.h"
+#include "Physica/Core/Utils/Range.h"
 #include "FreeModel.h"
 
 namespace Physica {
@@ -217,8 +218,7 @@ namespace Physica {
                 auto head = pos.head(length);
                 auto tail = pos.tail(1);
                 const size_t to = length / PacketSize * PacketSize;
-                size_t i = 0;
-                for (; i < to; i += PacketSize) {
+                for (size_t i = 0; i < to; i += PacketSize) {
                     const auto boolPacket = head.template packet<PacketSize>(i) > tail.template packet<PacketSize>(i);
                     if (boolPacket.horizontal_or()) [[unlikely]]
                         return true;
@@ -245,24 +245,22 @@ namespace Physica {
             auto pos = ringPolymer.asMatrix().row(numParticle + id_dof);
             if (id_dof == 0) [[unlikely]] {
                 if constexpr (IsFixedBoundary) {
-                    size_t i = 0;
-                    for (; i < to; i += PacketSize) {
+                    for (size_t i = 0; i < to; i += PacketSize) {
                         const auto boolPacket = pos.template packet<PacketSize>(i).isNegative();
                         if (boolPacket.horizontal_or()) [[unlikely]]
                             return true;
                     }
 
                     if (to != numReplica) {
-                        for (size_t i = to; i < numReplica; ++i)
-                            if (pos[i].isNegative()) [[unlikely]]
+                        for (const auto elem : pos.tail(to).view())
+                            if (elem.isNegative()) [[unlikely]]
                                 return true;
                     }
                 }
                 else {
                     auto pos_end = ringPolymer.asMatrix().row(numParticle * 2 - 1);
                     const PacketType latticeSizes(latticeSize.toMachine());
-                    size_t i = 0;
-                    for (; i < to; i += PacketSize) {
+                    for (size_t i = 0; i < to; i += PacketSize) {
                         const auto pack1 = pos_end.template packet<PacketSize>(i) - latticeSizes;
                         const auto pack2 = pos.template packet<PacketSize>(i);
                         const auto boolPacket = pack1 > pack2;
@@ -280,33 +278,31 @@ namespace Physica {
             else {
                 /* Particles far from the wall */ {
                     auto pos0 = ringPolymer.asMatrix().row(numParticle + id_dof - 1);
-                    size_t i = 0;
-                    for (; i < to; i += PacketSize) {
+                    for (size_t i = 0; i < to; i += PacketSize) {
                         const auto boolPacket = pos0.template packet<PacketSize>(i) > pos.template packet<PacketSize>(i);
                         if (boolPacket.horizontal_or()) [[unlikely]]
                             return true;
                     }
 
                     if (to != numReplica) {
-                        for (size_t i = to; i < numReplica; ++i)
-                            if (pos0[i] > pos[i]) [[unlikely]]
+                        for (auto [posPrevElem, posElem] : zip(pos0.tail(to).view(), pos.tail(to).view()))
+                            if (posPrevElem > posElem) [[unlikely]]
                                 return true;
                     }
                 }
                 if constexpr (IsFixedBoundary) {
                     if (id_dof == numParticle - 1) [[unlikely]] {
                         const PacketType latticeSizes(latticeSize.value().toMachine());
-                        size_t i = 0;
-                        for (; i < to; i += PacketSize) {
+                        for (size_t i = 0; i < to; i += PacketSize) {
                             const auto boolPacket = pos.template packet<PacketSize>(i) > latticeSizes;
                             if (boolPacket.horizontal_or()) [[unlikely]]
                                 return true;
                         }
 
                         if (to != numReplica) {
-                        for (size_t i = to; i < numReplica; ++i)
-                            if (pos[i] > latticeSize) [[unlikely]]
-                                return true;
+                            for (const auto elem : pos.tail(to).view())
+                                if (elem > latticeSize) [[unlikely]]
+                                    return true;
                         }
                     }
                 }

@@ -88,7 +88,7 @@ jobs:
       toolset: ${{ matrix.toolset }}
       features: minimal
       build_config: Debug
-      test: false
+      test: true
       install: false
 
   windows-release:
@@ -105,5 +105,5 @@ jobs:
       toolset: ${{ matrix.toolset }}
       features: minimal
       build_config: Release
-      test: false
+      test: true
       install: false

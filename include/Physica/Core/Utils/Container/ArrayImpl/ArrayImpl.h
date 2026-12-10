@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cstring>
+#include <memory>
 #include <type_traits>
 #ifdef PHYSICA_CUDA
     #include <thrust/swap.h>
@@ -354,7 +355,7 @@ namespace Physica {
         result.length = length;
         result.capacity = length;
         parallel_for<P>([arr = result.arr, fn = std::move(fn)](size_t i) mutable {
-            new (arr + i) T(fn(i));
+            std::construct_at(arr + i, fn(i));
         }, length).wait();
         return result;
     }

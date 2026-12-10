@@ -8,19 +8,17 @@
 #include <concepts>
 #include <utility>
 #include "Physica/Core/Utils/Range.h"
-#include "Physica/Core/Utils/Builtin.h"
 #include "Test.h"
 
 using namespace Physica;
 
 namespace {
     struct array_nosize : public std::array<int, 3> {
-        bool flag = true;
+        mutable size_t called = 0;
 
         [[nodiscard]] size_t size() const noexcept {
-            if (flag)
-                return std::array<int, 3>::size();
-            unreachable();
+            called = true;
+            return std::array<int, 3>::size();
         }
     };
 }
@@ -35,8 +33,9 @@ int main() {
         static_assert(std::ranges::input_range<V>);
         static_assert(std::ranges::view<V>);
 
-        b.flag = false;
+        b.called = false;
         expect(view.size() == 3);
+        expect(!b.called);
     }
     /* unzip */ {
         auto [va, vb] = view;

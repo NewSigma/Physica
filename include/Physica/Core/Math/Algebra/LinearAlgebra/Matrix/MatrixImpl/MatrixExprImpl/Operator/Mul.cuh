@@ -12,8 +12,9 @@ namespace Physica {
     template<Matrix M, Scalar U>
     class device_obj<MatrixExpr<ExprID::Mul, M, U>>
             : public device_obj<BinaryMatrixExpr<ExprID::Mul, M, U>> {
-        using Base = device_obj<BinaryMatrixExpr<ExprID::Mul, M, U>>;
         using host_obj = MatrixExpr<ExprID::Mul, M, U>;
+        using Base = device_obj<BinaryMatrixExpr<ExprID::Mul, M, U>>;
+        using This = device_obj<host_obj>;
     public:
         using Base::isReverseDiff;
     protected:
@@ -23,7 +24,7 @@ namespace Physica {
         using Base::Base;
         /* Operators */
         using Base::operator*;
-        [[nodiscard]] __host__ __device__ auto operator*(Scalar auto x) const noexcept;
+        [[nodiscard]] __host__ __device__ auto operator*(this const This& self, Scalar auto&& x) noexcept;
         [[nodiscard]] __host__ __device__ auto operator-(this auto&&) noexcept;
         /* Operations */
         using Base::assign;
@@ -42,8 +43,8 @@ namespace Physica {
     };
 
     template<Matrix M, Scalar U>
-    __host__ __device__ auto device_obj<MatrixExpr<ExprID::Mul, M, U>>::operator*(Scalar auto x) const noexcept {
-        return getLHS() * (getRHS() * x);
+    __host__ __device__ auto device_obj<MatrixExpr<ExprID::Mul, M, U>>::operator*(this const This& self, Scalar auto&& x) noexcept {
+        return self.getLHS() * (self.getRHS() * x);
     }
 
     template<Matrix M, Scalar U>

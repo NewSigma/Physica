@@ -48,8 +48,12 @@ namespace {
     void simplify() {
         syntax_only([]() {
             using T = float32;
-            auto x = -(MatrixND<T>() * T(2));
+            const auto x = -(MatrixND<T>() * T(2));
             static_assert(x.getExprID() == ExprID::Mul);
+
+            auto y = x * T(3);
+            static_assert(y.getExprID() == ExprID::Mul);
+            static_assert(!instanceof_x<Traits<decltype(y)>::LHS, MatrixExpr>, "Scalar multiplication should be folded");
         });
     }
 
