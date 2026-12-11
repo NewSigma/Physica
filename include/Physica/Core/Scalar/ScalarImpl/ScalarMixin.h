@@ -122,7 +122,7 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static bool isDiffable() noexcept;
         [[nodiscard]] __host__ __device__ consteval static bool isForwardDiff() noexcept;
         [[nodiscard]] __host__ __device__ consteval static bool isReverseDiff() noexcept;
-        static bool matchSign(const ScalarType& s1, const ScalarType& s2);
+        static bool matchSign(const ScalarType& s1, const ScalarType& s2) noexcept;
         template<Scalar Src>
         consteval static void static_assert_assign() noexcept;
         consteval static void checkComplexCompare() noexcept;
@@ -390,7 +390,7 @@ namespace Physica {
     }
 
     template<class Derived>
-    bool ScalarMixin<Derived>::matchSign(const ScalarType& s1, const ScalarType& s2) {
+    bool ScalarMixin<Derived>::matchSign(const ScalarType& s1, const ScalarType& s2) noexcept {
         return (s1.isPositive() && s2.isPositive()) || (s1.isNegative() && s2.isNegative());
     }
 

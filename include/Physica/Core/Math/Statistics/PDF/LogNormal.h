@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -19,7 +19,7 @@ namespace Physica {
         ~LogNormal() = default;
         /* Operators */
         LogNormal& operator=(LogNormal obj) noexcept { swap(obj); return *this; }
-        [[nodiscard]] T operator()(const T& x) const;
+        [[nodiscard]] T operator()(const T& x) const noexcept;
         [[nodiscard]] VectorND<T> operator()(const Vector auto& x) const;
         /* Operations */
         void swap(LogNormal& __restrict obj) noexcept;
@@ -30,7 +30,7 @@ namespace Physica {
             : normal(std::move(logMean), std::move(logDevia)) {}
 
     template<Scalar T>
-    T LogNormal<T>::operator()(const T& x) const {
+    T LogNormal<T>::operator()(const T& x) const noexcept {
         return normal(ln(x)) / x;
     }
 

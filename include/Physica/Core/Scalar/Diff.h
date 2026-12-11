@@ -45,12 +45,12 @@ namespace Physica {
         ~Diff() = default;
         /* Operators */
         __host__ __device__ This& operator=(This obj) noexcept { swap(obj); return *this; }
-        [[nodiscard]] __host__ __device__ explicit operator float() const { return float(v); }
-        [[nodiscard]] __host__ __device__ explicit operator double() const { return double(v); }
-        [[nodiscard]] __host__ __device__ bool operator==(const This& other) const;
+        [[nodiscard]] __host__ __device__ explicit operator float() const noexcept { return float(v); }
+        [[nodiscard]] __host__ __device__ explicit operator double() const noexcept { return double(v); }
+        [[nodiscard]] __host__ __device__ bool operator==(const This& other) const noexcept;
         /* Operations */
         __host__ __device__ T reverse(GradType grad = 1, T factor = 1) const noexcept;
-        __host__ __device__ void zero_grad();
+        __host__ __device__ void zero_grad() noexcept;
 
         [[nodiscard]] This conjugate() const noexcept;
         [[nodiscard]] CoDiff<This> squaredNorm() const noexcept;

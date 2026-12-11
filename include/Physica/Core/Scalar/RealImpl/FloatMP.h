@@ -75,8 +75,8 @@ namespace Physica {
         ~Real();
         /* Operators */
         Real& operator=(Real s) noexcept { swap(s); return *this; }
-        [[nodiscard]] MPUnit operator[](unsigned int index) const;
-        [[nodiscard]] explicit operator double() const;
+        [[nodiscard]] MPUnit operator[](unsigned int index) const noexcept;
+        [[nodiscard]] explicit operator double() const noexcept;
         [[nodiscard]] Real operator+(const Real& s) const;
         [[nodiscard]] Real operator-(const Real& s) const;
         [[nodiscard]] Real operator*(const Real& s) const;
@@ -100,13 +100,13 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ int getPower() const noexcept { return power; }
         [[nodiscard]] __host__ __device__ int getSize() const noexcept { return std::abs(length); }
         [[nodiscard]] MachineType toMachine() const noexcept { return double(*this); }
-        [[nodiscard]] bool isZero() const { return byte[getSize() - 1] == 0; }
+        [[nodiscard]] bool isZero() const noexcept { return byte[getSize() - 1] == 0; }
         [[nodiscard]] constexpr static bool isSubNormal() noexcept { return false; }
         [[nodiscard]] constexpr static bool isInfinity() noexcept { return false; }
         [[nodiscard]] constexpr static bool isFinite() noexcept { return true; }
-        [[nodiscard]] bool isPositive() const { return !isZero() && length > 0; }
-        [[nodiscard]] bool isNegative() const { return !isZero() && length < 0; }
-        [[nodiscard]] bool isInteger() const { return getSize() - 1 == power; }
+        [[nodiscard]] bool isPositive() const noexcept { return !isZero() && length > 0; }
+        [[nodiscard]] bool isNegative() const noexcept { return !isZero() && length < 0; }
+        [[nodiscard]] bool isInteger() const noexcept { return getSize() - 1 == power; }
         /* Setters */
         void setPower(int i) noexcept { power = i; }
         void setByte(unsigned int index, MPUnit value) noexcept;
@@ -125,7 +125,7 @@ namespace Physica {
          * \param byte
          * byte must be allocated by HostAllocator<MPUnit>
          */
-        Real(MPUnit* byte_, int length_, int power_) : byte(byte_), length(length_), power(power_) {}
+        Real(MPUnit* byte_, int length_, int power_) noexcept : byte(byte_), length(length_), power(power_) {}
         /* Operations */
         void cutZero();
         /* Friends */

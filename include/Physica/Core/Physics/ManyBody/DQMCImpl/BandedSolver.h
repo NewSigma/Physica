@@ -161,12 +161,12 @@ namespace Physica {
                 auto target = sectors.fiber(spin, delta, var());
                 target.zeros();
                 if (delta == 0) {
-                    for (size_t freq = 0; freq < numFreq2; ++freq)
-                        target.reals() += band.slice(spin, freq, numUpper, var(), var()).grads().diag().reals();
+                    for (size_t row = 0; row < numFreq2; ++row)
+                        target.reals() += band.slice(spin, row, numUpper, var(), var()).grads().diag().reals();
                 }
                 else {
-                    for (size_t freq = 0; freq + delta < numFreq2; ++freq)
-                        target += band.slice(spin, freq, numUpper + delta, var(), var()).grads().diag();
+                    for (size_t row = 0; row + delta < numFreq2; ++row)
+                        target += band.slice(spin, row, numUpper + delta, var(), var()).grads().diag();
                     for (size_t row = delta; row < numFreq2; ++row)
                         target += band.slice(spin, row, numUpper - delta, var(), var()).grads().diag().conjugate();
                 }

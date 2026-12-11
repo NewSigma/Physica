@@ -28,17 +28,17 @@ namespace Physica {
         /* Operators */
         BitArray& operator=(const BitArray& array);
         BitArray& operator=(BitArray&& array) noexcept;
-        bool operator[](size_t s) const;
+        bool operator[](size_t s) const noexcept;
         BitArray operator&(const BitArray& array) const;
         BitArray operator|(const BitArray& array) const;
         BitArray operator~() const;
         /* Operations */
-        void setBit(size_t s, bool b);
+        void setBit(size_t s, bool b) noexcept;
         void swap(This& obj) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept;
     private:
-        BitArray(unsigned char* arr, size_t bitCount);
+        BitArray(unsigned char* arr, size_t bitCount) noexcept;
     };
 
     constexpr size_t BitArray::getLength() const noexcept {

@@ -183,9 +183,9 @@ namespace Physica {
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept { return Base::getDerived().getLength(); }
         [[nodiscard]] constexpr bool empty() const noexcept { return getLength() == 0; }
-        [[nodiscard]] bool isZero() const;
-        [[nodiscard]] bool isFinite() const;
-        [[nodiscard]] bool isSubNormal() const;
+        [[nodiscard]] bool isZero() const noexcept;
+        [[nodiscard]] bool isFinite() const noexcept;
+        [[nodiscard]] bool isSubNormal() const noexcept;
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static bool isComplex() noexcept;
         [[nodiscard]] __host__ __device__ consteval static bool isDiffable() noexcept;

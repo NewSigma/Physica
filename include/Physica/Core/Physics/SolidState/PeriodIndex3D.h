@@ -19,36 +19,36 @@ namespace Physica {
         Index3D index;
         Index3D shape;
     public:
-        __host__ __device__ PeriodIndex3D(Index3D index_, Index3D shape_);
-        __host__ __device__ PeriodIndex3D(Index1D index_, Index3D shape_);
+        __host__ __device__ PeriodIndex3D(Index3D index_, Index3D shape_) noexcept;
+        __host__ __device__ PeriodIndex3D(Index1D index_, Index3D shape_) noexcept;
         PeriodIndex3D(const This&) = default;
         PeriodIndex3D(This&&) noexcept = default;
         ~PeriodIndex3D() = default;
         /* Operators */
         __host__ __device__ This& operator=(This obj) noexcept { swap(obj); return *this; }
-        [[nodiscard]] __host__ __device__ operator Index3D() { return index; }
-        [[nodiscard]] __host__ __device__ Index1D operator[](int i) { return index[i]; }
-        [[nodiscard]] __host__ __device__ This operator+(const This& other) const;
+        [[nodiscard]] __host__ __device__ operator Index3D() const noexcept { return index; }
+        [[nodiscard]] __host__ __device__ Index1D operator[](int i) const noexcept { return index[i]; }
+        [[nodiscard]] __host__ __device__ This operator+(const This& other) const noexcept;
         /* Operations */
-        [[nodiscard]] __host__ __device__ Index1D toIndex1D() const;
-        [[nodiscard]] __host__ __device__ bool isInReducedK() const;
-        [[nodiscard]] __host__ __device__ Index3D toReducedK() const;
-        __host__ __device__ void normalize();
+        [[nodiscard]] __host__ __device__ Index1D toIndex1D() const noexcept;
+        [[nodiscard]] __host__ __device__ bool isInReducedK() const noexcept;
+        [[nodiscard]] __host__ __device__ Index3D toReducedK() const noexcept;
+        __host__ __device__ void normalize() noexcept;
         __host__ __device__ void swap(This& __restrict obj) noexcept;
         /* Getters */
         [[nodiscard]] Index3D getShape() const noexcept { return shape; }
     private:
-        __host__ __device__ static Index3D toIndex3D(Index1D index, Index3D shape);
+        __host__ __device__ static Index3D toIndex3D(Index1D index, Index3D shape) noexcept;
     };
 
-    __host__ __device__ inline PeriodIndex3D::PeriodIndex3D(Index3D index_, Index3D shape_) : index(index_), shape(shape_) {
+    __host__ __device__ inline PeriodIndex3D::PeriodIndex3D(Index3D index_, Index3D shape_) noexcept : index(index_), shape(shape_) {
         for (int i = 0; i < 3; ++i)
             assert(shape[i] > 0 && "[Error]: Zero shape is not allowed");
     }
 
-    __host__ __device__ inline PeriodIndex3D::PeriodIndex3D(Index1D index_, Index3D shape_) : PeriodIndex3D(toIndex3D(index_, shape_), shape_) {}
+    __host__ __device__ inline PeriodIndex3D::PeriodIndex3D(Index1D index_, Index3D shape_) noexcept : PeriodIndex3D(toIndex3D(index_, shape_), shape_) {}
 
-    __host__ __device__ inline auto PeriodIndex3D::operator+(const This& other) const -> This {
+    __host__ __device__ inline auto PeriodIndex3D::operator+(const This& other) const noexcept -> This {
         assert(shape == other.shape && "[Error]: Inconsistent dimension");
         Index3D result{};
         for (int i = 0; i < 3; ++i)
@@ -56,16 +56,16 @@ namespace Physica {
         return PeriodIndex3D(result, shape);
     }
 
-    __host__ __device__ inline auto PeriodIndex3D::toIndex1D() const -> Index1D {
+    __host__ __device__ inline auto PeriodIndex3D::toIndex1D() const noexcept -> Index1D {
         return (index[0] * shape[1] + index[1]) * shape[2] + index[2];
     }
 
-    __host__ __device__ inline bool PeriodIndex3D::isInReducedK() const {
+    __host__ __device__ inline bool PeriodIndex3D::isInReducedK() const noexcept {
         const size_t kSpaceDimZ = FFT<Real<>>::rSizeToKSize(shape[2]);
         return index[2] < kSpaceDimZ;
     }
 
-    __host__ __device__ inline Index3D PeriodIndex3D::toReducedK() const {
+    __host__ __device__ inline Index3D PeriodIndex3D::toReducedK() const noexcept {
         Index3D result = index;
         if (!isInReducedK()) {
             result[0] = (shape[0] - result[0]) % shape[0];
@@ -75,7 +75,7 @@ namespace Physica {
         return result;
     }
 
-    __host__ __device__ inline void PeriodIndex3D::normalize() {
+    __host__ __device__ inline void PeriodIndex3D::normalize() noexcept {
         for (int i = 0; i < 3; ++i)
             index[i] %= shape[i];
     }
@@ -86,7 +86,7 @@ namespace Physica {
         shape.swap(obj.shape);
     }
 
-    __host__ __device__ inline Index3D PeriodIndex3D::toIndex3D(Index1D index, Index3D shape) {
+    __host__ __device__ inline Index3D PeriodIndex3D::toIndex3D(Index1D index, Index3D shape) noexcept {
         Index3D result{};
         result[0] = index / (shape[1] * shape[2]);
         const Index1D temp = index % (shape[1] * shape[2]);

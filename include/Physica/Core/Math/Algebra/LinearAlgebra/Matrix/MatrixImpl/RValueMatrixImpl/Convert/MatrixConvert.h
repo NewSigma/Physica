@@ -31,9 +31,9 @@ namespace Physica {
 
         [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
-        [[nodiscard]] constexpr size_t getRow() const { return mat.getRow(); }
-        [[nodiscard]] constexpr size_t getCol() const { return mat.getCol(); }
-        [[nodiscard]] constexpr size_t getOrder() const { return mat.getOrder(); }
+        [[nodiscard]] constexpr size_t getRow() const noexcept { return mat.getRow(); }
+        [[nodiscard]] constexpr size_t getCol() const noexcept { return mat.getCol(); }
+        [[nodiscard]] constexpr size_t getOrder() const noexcept { return mat.getOrder(); }
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSquare() noexcept { return std::remove_cvref_t<M>::isStaticSquare(); }
         [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept { return std::remove_cvref_t<M>::getRowAtCompile(); }
@@ -68,9 +68,9 @@ namespace Physica {
 
         [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
-        [[nodiscard]] constexpr size_t getRow() const { return mat.getRow(); }
-        [[nodiscard]] constexpr size_t getCol() const { return mat.getCol(); }
-        [[nodiscard]] constexpr size_t getOrder() const { return mat.getOrder(); }
+        [[nodiscard]] constexpr size_t getRow() const noexcept { return mat.getRow(); }
+        [[nodiscard]] constexpr size_t getCol() const noexcept { return mat.getCol(); }
+        [[nodiscard]] constexpr size_t getOrder() const noexcept { return mat.getOrder(); }
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSquare() noexcept { return std::remove_cvref_t<M>::isStaticSquare(); }
         [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept { return std::remove_cvref_t<M>::getRowAtCompile(); }
@@ -109,9 +109,9 @@ namespace Physica {
 
         [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
-        [[nodiscard]] constexpr size_t getRow() const { return mat.getRow(); }
-        [[nodiscard]] constexpr size_t getCol() const { return mat.getCol(); }
-        [[nodiscard]] constexpr size_t getOrder() const { return mat.getOrder(); }
+        [[nodiscard]] constexpr size_t getRow() const noexcept { return mat.getRow(); }
+        [[nodiscard]] constexpr size_t getCol() const noexcept { return mat.getCol(); }
+        [[nodiscard]] constexpr size_t getOrder() const noexcept { return mat.getOrder(); }
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSquare() noexcept { return std::remove_cvref_t<M>::isStaticSquare(); }
         [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept { return std::remove_cvref_t<M>::getRowAtCompile(); }
@@ -157,9 +157,9 @@ namespace Physica {
 
         [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
-        [[nodiscard]] constexpr size_t getRow() const { return mat.getRow(); }
-        [[nodiscard]] constexpr size_t getCol() const { return mat.getCol(); }
-        [[nodiscard]] constexpr size_t getOrder() const { return mat.getOrder(); }
+        [[nodiscard]] constexpr size_t getRow() const noexcept { return mat.getRow(); }
+        [[nodiscard]] constexpr size_t getCol() const noexcept { return mat.getCol(); }
+        [[nodiscard]] constexpr size_t getOrder() const noexcept { return mat.getOrder(); }
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSquare() noexcept { return std::remove_cvref_t<M>::isStaticSquare(); }
         [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept { return std::remove_cvref_t<M>::getRowAtCompile(); }
@@ -192,9 +192,9 @@ namespace Physica {
         [[nodiscard]] T calc(size_t row, size_t col) const { return mat.calc(row, col).value(); }
         [[nodiscard]] T calc_value(size_t row, size_t col) const { return calc(row, col); }
         /* Getters */
-        [[nodiscard]] constexpr size_t getRow() const { return mat.getRow(); }
-        [[nodiscard]] constexpr size_t getCol() const { return mat.getCol(); }
-        [[nodiscard]] constexpr size_t getOrder() const { return mat.getOrder(); }
+        [[nodiscard]] constexpr size_t getRow() const noexcept { return mat.getRow(); }
+        [[nodiscard]] constexpr size_t getCol() const noexcept { return mat.getCol(); }
+        [[nodiscard]] constexpr size_t getOrder() const noexcept { return mat.getOrder(); }
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSquare() noexcept { return std::remove_cvref_t<M>::isStaticSquare(); }
         [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept { return std::remove_cvref_t<M>::getRowAtCompile(); }
@@ -223,9 +223,9 @@ namespace Physica {
         [[nodiscard]] T calc(size_t row, size_t col) const { return mat.calc(row, col).template grad<GradOrder>(); }
         [[nodiscard]] Tv calc_value(size_t row, size_t col) const { return calc(row, col).value(); }
         /* Getters */
-        [[nodiscard]] constexpr size_t getRow() const { return mat.getRow(); }
-        [[nodiscard]] constexpr size_t getCol() const { return mat.getCol(); }
-        [[nodiscard]] constexpr size_t getOrder() const { return mat.getOrder(); }
+        [[nodiscard]] constexpr size_t getRow() const noexcept { return mat.getRow(); }
+        [[nodiscard]] constexpr size_t getCol() const noexcept { return mat.getCol(); }
+        [[nodiscard]] constexpr size_t getOrder() const noexcept { return mat.getOrder(); }
         /* Static members */
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSquare() noexcept { return std::remove_cvref_t<M>::isStaticSquare(); }
         [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept { return std::remove_cvref_t<M>::getRowAtCompile(); }

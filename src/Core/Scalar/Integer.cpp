@@ -270,7 +270,7 @@ Integer Integer::operator--(int) {
     return temp;
 }
 
-Integer::operator double() const {
+Integer::operator double() const noexcept {
     if (isZero())
         return 0;
     return Real<FloatMP>::toDouble(byte, length, length - 1);
@@ -281,11 +281,16 @@ void Integer::swap(Integer& __restrict i) noexcept {
     std::swap(byte, i.byte);
     std::swap(length, i.length);
 }
+
+void Integer::setByte(unsigned int index, MPUnit value) noexcept {
+    assert(index < static_cast<unsigned int>(getSize()));
+    byte[index] = value;
+}
 /**
  * return true if the abstract value of i1 is larger or equal than the abstract value of i2.
  * return false if the abstract value of i1 is smaller to the abstract value of i2.
  */
-bool Integer::absCompare(const Integer& i1, const Integer& i2) {
+bool Integer::absCompare(const Integer& i1, const Integer& i2) noexcept {
     if (i1.length == i2.length) {
         for (int i = i1.length - 1; i >= 0; --i) {
             if (i1.byte[i] == i2.byte[i])

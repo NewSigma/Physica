@@ -30,7 +30,7 @@ namespace Physica {
         ~SymmArray() = default;
         /* Operators */
         SymmArray& operator=(This obj) noexcept { swap(obj); return *this; }
-        [[nodiscard]] __host__ __device__ decltype(auto) operator[](this auto&&, size_t row, size_t col);
+        [[nodiscard]] __host__ __device__ decltype(auto) operator[](this auto&&, size_t row, size_t col) noexcept;
         /* Operations */
         void resize(size_t order_, auto&&... args);
         void zeros() noexcept { arr.zeros(); }
@@ -62,7 +62,7 @@ namespace Physica {
             : arr(order * (order + 1) / 2, t), order(order) {}
 
     template<class T, size_t Order>
-    __host__ __device__ decltype(auto) SymmArray<T, Order>::operator[](this auto&& self, size_t row, size_t col) {
+    __host__ __device__ decltype(auto) SymmArray<T, Order>::operator[](this auto&& self, size_t row, size_t col) noexcept {
         return self.arr[self.toIndex1D(row, col)];
     }
 

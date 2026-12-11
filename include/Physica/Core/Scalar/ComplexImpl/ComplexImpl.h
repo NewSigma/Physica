@@ -61,7 +61,7 @@ namespace Physica {
     }
 
     template<Scalar T>
-    __host__ __device__ bool Complex<T>::operator==(const This& other) const {
+    __host__ __device__ bool Complex<T>::operator==(const This& other) const noexcept {
         return re == other.re && im == other.im;
     }
 

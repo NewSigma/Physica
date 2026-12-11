@@ -66,7 +66,7 @@ namespace Physica {
         This& operator=(This&&) noexcept = default;
         [[nodiscard]] explicit operator MKL_Complex() const noexcept;
         [[nodiscard]] explicit operator cuBLAS_Complex() const noexcept;
-        [[nodiscard]] __host__ __device__ bool operator==(const This& other) const;
+        [[nodiscard]] __host__ __device__ bool operator==(const This& other) const noexcept;
 
         template<Scalar U>
         [[nodiscard]] __host__ __device__ auto operator+(const U& x) const noexcept requires(!Diffable<U>);

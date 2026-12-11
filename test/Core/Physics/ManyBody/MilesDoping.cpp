@@ -29,6 +29,7 @@ namespace {
         const SquareLattice<Dim> lattice({NumSiteX, NumSiteY}, 1);
         HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, chemMu, NumSplit);
         auto dqmc = StaticDQMC<T>(params);
+        dqmc.step_random<RandomSource>();
         auto dopant = MilesDoping<T>(T(1), NumSweep);
         const auto [mu, rho] = dopant.template solve<RandomSource>(T(1), chemMu, dqmc);
         expect<RandomSource>(abs(mu - RepelU * T(0.5)) < T(0.02));
@@ -42,6 +43,7 @@ namespace {
         const SquareLattice<Dim, BoundaryCond::TBC> lattice({NumSiteX, NumSiteY}, 1, {0.5, 0.5});
         HubbardParams<Tc> params(HoppingT, RepelU, lattice, Beta, RepelU * 0.5, NumSplit);
         auto dqmc = DQMC<Tc>(params);
+        dqmc.step_random<RandomSource>();
         auto dopant = MilesDoping<Tc>(T(1), NumSweep);
         const auto [mu, rho] = dopant.template solve<RandomSource>(T(1), RepelU * T(0.5), dqmc);
         expect<RandomSource>(T(-1) <= mu - RepelU * T(0.5) && mu - RepelU * T(0.5) <= T(1));
@@ -56,6 +58,7 @@ namespace {
         const SquareLattice<Dim> lattice({NumSiteX, NumSiteY}, 1);
         HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, chemMu, NumSplit);
         auto dqmc = StaticDQMC<T>(params);
+        dqmc.step_random<RandomSource>();
         auto dopant = MilesDoping<T>(T(1), NumSweep);
         const auto [mu, rho] = dopant.template solve<RandomSource>(target, chemMu, dqmc);
         expect<RandomSource>(mu.isFinite());

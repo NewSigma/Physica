@@ -47,13 +47,13 @@ namespace Physica {
     constexpr Array2D<T, Major, Row, Col, Allocator>::Array2D(ArrayType arr_, IndexType r_) noexcept : arr(std::move(arr_)), r(r_) {}
 
     template<class T, int Major, size_t Row, size_t Col, class Allocator>
-    constexpr T& Array2D<T, Major, Row, Col, Allocator>::operator[](size_t r, size_t c) {
+    constexpr T& Array2D<T, Major, Row, Col, Allocator>::operator[](size_t r, size_t c) noexcept {
         assert(r < getRow() && c < getCol());
         return arr[toIndex1D(r, c)];
     }
 
     template<class T, int Major, size_t Row, size_t Col, class Allocator>
-    constexpr const T& Array2D<T, Major, Row, Col, Allocator>::operator[](size_t r, size_t c) const {
+    constexpr const T& Array2D<T, Major, Row, Col, Allocator>::operator[](size_t r, size_t c) const noexcept {
         return const_cast<This&>(*this).operator[](r, c);
     }
 

@@ -788,7 +788,7 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    bool RValueVector<Derived, ScalarT>::isZero() const {
+    bool RValueVector<Derived, ScalarT>::isZero() const noexcept {
         for (size_t i = 0; i < getLength(); ++i)
             if (!calc(i).isZero())
                 return false;
@@ -796,7 +796,7 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    bool RValueVector<Derived, ScalarT>::isFinite() const {
+    bool RValueVector<Derived, ScalarT>::isFinite() const noexcept {
         for (size_t i = 0; i < getLength(); ++i)
             if (!calc(i).isFinite())
                 return false;
@@ -804,7 +804,7 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    bool RValueVector<Derived, ScalarT>::isSubNormal() const {
+    bool RValueVector<Derived, ScalarT>::isSubNormal() const noexcept {
         for (size_t i = 0; i < getLength(); ++i)
             if (!calc(i).isSubNormal())
                 return false;

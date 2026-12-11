@@ -44,7 +44,7 @@ namespace Physica {
         __host__ __device__ void operator-=(const Scalar auto& x) noexcept;
         __host__ __device__ void operator*=(const Scalar auto& x) noexcept;
         __host__ __device__ void operator/=(const Scalar auto& x) noexcept;
-        [[nodiscard]] __host__ __device__ bool operator==(const This& other) const;
+        [[nodiscard]] __host__ __device__ bool operator==(const This& other) const noexcept;
         using Base::operator<=>;
 
         [[nodiscard]] __host__ __device__ operator ScalarRef<const T>() const noexcept requires(!IsConst);
@@ -138,7 +138,7 @@ namespace Physica {
     }
 
     template<Scalar T> requires(instanceof_tx<T, Diff>)
-    __host__ __device__ bool ScalarRef<T>::operator==(const This& other) const {
+    __host__ __device__ bool ScalarRef<T>::operator==(const This& other) const noexcept {
         return value() == other.value() && grad() == other.grad();
     }
 

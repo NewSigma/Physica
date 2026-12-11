@@ -65,7 +65,7 @@ BitArray& BitArray::operator=(BitArray&& array) noexcept {
 /**
  * Access the s.th bool, s starts from 0.
  */
-bool BitArray::operator[](size_t s) const {
+bool BitArray::operator[](size_t s) const noexcept {
     assert(bitCount > s);
     s += 1;
     const auto quotient = s / CHAR_BIT;
@@ -101,7 +101,7 @@ BitArray BitArray::operator~() const {
     return BitArray(newArr, length);
 }
 
-void BitArray::setBit(size_t s, bool b) {
+void BitArray::setBit(size_t s, bool b) noexcept {
     assert(bitCount > s);
     s += 1;
     const auto quotient = s / CHAR_BIT;
@@ -129,5 +129,5 @@ void BitArray::swap(This& obj) noexcept {
  * Construct a BitArray directly from its members. Declared private to avoid incorrect uses.
  * Length of arr must be @param length.
  */
-BitArray::BitArray(unsigned char* arr, size_t bitCount)
+BitArray::BitArray(unsigned char* arr, size_t bitCount) noexcept
         : arr(arr), bitCount(bitCount) {}

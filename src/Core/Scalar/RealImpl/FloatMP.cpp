@@ -153,12 +153,12 @@ Real<FloatMP>::~Real() {
     HostAllocator<MPUnit>{}.deallocate(byte, getSize());
 }
 
-MPUnit Real<FloatMP>::operator[](unsigned int index) const {
+MPUnit Real<FloatMP>::operator[](unsigned int index) const noexcept {
     assert(index < static_cast<unsigned int>(getSize()));
     return byte[index];
 }
 
-Real<FloatMP>::operator double() const {
+Real<FloatMP>::operator double() const noexcept {
     if (isZero())
         return 0.0;
     return toDouble(byte, length, power);

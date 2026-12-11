@@ -51,8 +51,8 @@ namespace Physica {
         ~Array2D() = default;
         /* Operators */
         This& operator=(This obj) noexcept { swap(obj); return *this; }
-        [[nodiscard]] constexpr T& operator[](size_t r, size_t c);
-        [[nodiscard]] constexpr const T& operator[](size_t r, size_t c) const;
+        [[nodiscard]] constexpr T& operator[](size_t r, size_t c) noexcept;
+        [[nodiscard]] constexpr const T& operator[](size_t r, size_t c) const noexcept;
         [[nodiscard]] bool operator==(this const This& lhs, const This& rhs);
         [[nodiscard]] bool operator!=(this const This& lhs, const This& rhs) = default;
         /* Operations */

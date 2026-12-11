@@ -30,7 +30,7 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order>
-    __host__ __device__ bool Diff<T, Mode, Order>::operator==(const This& other) const {
+    __host__ __device__ bool Diff<T, Mode, Order>::operator==(const This& other) const noexcept {
         return v == other.v && g == other.g;
     }
     /**
@@ -47,7 +47,7 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order>
-    __host__ __device__ void Diff<T, Mode, Order>::zero_grad() {
+    __host__ __device__ void Diff<T, Mode, Order>::zero_grad() noexcept {
         g = 0;
     }
 

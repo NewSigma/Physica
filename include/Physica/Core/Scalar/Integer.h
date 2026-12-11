@@ -59,7 +59,7 @@ namespace Physica {
         Integer& operator--();
         Integer operator++(int);
         Integer operator--(int);
-        explicit operator double() const;
+        explicit operator double() const noexcept;
         /* Operations */
         Integer& toOpposite() noexcept { length = -length; return *this; }
         Integer& toAbs() noexcept { length = getSize(); return *this; }
@@ -68,23 +68,23 @@ namespace Physica {
         [[nodiscard]] const MPUnit* getByte() const noexcept { return byte; }
         [[nodiscard]] int getLength() const noexcept { return length; }
         [[nodiscard]] int getSize() const noexcept { return std::abs(length); }
-        [[nodiscard]] bool isZero() const { return byte[getSize() - 1] == 0; }
-        [[nodiscard]] bool isPositive() const { return !isZero() && length > 0; }
-        [[nodiscard]] bool isNegative() const { return !isZero() && length < 0; }
-        [[nodiscard]] bool isOdd() const { return byte[0] & 1U; }
-        [[nodiscard]] bool isEven() const { return !(byte[0] & 1U); }
+        [[nodiscard]] bool isZero() const noexcept { return byte[getSize() - 1] == 0; }
+        [[nodiscard]] bool isPositive() const noexcept { return !isZero() && length > 0; }
+        [[nodiscard]] bool isNegative() const noexcept { return !isZero() && length < 0; }
+        [[nodiscard]] bool isOdd() const noexcept { return byte[0] & 1U; }
+        [[nodiscard]] bool isEven() const noexcept { return !(byte[0] & 1U); }
         /* Setters */
         void setSign(bool sign) noexcept { length = sign ? length : -length; }
-        void setByte(unsigned int index, MPUnit value) { assert(index < static_cast<unsigned int>(getSize())); byte[index] = value; }
+        void setByte(unsigned int index, MPUnit value) noexcept;
         /* Static members */
-        static inline bool matchSign(const Integer& i1, const Integer& i2);
-        static bool absCompare(const Integer& i1, const Integer& i2);
+        static inline bool matchSign(const Integer& i1, const Integer& i2) noexcept;
+        static bool absCompare(const Integer& i1, const Integer& i2) noexcept;
     protected:
         /**
          * Designed for performance,
          * this constructor should only be called operator+, -, *, / and etc.
          */
-        Integer(MPUnit* byte_, int length_) : byte(byte_), length(length_) {}
+        Integer(MPUnit* byte_, int length_) noexcept : byte(byte_), length(length_) {}
         /* Operations */
         void cutZero();
         /* Static members */
@@ -112,7 +112,7 @@ namespace Physica {
      * Returns true if i1 and i2 has the same sign. Both i1 and i2 do not equal to zero.
      * This function provide a quick sign check compare to using isPositive() and isNegative().
      */
-    inline bool Integer::matchSign(const Integer& i1, const Integer& i2) {
+    inline bool Integer::matchSign(const Integer& i1, const Integer& i2) noexcept {
         assert(!i1.isZero() && !i2.isZero());
         return (i1.length ^ i2.length) >= 0;
     }

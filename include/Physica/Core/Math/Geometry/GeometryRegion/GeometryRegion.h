@@ -37,11 +37,11 @@ namespace Physica {
         GeometryRegion& operator=(const GeometryRegion& g) = delete;
         GeometryRegion& operator=(GeometryRegion&& g) noexcept = delete;
         /* Getters */
-        [[nodiscard]] RegionType getType() const { return type; }
+        [[nodiscard]] RegionType getType() const noexcept { return type; }
         /**
          * Return whether this region is a basic region. e.g. a circle, a rectangular etc.
          */
-        [[nodiscard]] bool isBasic() const { return type < Xor; }
+        [[nodiscard]] bool isBasic() const noexcept { return type < Xor; }
     protected:
         explicit GeometryRegion(RegionType type);
         /**
@@ -71,11 +71,11 @@ namespace Physica {
         GeometryRegion& operator=(const GeometryRegion& g) = delete;
         GeometryRegion& operator=(GeometryRegion&& g) noexcept = delete;
         /* Getters */
-        [[nodiscard]] RegionType getType() const { return type; }
+        [[nodiscard]] RegionType getType() const noexcept { return type; }
         /**
          * Return whether this region is a basic region. e.g. a circle, a rectangular etc.
          */
-        [[nodiscard]] bool isBasic() const { return type < Xor; }
+        [[nodiscard]] bool isBasic() const noexcept { return type < Xor; }
     protected:
         explicit GeometryRegion(RegionType type);
         /**

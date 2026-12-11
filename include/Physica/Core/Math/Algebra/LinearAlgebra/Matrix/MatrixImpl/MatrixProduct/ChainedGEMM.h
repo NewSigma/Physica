@@ -56,9 +56,9 @@ namespace Physica {
         void reverse(const Matrix auto& grad) const noexcept;
         [[nodiscard]] MatrixChainAnalyser makeAnalyser() const;
         /* Getters */
-        [[nodiscard]] constexpr size_t getRow() const { return get<0>().getRow(); }
-        [[nodiscard]] constexpr size_t getCol() const { return get<NumOperands - 1>().getCol(); }
-        [[nodiscard]] constexpr size_t getOrder() const { return getRow(); }
+        [[nodiscard]] constexpr size_t getRow() const noexcept { return get<0>().getRow(); }
+        [[nodiscard]] constexpr size_t getCol() const noexcept { return get<NumOperands - 1>().getCol(); }
+        [[nodiscard]] constexpr size_t getOrder() const noexcept { return getRow(); }
 
         template<size_t I>
         [[nodiscard]] constexpr decltype(auto) get(this auto&& self) noexcept;

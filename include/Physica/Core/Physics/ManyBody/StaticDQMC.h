@@ -95,7 +95,7 @@ namespace Physica {
     void StaticDQMC<T>::step_random() {
         for (int i = 0; i < getNumSite(); ++i)
             actionR[i, i] = randAuxField<R>();
-        lnAbsDet = calcGreens();
+        lnAbsDet = calcGreens<Sequential>();
     }
 
     template<Scalar T>

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -20,7 +20,7 @@ namespace Physica {
         ~Normal() = default;
         /* Operator */
         Normal& operator=(Normal obj) noexcept { swap(obj); return *this; }
-        [[nodiscard]] T operator()(const T& x) const;
+        [[nodiscard]] T operator()(const T& x) const noexcept;
         [[nodiscard]] VectorND<T> operator()(const Vector auto& x) const;
         /* Operations */
         void swap(Normal& __restrict obj) noexcept;
@@ -31,8 +31,8 @@ namespace Physica {
             : mean(std::move(mean_)), deviation(std::move(deviation_)) {}
 
     template<Scalar T>
-    T Normal<T>::operator()(const T& x) const {
-        const T repDevia = reciprocal(repDevia);
+    T Normal<T>::operator()(const T& x) const noexcept {
+        const T repDevia = reciprocal(deviation);
         const T factor = repDevia / sqrt(T(2) * MathConst<T>::pi);
         return exp(square((x - mean) * repDevia) * T(-0.5)) * factor;
     }

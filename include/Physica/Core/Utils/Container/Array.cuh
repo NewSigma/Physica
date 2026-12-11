@@ -86,8 +86,8 @@ namespace Physica {
         __host__ __device__ ~device_obj();
         /* Operators */
         This& operator=(device_obj obj) noexcept { swap(obj); return *this; }
-        [[nodiscard]] __device__ reference operator[](size_t index) { return Base::operator[](index); }
-        [[nodiscard]] __device__ const_reference operator[](size_t index) const { return Base::operator[](index); }
+        [[nodiscard]] __device__ reference operator[](size_t index) noexcept { return Base::operator[](index); }
+        [[nodiscard]] __device__ const_reference operator[](size_t index) const noexcept { return Base::operator[](index); }
         /* Operations */
         __device__ constexpr auto begin(this auto&&) noexcept;
         __device__ constexpr auto end(this auto&&) noexcept;

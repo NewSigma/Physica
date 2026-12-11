@@ -31,7 +31,7 @@ namespace Physica {
         void operator-=(const Rational& r) { *this = *this - r; }
         void operator*=(const Rational& r) { *this = *this * r; }
         void operator/=(const Rational& r) { *this = *this / r; }
-        explicit operator double() const { return double(numerator) / double(denominator); }
+        explicit operator double() const noexcept { return double(numerator) / double(denominator); }
         /* Operations */
         Rational& toOpposite() noexcept { numerator.toOpposite(); return *this; }
         Rational& toAbs() noexcept { numerator.toAbs(); return *this; }
@@ -40,9 +40,9 @@ namespace Physica {
         /* Getters */
         [[nodiscard]] const Integer& getNumerator() const noexcept { return numerator; }
         [[nodiscard]] const Integer& getDenominator() const noexcept { return denominator; }
-        [[nodiscard]] bool isZero() const { return numerator.isZero(); }
-        [[nodiscard]] bool isPositive() const { return numerator.isPositive(); }
-        [[nodiscard]] bool isNegative() const { return numerator.isNegative(); }
+        [[nodiscard]] bool isZero() const noexcept { return numerator.isZero(); }
+        [[nodiscard]] bool isPositive() const noexcept { return numerator.isPositive(); }
+        [[nodiscard]] bool isNegative() const noexcept { return numerator.isNegative(); }
     };
 
     inline Rational Rational::operator-() const {

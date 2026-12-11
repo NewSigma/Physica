@@ -32,8 +32,8 @@ namespace Physica {
         [[nodiscard]] decltype(auto) transpose(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) hermite(this auto&&) noexcept;
         /* Getters */
-        [[nodiscard]] constexpr size_t getRow() const { return getExpr().getRow(); }
-        [[nodiscard]] constexpr size_t getCol() const { return getExpr().getCol(); }
+        [[nodiscard]] constexpr size_t getRow() const noexcept { return getExpr().getRow(); }
+        [[nodiscard]] constexpr size_t getCol() const noexcept { return getExpr().getCol(); }
         [[nodiscard]] constexpr size_t getOrder() const noexcept { return getExpr().getOrder(); }
         [[nodiscard]] constexpr auto&& getExpr(this auto&&) noexcept;
         /* Static members */
@@ -106,9 +106,9 @@ namespace Physica {
         [[nodiscard]] decltype(auto) transpose(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) hermite(this auto&&) noexcept;
         /* Getters */
-        [[nodiscard]] constexpr size_t getRow() const;
-        [[nodiscard]] constexpr size_t getCol() const;
-        [[nodiscard]] constexpr size_t getOrder() const;
+        [[nodiscard]] constexpr size_t getRow() const noexcept;
+        [[nodiscard]] constexpr size_t getCol() const noexcept;
+        [[nodiscard]] constexpr size_t getOrder() const noexcept;
         [[nodiscard]] constexpr auto&& getLHS(this auto&&) noexcept;
         [[nodiscard]] constexpr auto&& getRHS(this auto&&) noexcept;
         /* Static members */
@@ -168,7 +168,7 @@ namespace Physica {
     }
 
     template<ExprID ID, class LHS, class RHS>
-    constexpr size_t BinaryMatrixExpr<ID, LHS, RHS>::getRow() const {
+    constexpr size_t BinaryMatrixExpr<ID, LHS, RHS>::getRow() const noexcept {
         if constexpr (Matrix<LHS>)
             return getLHS().getRow();
         else
@@ -176,7 +176,7 @@ namespace Physica {
     }
 
     template<ExprID ID, class LHS, class RHS>
-    constexpr size_t BinaryMatrixExpr<ID, LHS, RHS>::getCol() const {
+    constexpr size_t BinaryMatrixExpr<ID, LHS, RHS>::getCol() const noexcept {
         if constexpr (Matrix<LHS>)
             return getLHS().getCol();
         else
@@ -184,7 +184,7 @@ namespace Physica {
     }
 
     template<ExprID ID, class LHS, class RHS>
-    constexpr size_t BinaryMatrixExpr<ID, LHS, RHS>::getOrder() const {
+    constexpr size_t BinaryMatrixExpr<ID, LHS, RHS>::getOrder() const noexcept {
         if constexpr (Matrix<LHS>)
             return getLHS().getOrder();
         else
