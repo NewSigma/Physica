@@ -46,6 +46,8 @@ namespace Physica {
 
         [[nodiscard]] T calcRawMean() const;
         [[nodiscard]] T calcMean() const;
+        [[nodiscard]] T calcRawMean(size_t from, size_t to) const;
+        [[nodiscard]] T calcMean(size_t from, size_t to) const;
         /* Getters */
         using Base::getNumSite;
         [[nodiscard]] const auto& getObserves() const noexcept { return observes; }
@@ -80,6 +82,16 @@ namespace Physica {
     template<Scalar T>
     T ScalarSampler<T>::calcMean() const {
         return calcRawMean() / Base::calcRSign();
+    }
+
+    template<Scalar T>
+    T ScalarSampler<T>::calcRawMean(size_t from, size_t to) const {
+        return observes.segment(from, to).mean();
+    }
+
+    template<Scalar T>
+    T ScalarSampler<T>::calcMean(size_t from, size_t to) const {
+        return calcRawMean(from, to) / Base::calcRSign(from, to);
     }
 
     template<Scalar T>

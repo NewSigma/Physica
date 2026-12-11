@@ -11,6 +11,7 @@ physica_add_test(ElasticDQMC ElasticDQMC.cpp)
 physica_add_test(ImagMagnon ImagMagnon.cpp)
 physica_add_test(KFermiRepr KFermiRepr.cpp)
 physica_add_test(MatrixSampler MatrixSampler.cpp)
+physica_add_test(MilesDoping MilesDoping.cpp)
 physica_add_test(SpinState SpinState.cpp)
 
 if(${PHYSICA_CUDA})

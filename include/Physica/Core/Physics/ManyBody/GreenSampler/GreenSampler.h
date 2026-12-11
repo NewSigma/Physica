@@ -32,6 +32,7 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] T calcSign() const noexcept;
         [[nodiscard]] T calcRSign() const noexcept;
+        [[nodiscard]] T calcRSign(size_t from, size_t to) const noexcept;
 
         void reset() { cursor = 0; }
         /* Getters */
@@ -65,13 +66,19 @@ namespace Physica {
     template<Scalar T>
     auto GreenSampler<T>::calcRSign() const noexcept -> T {
         assert(cursor == 0 && "[Error]: Samples are not fully initialized!");
-
         auto rsign = rsigns.mean();
         assert(!rsign.isSubNormal());
         if constexpr (T::isDiffable())
             return calcGradScore(rsign);
         else
             return rsign;
+    }
+
+    template<Scalar T>
+    auto GreenSampler<T>::calcRSign(size_t from, size_t to) const noexcept -> T {
+        auto rsign = rsigns.segment(from, to).mean();
+        assert(!rsign.isSubNormal());
+        return rsign;
     }
 
     template<Scalar T>
