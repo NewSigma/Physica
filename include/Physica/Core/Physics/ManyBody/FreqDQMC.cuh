@@ -7,8 +7,9 @@
 #pragma once
 
 #include "FreqDQMC.h"
-#include "Physica/Core/Math/Algebra/LinearAlgebra/MatrixDecomp/DenseLU.cuh"
 #include "DQMCImpl/ActionMatrix.cuh"
+#include "DQMCImpl/BandedSolver.cuh"
+#include "DQMCImpl/FullSolver.cuh"
 
 namespace Physica {
     template<Scalar T>
@@ -16,20 +17,16 @@ namespace Physica {
         using host_obj = FreqDQMC<T>;
         using This = device_obj<host_obj>;
         using Tr = T::RealType;
-        using Tv = T::ValueType;
         using Trv = Tr::ValueType;
 
         using Cell = MDCell<Tr, 1>;
-        template<Scalar U>
-        using HostMatrix = DenseMatrix<U, MatrixMajor::Col, Dynamic, Dynamic, PageLockedAllocator<U>>;
-
+        using Solver = std::variant<device_obj<BandedSolver<T>>, device_obj<FullSolver<T>>>;
         static_assert(T::Prec == Float32, "[Info]: Suggest FP32");
     private:
         HubbardParams<Tr> params;
-        Array<device_obj<DenseLU<T, true>>, 2> lu;
         device_obj<ActionMatrix<T>> action;
+        Solver solver;
         device_obj<MatrixND<T>> forceBuffer;
-        device_obj<MatrixND<T>> solBuffer;
         HamiltonMC<Tr> hmc;
         VectorND<Tr> luPos;
 
@@ -52,6 +49,10 @@ namespace Physica {
         Trv step();
         template<RNG R, ExecutePolicy P = Sequential>
         void step_for(int numStep);
+        template<RNG R, ExecutePolicy P = Sequential>
+        Trv step_banded();
+        template<RNG R, ExecutePolicy P = Sequential>
+        Trv step_full();
 
         template<ExecutePolicy P = Sequential>
         [[nodiscard]] Trv potentialV(const Vector auto& pos);
@@ -81,24 +82,22 @@ namespace Physica {
         [[nodiscard]] consteval static bool isPeriodBoundary() noexcept { return host_obj::isPeriodBoundary(); }
     private:
         void updateLU(const Vector auto& pos);
-        [[nodiscard]] Vector2D<Trv> calcDet();
         void calcGreen();
         /* Getters */
         [[nodiscard]] Trv getBetaU() const noexcept;
+        /* Static members */
+        [[nodiscard]] static Solver selectSolver(const device_obj<ActionMatrix<T>>& action_);
     };
 
     template<Scalar T>
     device_obj<FreqDQMC<T>>::device_obj(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson)
             : params(std::move(params_))
             , action(params, host_obj::calcFreqCutoff(params.getBeta(), freqDensity), maxBoson)
+            , solver(selectSolver(action))
             , hmc(host_obj::makeDefaultMass(getAuxField()))
             , greensD(2, params.getNumSite())
             , greensH(2, params.getNumSite()) {
-        size_t size = action.getOrder();
-        for (auto& spinLU : lu)
-            spinLU.resize(size);
         forceBuffer.resize(getAuxField());
-        solBuffer.resize(size);
     }
 
     template<Scalar T>
@@ -127,10 +126,6 @@ namespace Physica {
             getAuxField().zeros();
             updateLU(VectorND<Tr>(getAuxField().getSize() * 2, Tr(0)));
         }
-
-        auto [lnAD, sgnD] = calcDet();
-        lnWeight = lnAD;
-        sign = sgnD;
         calcGreen();
         return acceptR;
     }
@@ -143,6 +138,26 @@ namespace Physica {
     }
 
     template<Scalar T>
+    template<RNG R, ExecutePolicy P>
+    auto device_obj<FreqDQMC<T>>::step_banded() -> Trv {
+        if (!std::holds_alternative<device_obj<BandedSolver<T>>>(solver)) {
+            solver.template emplace<device_obj<BandedSolver<T>>>(action);
+            luPos.resize(0);
+        }
+        return step<R, P>();
+    }
+
+    template<Scalar T>
+    template<RNG R, ExecutePolicy P>
+    auto device_obj<FreqDQMC<T>>::step_full() -> Trv {
+        if (!std::holds_alternative<device_obj<FullSolver<T>>>(solver)) {
+            solver.template emplace<device_obj<FullSolver<T>>>(action);
+            luPos.resize(0);
+        }
+        return step<R, P>();
+    }
+
+    template<Scalar T>
     template<ExecutePolicy P>
     auto device_obj<FreqDQMC<T>>::potentialV(const Vector auto& pos) -> Trv {
         assert(pos.getLength() == getAuxField().getSize() * 2 && "[Error]: Real matrix contains 2x number of elements of complex matrix");
@@ -151,7 +166,7 @@ namespace Physica {
 
         bool noAuxField = getBetaU().isSubNormal();
         if (noAuxField)
-            return -calcDet()[0];
+            return -lnWeight;
 
         MatrixND<T> buffer;
         buffer.resize(getAuxField());
@@ -160,7 +175,7 @@ namespace Physica {
         MatrixND<Tr> sqnorms = buffer.squaredNorms();
         sqnorms *= reciprocal(getBetaU());
         sqnorms.row(0) *= Trv(0.5);
-        return sqnorms.sum() - calcDet()[0];
+        return sqnorms.sum() - lnWeight;
     }
 
     template<Scalar T>
@@ -178,29 +193,19 @@ namespace Physica {
         updateLU(pos);
 
         forceBuffer.zeros();
+        const int numSite = getNumSite();
+        const int numThread = std::min<int>(numSite, CUDADevAttr::DefaultThreadsPerBlock);
         for (int spin : {0, 1}) {
-            const int numSite = getNumSite();
-            const int numFreq2 = getNumFreq() * 2;
-            solBuffer = lu[spin].inv();
-
-            int numThread = std::min<int>(numSite, CUDADevAttr::DefaultThreadsPerBlock);
-            int numBlockX = getMaxBoson();
+            const T* sector = std::visit([spin](auto& s) -> const T* { return s.calcForceSector(spin, 0); }, solver);
             CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>([spinF_ = asStruct(forceBuffer),
-                                  inv_ = asStruct(solBuffer),
-                                  factor = Trv(spin == 0 ? 1 : -1),
-                                  numSite,
-                                  numFreq2] __device__() mutable {
-                const auto invT = inv_.getDerived().transpose();
+                                                                       sector_ = sector,
+                                                                       factor = Trv(spin == 0 ? 1 : -1),
+                                                                       numSite] __device__() mutable {
                 auto& spinF = spinF_.getDerived();
-                const int freq = int(blockIdx.x);
-                for (int site = int(threadIdx.x); site < numSite; site += int(blockDim.x)) {
-                    const auto block = invT.block(site * numFreq2, numFreq2, site * numFreq2, numFreq2);
-                    if (freq == 0)
-                        spinF[0, site] += block.diag().sum().real() * factor;
-                    else
-                        spinF[freq, site] += (block.diag(freq).sum() + block.diag(-freq).conjugate().sum()) * factor;
-                }
-            }, KernelConfig(numBlockX, numThread));
+                const int delta = int(blockIdx.x);
+                for (int site = int(threadIdx.x); site < numSite; site += int(blockDim.x))
+                    spinF[delta, site] += sector_[size_t(delta) * size_t(numSite) + site] * factor;
+            }, KernelConfig(uint32_t(getMaxBoson()), numThread));
         }
 
         MatrixND<T> force(getAuxField().getRow(), getAuxField().getCol());
@@ -225,27 +230,13 @@ namespace Physica {
     template<Scalar T>
     auto device_obj<FreqDQMC<T>>::calcBerry() -> Tr {
         const int numSite = getNumSite();
-        const int numFreq2 = 2 * getNumFreq();
-        device_obj<VectorND<Tr>> ptrace(numFreq2);
+        VectorND<Tr> pos(getAuxField().getSize() * 2);
+        pos.read(getAuxField());
+        updateLU(pos);
+
         Tr result = 0;
-        for (auto& spinLU : lu) {
-            solBuffer = spinLU.inv();
-
-            ptrace.zeros();
-            auto kernel = [inv_ = asStruct(solBuffer), ptrace_ = asStruct(ptrace), numSite] __device__() mutable {
-                const auto& inv = inv_.getDerived();
-                auto& ptrace = ptrace_.getDerived();
-
-                int numFreq2 = ptrace.getLength();
-                int i = blockIdx.x * blockDim.x + threadIdx.x;
-                if (i < numFreq2) {
-                    for (int site = 0; site < numSite; ++site)
-                        ptrace[i] += inv.block(site * numFreq2, numFreq2, site * numFreq2, numFreq2).diag().imags().calc(i);
-                }
-            };
-            CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>(kernel, ptrace.makeKernelConfig());
-            result -= ptrace * action.getMatsubara().diag();
-        }
+        for (int spin = 0; spin < 2; ++spin)
+            std::visit([&](auto& s) { result -= s.calcBerrySector(action, spin); }, solver);
         const Tr background = reciprocal(Trv(1) + square(divide(params.calcBetaMu(), action.getMatsubara().diag().head(getNumFreq())))).sum() * (4 * numSite);
         return result - background;
     }
@@ -260,58 +251,48 @@ namespace Physica {
     template<Scalar T>
     void device_obj<FreqDQMC<T>>::updateLU(const Vector auto& pos) {
         if (pos != luPos) {
-            lu[0].compute(action);
-            action.flip();
-            lu[1].compute(action);
-            action.flip();
+            const auto [lnAbsDet, sgnDet] = std::visit([this](auto& s) { return s.compute(action); }, solver);
+            lnWeight = Trv(lnAbsDet);
+            sign = Trv(sgnDet.real());
             luPos = pos;
         }
     }
 
     template<Scalar T>
-    auto device_obj<FreqDQMC<T>>::calcDet() -> Vector2D<Trv> {
-        Trv lnAD = 0, sgnD = 1;
-        for (auto& spinLU : lu) {
-            lnAD += spinLU.lnAbsDet();
-            sgnD *= spinLU.sgndet().real();
-        }
-        return {lnAD, sgnD};
-    }
-
-    template<Scalar T>
     void device_obj<FreqDQMC<T>>::calcGreen() {
         const int numSite = getNumSite();
-        const int numFreq2 = 2 * getNumFreq();
+        const uint32_t numThread = std::min<uint32_t>(numSite, CUDADevAttr::WarpSize);
+        const uint32_t numBlockX = (numSite + numThread - 1) / numThread;
+        const uint32_t numBlockY = numSite;
         for (int spin : {0, 1}) {
-            solBuffer = lu[spin].inv();
-            auto kernel = [solBuffer_ = asStruct(solBuffer),
+            const T* sector = std::visit([spin](auto& s) -> const T* { return s.calcFreqSector(spin); }, solver);
+            auto kernel = [sector_ = sector,
                            green_ = asStruct(greensD[spin]),
-                           numFreq2] __device__() mutable {
-                const auto& solBuffer = solBuffer_.getDerived();
+                           numSite] __device__() mutable {
                 auto& green = green_.getDerived();
-                unsigned int row = blockIdx.x * blockDim.x + threadIdx.x;
-                unsigned int col = blockIdx.y;
-                if (row >= green.getRow())
+                const unsigned int row = blockIdx.x * blockDim.x + threadIdx.x;
+                const unsigned int col = blockIdx.y;
+                if (row >= unsigned(green.getRow()))
                     return;
-
-                Tr elem = 0;
-                for (int freq = 0; freq < numFreq2; ++freq)
-                    elem += solBuffer[row * numFreq2 + freq, col * numFreq2 + freq].real();
-
+                Tr elem = sector_[size_t(col) * size_t(numSite) + row].real();
                 if (row == col)
                     elem += Tr(0.5);
 
                 green[row, col] = elem;
             };
-
-            uint32_t numThread = std::min<uint32_t>(numSite, CUDADevAttr::WarpSize);
-            uint32_t numBlockX = (numSite + numThread - 1) / numThread;
-            uint32_t numBlockY = numSite;
             CUDAExecutor::launch<CUDADevAttr::WarpSize>(kernel, KernelConfig({numBlockX, numBlockY}, numThread));
-
             greensD[spin].toHostAsync(greensH[spin]);
         }
         CUDAExecutor::wait();
+    }
+
+    template<Scalar T>
+    auto device_obj<FreqDQMC<T>>::selectSolver(const device_obj<ActionMatrix<T>>& action_) -> Solver {
+        const int maxBoson = action_.getMaxBoson();
+        const int numFreq = action_.getNumFreq();
+        if (1 < maxBoson && 2 * maxBoson <= numFreq) // Based on benchmark
+            return device_obj<BandedSolver<T>>(action_);
+        return device_obj<FullSolver<T>>(action_);
     }
 
     template<Scalar T>

@@ -48,6 +48,7 @@ namespace Physica {
         void random_normal();
         /* Getters */
         [[nodiscard]] const auto& getMatsubara() const noexcept { return matsubara; }
+        [[nodiscard]] const auto& getHoppingMatrix() const noexcept { return params.getHoppingMatrix(); }
         [[nodiscard]] size_t getOrder() const noexcept { return matsubara.getOrder() * getNumSite(); }
         [[nodiscard]] auto&& getAuxField(this auto&&) noexcept;
         [[nodiscard]] int getNumFreq() const noexcept { return matsubara.getOrder() / 2; }

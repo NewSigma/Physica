@@ -36,6 +36,7 @@ namespace Physica {
         This& operator=(This obj) noexcept;
         /* Operations */
         void batch(size_t index, Array<T*, 3> handles) noexcept;
+        void batch(size_t index, const Matrix auto& a, const Matrix auto& b, Matrix auto& c) noexcept;
 
         void compute(T alpha = T(1), T beta = T(0));
         void compute(std::ptrdiff_t strideA, std::ptrdiff_t strideB, std::ptrdiff_t strideC, T alpha = T(1), T beta = T(0));
@@ -83,6 +84,11 @@ namespace Physica {
         ptrs[1, index] = handles[operands[2].trans ? 0 : 1];
         ptrs[2, index] = handles[2];
         sync = false;
+    }
+
+    template<Scalar T>
+    void device_obj<BatchedGEMM<T>>::batch(size_t index, const Matrix auto& a, const Matrix auto& b, Matrix auto& c) noexcept {
+        batch(index, {const_cast<T*>(a.data_handle()), const_cast<T*>(b.data_handle()), c.data_handle()});
     }
 
     template<Scalar T>

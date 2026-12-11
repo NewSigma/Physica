@@ -7,3 +7,7 @@ target_sources(Benchmark PRIVATE StaticDQMC.cpp)
 target_sources(Benchmark PRIVATE FreqDQMC.cpp)
 target_sources(Benchmark PRIVATE HubbardMatrix1D.cpp)
 target_sources(Benchmark PRIVATE TPQ.cpp)
+
+if(${PHYSICA_CUDA})
+    target_sources(Benchmark PRIVATE FreqDQMC.cu)
+endif()
