@@ -140,8 +140,10 @@ void ThreadPool::ImplicitScheduler::await_suspend(Handle handle) noexcept {
 }
 
 void ThreadPool::ImplicitScheduler::on_wait(Handle) noexcept {
-    if (auto handle = getInstance().steal())
+    if (auto handle = getInstance().steal()) {
+        ThreadPool::getInstance().cond.notify_one();
         handle.resume();
+    }
     else
         std::this_thread::yield();
 }
