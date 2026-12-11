@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 
 # Physica
 
-[![License](https://img.shields.io/badge/License-MPL_2.0-blue.svg)](https://opensource.org/license/mpl-2-0) [![Linux](https://img.shields.io/badge/os-Linux-green.svg)](https://shields.io/)
+[![License](https://img.shields.io/badge/License-MPL_2.0-blue.svg)](https://opensource.org/license/mpl-2-0) [![Linux](https://img.shields.io/badge/os-Linux-green.svg)](https://shields.io/) [![Windows](https://img.shields.io/badge/os-Windows-green.svg)](https://shields.io/)
 
 *Physica* is a high-performance and scalable C++ template library, dedicated to providing a rapid-iteration platform for new algorithms.
 

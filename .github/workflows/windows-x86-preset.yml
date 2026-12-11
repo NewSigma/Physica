@@ -119,7 +119,7 @@ jobs:
       run: ctest --parallel --output-on-failure .
 
     - name: Check headers
-      if: ${{ !inputs.install }}
+      if: ${{ !inputs.install && inputs.build_config == 'Debug' }}
       env:
         CCACHE_DISABLE: 1
       run: >

@@ -7,8 +7,6 @@ SPDX-License-Identifier: GFDL-1.3-no-invariants-or-later
 
 # Install
 
-0. *Physica* currently supports Linux only.
-
 1. We adopt CMake as our building system:
 
 [CMake](https://cmake.org/) Refer [CMakeLists.txt](../CMakeLists.txt) for version requirements  
@@ -17,6 +15,7 @@ SPDX-License-Identifier: GFDL-1.3-no-invariants-or-later
 
 [GCC](https://gcc.gnu.org/) 14,15  
 [clang](https://clang.llvm.org/) 23 (libstdc++ and libc++)  
+[MSVC](https://visualstudio.microsoft.com/) 14.52  
 
 3. Addtional libraries:
 
@@ -43,6 +42,8 @@ cmake -DCMAKE_INSTALL_PREFIX=/path/to/install -DCMAKE_BUILD_TYPE=Release ../
 cmake --build .
 cmake --install .
 ```
+
+On Windows, run these commands from a Developer Command Prompt so that the MSVC toolchain is available.
 
 Note: Set CMake options as you need, refer to [CMakeLists.txt](../CMakeLists.txt) for a full list of options.  
 

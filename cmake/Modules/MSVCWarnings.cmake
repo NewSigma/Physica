@@ -3,6 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Weibo He
 # SPDX-License-Identifier: MPL-2.0
 add_compile_options(
+    /WX
     /wd4068 # unknown pragma
     /wd4201 # nonstandard extension used: nameless struct/union
     /wd4242 # conversion from 'type1' to 'type2', possible loss of data
@@ -24,6 +25,7 @@ add_compile_options(
     /wd4702 # unreachable code
     /wd4710 # function not inlined
     /wd4711 # function selected for inline expansion
+    /wd4723 # potential divide by 0(LTCG false positive)
     /wd4800 # forcing value to bool 'true' or 'false' (performance warning)
     /wd4819 # file contains a character that cannot be represented in the current code page
     /wd4820 # 'N' bytes padding added after data member

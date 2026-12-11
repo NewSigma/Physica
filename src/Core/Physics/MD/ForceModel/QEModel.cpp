@@ -11,6 +11,7 @@
 #include <format>
 #include <fstream>
 #include <string>
+#include <tuple>
 #ifdef __linux__
     #include <fcntl.h>
     #include <unistd.h>
@@ -65,6 +66,10 @@ namespace Physica::Internal {
         close(fd[1]);
         return future;
     #else
+        std::ignore = pathToPW;
+        std::ignore = numMPIProcess;
+        std::ignore = inputPath;
+        std::ignore = outputPath;
         noImpl();
     #endif
     }

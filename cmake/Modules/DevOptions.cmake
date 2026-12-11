@@ -13,6 +13,10 @@ set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 if(CMAKE_CXX_COMPILER_ID MATCHES MSVC)
     add_compile_options(/Wall /EHsc /bigobj /utf-8)
     include(MSVCWarnings)
+
+    if(CMAKE_BUILD_TYPE MATCHES Debug)
+        add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/Ob2>)
+    endif()
 else()
     add_compile_options(-Wall -Wextra -Wfatal-errors -fno-rtti)
 

@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <format>
 #include <string>
+#include <tuple>
 #ifdef __linux__
     #include <fcntl.h>
     #include <unistd.h>
@@ -47,6 +48,9 @@ namespace Physica::Internal {
         close(logFd);
         return future;
     #else
+        std::ignore = pathToVasp;
+        std::ignore = numMPIProcess;
+        std::ignore = workingDir;
         noImpl();
     #endif
     }
