@@ -30,7 +30,7 @@ namespace Physica {
         Tr kappa0;
         VectorND<Tr> mus;
     public:
-        MilesDoping(Tr kappa0_, int numSweep_);
+        MilesDoping(Tr kappa0_, int numStep_);
         MilesDoping(const This&) = default;
         MilesDoping(This&&) noexcept = default;
         ~MilesDoping() = default;
@@ -43,15 +43,17 @@ namespace Physica {
         void swap(This& __restrict obj) noexcept;
         /* Getters */
         [[nodiscard]] const auto& getChemMus() const noexcept { return mus; }
-        [[nodiscard]] size_t getNumSweeps() const noexcept { return mus.getLength() - 1; }
+        [[nodiscard]] size_t getNumSteps() const noexcept { return mus.getLength() - 1; }
+    private:
+        bool isSaneDensity(Tr rho) noexcept;
     };
 
     template<Scalar T>
-    MilesDoping<T>::MilesDoping(Tr kappa0_, int numSweep_)
+    MilesDoping<T>::MilesDoping(Tr kappa0_, int numStep_)
             : kappa0(kappa0_)
-            , mus(size_t(numSweep_) + 1) {
+            , mus(size_t(numStep_) + 1) {
         assert(kappa0.isPositive() && "[Error]: Initial compressibility must be positive");
-        assert(numSweep_ > 0 && "[Error]: At least one sweep is required");
+        assert(numStep_ > 0 && "[Error]: At least one step is required");
     }
 
     template<Scalar T>
@@ -63,17 +65,15 @@ namespace Physica {
     template<Scalar T>
     template<RNG R>
     auto MilesDoping<T>::solve(const Tr target, Tr mu, auto& dqmc, auto&&... args) -> std::pair<Tr, Tr> {
-        assert(Tr(0) <= target && target <= Tr(2) && "[Error]: Invalid density");
+        assert(isSaneDensity(target) && "[Error]: Invalid density");
         const Tr factor = dqmc.getParams().getBeta() * Tr(dqmc.getNumSite());
 
-        const size_t numSweep = getNumSweeps();
-        ScalarSampler<T> rhoSampler(dqmc.getParams(), numSweep);
-        ScalarSampler<T> rho2Sampler(dqmc.getParams(), numSweep);
-
+        const size_t numStep = getNumSteps();
+        ScalarSampler<T> rhoSampler(dqmc.getParams(), numStep);
+        ScalarSampler<T> rho2Sampler(dqmc.getParams(), numStep);
         dqmc.setChemMu(mu);
-        dqmc.template step_random<R>();
         mus[0] = mu;
-        for (size_t i = 0; i < numSweep; ++i) {
+        for (size_t i = 0; i < numStep; ++i) {
             dqmc.template step<R>(std::forward<decltype(args)>(args)...);
             rhoSampler.sample(dqmc.getGreens(), dqmc.getRSign(), ScalarSampler<T>::Density);
             rho2Sampler.sample(dqmc.getGreens(), dqmc.getRSign(), ScalarSampler<T>::Density2);
@@ -95,14 +95,15 @@ namespace Physica {
                     kappaMax = kappa;
             }
             const Tr kappa = std::max(kappaMin, std::min(kappaMax, kappaFluc));
-            mu = mu_ave + (target - rho_ave) / kappa;
+            if (isSaneDensity(rho_ave)) {
+                mu = mu_ave + (target - rho_ave) / kappa;
+                dqmc.setChemMu(mu);
+            }
             mus[i + 1] = mu;
-            dqmc.setChemMu(mu);
         }
-
-        const size_t start = numSweep / 2;
-        const Tr mu_ave = mus.segment(start, numSweep).mean();
-        const Tr rho_ave = rhoSampler.calcMean(start, numSweep).real();
+        const size_t start = numStep / 2;
+        const Tr mu_ave = mus.segment(start, numStep).mean();
+        const Tr rho_ave = rhoSampler.calcMean(start, numStep).real();
         return {mu_ave, rho_ave};
     }
 
@@ -111,5 +112,10 @@ namespace Physica {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
         std::swap(kappa0, obj.kappa0);
         mus.swap(obj.mus);
+    }
+
+    template<Scalar T>
+    bool MilesDoping<T>::isSaneDensity(Tr rho) noexcept {
+        return Tr(0) <= rho && rho <= Tr(2);
     }
 }

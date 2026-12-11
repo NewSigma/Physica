@@ -9,6 +9,7 @@
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Eigen/SymmEigenSolver.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DiagMatrix.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DenseVector.h"
+#include "Physica/Core/Parallel/Parallel.h"
 #include "Physica/Core/Utils/Container/Array.h"
 #include "DQMCImpl/HubbardParams.h"
 #include "DQMCImpl/ImagKinetic.h"
@@ -32,7 +33,7 @@ namespace Physica {
         Array<int> sites;
         GreenPair greens;
         MatrixND<T> actionR;
-        SymmEigenSolver<T> eig;
+        Array<SymmEigenSolver<T>, 2> eigs;
 
         T lnAbsDet;
         uint64_t numTotal = 0;
@@ -49,9 +50,9 @@ namespace Physica {
         template<RNG R>
         void step_random();
 
-        template<RNG R>
+        template<RNG R, ExecutePolicy P = Sequential>
         void step();
-        template<RNG R>
+        template<RNG R, ExecutePolicy P = Sequential>
         void step_for(int numStep);
 
         void swap(This& __restrict obj) noexcept;
@@ -71,7 +72,9 @@ namespace Physica {
     private:
         template<RNG R>
         [[nodiscard]] T randAuxField();
+        template<ExecutePolicy P>
         [[nodiscard]] T diagonalize();
+        template<ExecutePolicy P>
         [[nodiscard]] T calcGreens();
     };
 
@@ -82,7 +85,7 @@ namespace Physica {
             , sites(params.getNumSite())
             , greens(2, params.getNumSite())
             , actionR(params.getHoppingMatrix() * params.getBeta())
-            , eig(params.getNumSite(), true) {
+            , eigs(2, params.getNumSite(), true) {
         for (int i = 0; i < params.getNumSite(); ++i)
             sites[i] = i;
     }
@@ -96,15 +99,16 @@ namespace Physica {
     }
 
     template<Scalar T>
-    template<RNG R>
+    template<RNG R, ExecutePolicy P>
     void StaticDQMC<T>::step() {
-        eig.setNeedEigenvectors(false);
+        for (auto& eig : eigs)
+            eig.setNeedEigenvectors(false);
         std::ranges::shuffle(sites, R::getInstance());
         probs.template random_uniform<R>();
         for (auto [prob, site] : zip(probs, sites)) {
             const T save = std::exchange(actionR[site, site], randAuxField<R>());
 
-            const auto lnAbsDet1 = diagonalize();
+            const auto lnAbsDet1 = diagonalize<P>();
             const bool accept = prob < exp(lnAbsDet1 - lnAbsDet);
             if (accept) {
                 lnAbsDet = lnAbsDet1;
@@ -114,16 +118,17 @@ namespace Physica {
                 actionR[site, site] = save;
             numTotal += 1;
         }
-        eig.setNeedEigenvectors(true);
-        lnAbsDet = calcGreens();
+        for (auto& eig : eigs)
+            eig.setNeedEigenvectors(true);
+        lnAbsDet = calcGreens<P>();
     }
 
     template<Scalar T>
-    template<RNG R>
+    template<RNG R, ExecutePolicy P>
     void StaticDQMC<T>::step_for(int numStep) {
         assert(numStep >= 0 && "[Error]: Invalid step num");
         for (int _ = 0; _ < numStep; ++_)
-            step<R>();
+            step<R, P>();
     }
 
     template<Scalar T>
@@ -132,7 +137,7 @@ namespace Physica {
         params.swap(obj.params);
 
         actionR.swap(obj.actionR);
-        eig.swap(obj.eig);
+        eigs.swap(obj.eigs);
         sites.swap(obj.sites);
         probs.swap(obj.probs);
         greens.swap(obj.greens);
@@ -157,29 +162,41 @@ namespace Physica {
     }
 
     template<Scalar T>
+    template<ExecutePolicy P>
     auto StaticDQMC<T>::diagonalize() -> T {
         const Tr shift = params.getBeta() * fma(params.getRepelU(), Tr(-0.5), params.getChemMu());
-        T lnAbsDet = 0;
-        for (int _ = 0; _ < 2; ++_) {
-            eig.compute(actionR);
+        Vector2D<T> lnAbsDets;
+        parallel_for<P>([this, &lnAbsDets, shift](size_t spin) {
+            MatrixND<T> action = actionR;
+            if (spin == 1)
+                action.diag() = -action.diag();
+
+            auto& eig = eigs[spin];
+            eig.compute(action);
             const auto ev = VectorND<Trv>(eig.getEigenvalues());
-            lnAbsDet += lncosh((ev - shift) * Trv(0.5)).sum(); // Sum_m ln(1 + x^2 / omega_m^2) = ln(cosh(x / 2))
-            actionR.diag() = -actionR.diag();
-        }
+            lnAbsDets[spin] = lncosh((ev - shift) * Trv(0.5)).sum();
+        }, 2).wait();
+
+        T lnAbsDet = lnAbsDets.sum();
         const Tr betaU = params.getBeta() * params.getRepelU();
         lnAbsDet -= softplus(lncosh(actionR.diag()) + fma(betaU, Trv(-0.5), MathConst<Trv>::ln2)).sum();
         return lnAbsDet;
     }
 
     template<Scalar T>
+    template<ExecutePolicy P>
     auto StaticDQMC<T>::calcGreens() -> T {
         const Tr shift = params.getBeta() * fma(params.getRepelU(), Tr(-0.5), params.getChemMu());
-        T lnAbsDet = 0;
-        for (int spin : {0, 1}) {
-            eig.compute(actionR);
+        Vector2D<T> lnAbsDets;
+        parallel_for<P>([this, &lnAbsDets, shift](size_t spin) {
+            MatrixND<T> action = actionR;
+            if (spin == 1)
+                action.diag() = -action.diag();
+
+            auto& eig = eigs[spin];
+            eig.compute(action);
             const auto ev = VectorND<Trv>(eig.getEigenvalues());
-            lnAbsDet += lncosh((ev - shift) * Trv(0.5)).sum();
-            actionR.diag() = -actionR.diag();
+            lnAbsDets[spin] = lncosh((ev - shift) * Trv(0.5)).sum();
 
             VectorND<T> weights(ev.getLength());
             for (size_t k = 0; k < ev.getLength(); ++k)
@@ -189,7 +206,9 @@ namespace Physica {
             MatrixND<T> temp = eig.getEigenvectors() * DiagMatrix<T>(weights);
             green = temp * eig.getEigenvectors().transpose();
             green.diag() += Trv(0.5);
-        }
+        }, 2).wait();
+
+        T lnAbsDet = lnAbsDets.sum();
         const Tr betaU = params.getBeta() * params.getRepelU();
         lnAbsDet -= softplus(lncosh(actionR.diag()) + fma(betaU, Trv(-0.5), MathConst<Trv>::ln2)).sum();
         return lnAbsDet;
