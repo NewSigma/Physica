@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
-#include "Physica/Core/Physics/ManyBody/ElasticDQMC.h"
+#include "Physica/Core/Physics/ManyBody/StaticDQMC.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/MatrixFunction/MatrixExp.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/MatrixDecomp/DenseLU.h"
 #include "Physica/Core/Physics/ManyBody/GreenSampler/ScalarSampler.h"
@@ -42,7 +42,7 @@ namespace {
 
         const SquareLattice<Dim> lattice({NumSite}, 1);
         const HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, chemMu, 1);
-        ElasticDQMC<T> dqmc(params);
+        StaticDQMC<T> dqmc(params);
         dqmc.step_random<RandomSource>();
 
         MatrixND<T> exponent = params.getHoppingMatrix() * -Beta;
@@ -63,7 +63,7 @@ namespace {
 
         const SquareLattice<Dim> lattice({NumSite}, 1);
         const HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, chemMu, 1);
-        ElasticDQMC<T> dqmc(params);
+        StaticDQMC<T> dqmc(params);
         dqmc.step_random<RandomSource>();
 
         const T shift = Beta * (chemMu - RepelU * T(0.5));
@@ -88,7 +88,7 @@ namespace {
 
         const SquareLattice<Dim> lattice({NumSite}, 1);
         const HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, ChemMu, 1);
-        ElasticDQMC<T> dqmc(params);
+        StaticDQMC<T> dqmc(params);
         dqmc.step_random<RandomSource>();
         dqmc.step_for<RandomSource>(8);
 

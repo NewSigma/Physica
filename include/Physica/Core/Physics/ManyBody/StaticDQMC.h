@@ -15,8 +15,8 @@
 
 namespace Physica {
     template<Scalar T>
-    class ElasticDQMC {
-        using This = ElasticDQMC<T>;
+    class StaticDQMC {
+        using This = StaticDQMC<T>;
         using Params = HubbardParams<T>;
         using GreenPair = ImagKinetic<T>::GreenPair;
 
@@ -38,11 +38,11 @@ namespace Physica {
         uint64_t numTotal = 0;
         uint64_t numAccept = 0;
     public:
-        ElasticDQMC() = delete;
-        explicit ElasticDQMC(Params params_);
-        ElasticDQMC(const This&) = default;
-        ElasticDQMC(This&&) noexcept = default;
-        ~ElasticDQMC() = default;
+        StaticDQMC() = delete;
+        explicit StaticDQMC(Params params_);
+        StaticDQMC(const This&) = default;
+        StaticDQMC(This&&) noexcept = default;
+        ~StaticDQMC() = default;
         /* Operators */
         This& operator=(This obj) noexcept { swap(obj); return *this; }
         /* Operations */
@@ -76,7 +76,7 @@ namespace Physica {
     };
 
     template<Scalar T>
-    ElasticDQMC<T>::ElasticDQMC(Params params_)
+    StaticDQMC<T>::StaticDQMC(Params params_)
             : params(std::move(params_))
             , probs(params.getNumSite())
             , sites(params.getNumSite())
@@ -89,7 +89,7 @@ namespace Physica {
 
     template<Scalar T>
     template<RNG R>
-    void ElasticDQMC<T>::step_random() {
+    void StaticDQMC<T>::step_random() {
         for (int i = 0; i < getNumSite(); ++i)
             actionR[i, i] = randAuxField<R>();
         lnAbsDet = calcGreens();
@@ -97,7 +97,7 @@ namespace Physica {
 
     template<Scalar T>
     template<RNG R>
-    void ElasticDQMC<T>::step() {
+    void StaticDQMC<T>::step() {
         eig.setNeedEigenvectors(false);
         std::ranges::shuffle(sites, R::getInstance());
         probs.template random_uniform<R>();
@@ -120,14 +120,14 @@ namespace Physica {
 
     template<Scalar T>
     template<RNG R>
-    void ElasticDQMC<T>::step_for(int numStep) {
+    void StaticDQMC<T>::step_for(int numStep) {
         assert(numStep >= 0 && "[Error]: Invalid step num");
         for (int _ = 0; _ < numStep; ++_)
             step<R>();
     }
 
     template<Scalar T>
-    void ElasticDQMC<T>::swap(This& __restrict obj) noexcept {
+    void StaticDQMC<T>::swap(This& __restrict obj) noexcept {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
         params.swap(obj.params);
 
@@ -143,13 +143,13 @@ namespace Physica {
     }
 
     template<Scalar T>
-    void ElasticDQMC<T>::setChemMu(Tr mu) {
+    void StaticDQMC<T>::setChemMu(Tr mu) {
         params.setChemMu(mu);
     }
 
     template<Scalar T>
     template<RNG R>
-    T ElasticDQMC<T>::randAuxField() {
+    T StaticDQMC<T>::randAuxField() {
         Tr betaU = params.getBeta() * params.getRepelU();
         Vector3D<Tr> shifts{-betaU, 0, betaU};
         const Tr shift = shifts[std::uniform_int_distribution<int>(0, 2)(R::getInstance())];
@@ -157,7 +157,7 @@ namespace Physica {
     }
 
     template<Scalar T>
-    auto ElasticDQMC<T>::diagonalize() -> T {
+    auto StaticDQMC<T>::diagonalize() -> T {
         const Tr shift = params.getBeta() * fma(params.getRepelU(), Tr(-0.5), params.getChemMu());
         T lnAbsDet = 0;
         for (int _ = 0; _ < 2; ++_) {
@@ -172,7 +172,7 @@ namespace Physica {
     }
 
     template<Scalar T>
-    auto ElasticDQMC<T>::calcGreens() -> T {
+    auto StaticDQMC<T>::calcGreens() -> T {
         const Tr shift = params.getBeta() * fma(params.getRepelU(), Tr(-0.5), params.getChemMu());
         T lnAbsDet = 0;
         for (int spin : {0, 1}) {

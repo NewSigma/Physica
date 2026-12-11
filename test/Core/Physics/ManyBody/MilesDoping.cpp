@@ -6,7 +6,7 @@
  */
 #include "Physica/Core/Math/Random/Random.h"
 #include "Physica/Core/Physics/ManyBody/DQMC.h"
-#include "Physica/Core/Physics/ManyBody/ElasticDQMC.h"
+#include "Physica/Core/Physics/ManyBody/StaticDQMC.h"
 #include "Physica/Core/Physics/ManyBody/MilesDoping.h"
 #include "Test.h"
 
@@ -28,7 +28,7 @@ namespace {
         const T chemMu = RepelU * T(0.5) + T::random_uniform<RandomSource>() * T(2) - T(1);
         const SquareLattice<Dim> lattice({NumSiteX, NumSiteY}, 1);
         HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, chemMu, NumSplit);
-        auto dqmc = ElasticDQMC<T>(params);
+        auto dqmc = StaticDQMC<T>(params);
         auto dopant = MilesDoping<T>(T(1), NumSweep);
         const auto [mu, rho] = dopant.template solve<RandomSource>(T(1), chemMu, dqmc);
         expect<RandomSource>(abs(mu - RepelU * T(0.5)) < T(0.02));
@@ -55,7 +55,7 @@ namespace {
         const T target = T(0.6) + T::random_uniform<RandomSource>() * T(0.3);
         const SquareLattice<Dim> lattice({NumSiteX, NumSiteY}, 1);
         HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, chemMu, NumSplit);
-        auto dqmc = ElasticDQMC<T>(params);
+        auto dqmc = StaticDQMC<T>(params);
         auto dopant = MilesDoping<T>(T(1), NumSweep);
         const auto [mu, rho] = dopant.template solve<RandomSource>(target, chemMu, dqmc);
         expect<RandomSource>(mu.isFinite());

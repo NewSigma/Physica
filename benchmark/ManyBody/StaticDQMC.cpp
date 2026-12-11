@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 #include "Physica/Core/Math/Random/Random.h"
-#include "Physica/Core/Physics/ManyBody/ElasticDQMC.h"
+#include "Physica/Core/Physics/ManyBody/StaticDQMC.h"
 #include "Physica/Core/Physics/ManyBody/Model/SquareLattice.h"
 #include "Benchmark.h"
 
@@ -26,7 +26,7 @@ namespace {
 
         const SquareLattice<Dim> lattice({NumSiteX, NumSiteY}, 1);
         const HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, RepelU * T(0.5), NumSplit);
-        auto dqmc = ElasticDQMC<T>(params);
+        auto dqmc = StaticDQMC<T>(params);
         dqmc.step_random<RandomSource>();
         for (auto _ : state) {
             PHYSICA_BENCH(dqmc.step<RandomSource>(););
@@ -35,4 +35,4 @@ namespace {
     }
 }
 
-BENCHMARK(kernel)->Name("ElasticDQMC");
+BENCHMARK(kernel)->Name("StaticDQMC");
