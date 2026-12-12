@@ -7,6 +7,7 @@
 #pragma once
 
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/MatrixImpl/LValueMatrix.h"
+#include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/Givens.h"
 
 namespace Physica {
     /**
@@ -18,6 +19,9 @@ namespace Physica {
 
         static size_t activeWindowDownDiag(Matrix auto& mat, size_t upper);
         static size_t activeWindowUpDiag(Matrix auto& mat, size_t upper);
+
+        template<Matrix M, Matrix U>
+        static void triangulize2D(M& mat, size_t index, U& matrixU, bool computeMatrixU) noexcept;
     };
     /**
      * We should process columns whose index is less or equal than \param upper
@@ -55,5 +59,33 @@ namespace Physica {
             }
         }
         return lower;
+    }
+    /**
+     * Upper triangulize submatrix of \param mat, whose columns have index \param index and \param index + 1.
+     */
+    template<Matrix M, Matrix U>
+    void Deflatable::triangulize2D(M& mat, size_t index, U& matrixU, bool computeMatrixU) noexcept {
+        using T = typename std::remove_cvref_t<M>::ScalarType;
+        static_assert(!T::isComplex(), "[Error]: Complex matrix is not supported");
+        const size_t index_1 = index + 1;
+        const T p = T(0.5) * (mat[index, index] - mat[index_1, index_1]);
+        const T q = square(p) + mat[index, index_1] * mat[index_1, index];
+        // A pair of complex eigenvalues cannot be eliminated by a real rotation
+        if (q.isNegative())
+            return;
+
+        const T z = sqrt(q);
+        Vector2D<T> target;
+        target[0] = p + (p.isPositive() ? z : -z); // Select the root that ensure numerical stable
+        target[1] = mat[index_1, index];
+        auto givensVector = givens(target, 0, 1);
+        auto block1 = mat.rightCols(index);
+        applyGivens(givensVector, block1, index, index_1);
+        auto block2 = mat.topRows(index_1 + 1);
+        givensVector[1] = -givensVector[1];
+        applyGivens(block2, givensVector, index, index_1);
+        mat[index_1, index] = T(0);
+        if (computeMatrixU)
+            applyGivens(matrixU, givensVector, index, index_1);
     }
 }

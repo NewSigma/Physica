@@ -192,28 +192,9 @@ namespace Physica {
      */
     template<Scalar T, size_t Order>
     void Schur<T, Order>::splitOffTwoRows(size_t index) noexcept {
-        const size_t index_1 = index + 1;
         matrixT[index, index] += exshift;
-        matrixT[index_1, index_1] += exshift;
-
-        const T p = T(0.5) * (matrixT[index, index] - matrixT[index_1, index_1]);
-        const T q = square(p) + matrixT[index, index_1] * matrixT[index_1, index];
-        const bool haveTwoRealEigenvalues = !q.isNegative();
-        if (haveTwoRealEigenvalues) {
-            const T z = sqrt(q);
-            Vector2D<T> target;
-            target[0] = p + (p.isPositive() ? z : -z); // Select the root that ensure numerical stable
-            target[1] = matrixT[index_1, index];
-            auto givensVector = givens(target, 0, 1);
-            auto block1 = matrixT.rightCols(index);
-            applyGivens(givensVector, block1, index, index_1);
-            auto block2 = matrixT.topRows(index_1 + 1);
-            givensVector[1] = -givensVector[1];
-            applyGivens(block2, givensVector, index, index_1);
-            matrixT[index_1, index] = T(0);
-            if (computeMatrixU)
-                applyGivens(matrixU, givensVector, index, index_1);
-        }
+        matrixT[index + 1, index + 1] += exshift;
+        Deflatable::triangulize2D(matrixT, index, matrixU, computeMatrixU);
     }
     /**
      * Our return value is slightly different from [1]

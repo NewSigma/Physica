@@ -50,12 +50,26 @@ namespace {
 }
 
 int main() {
+    /* 2x2 is a separate branch */ {
+        using MatrixType = DenseMatrix<float64, MatrixMajor::Col, 2, 2>;
+        const MatrixType mat1{
+            {2, 1},
+            {1, 3},
+        };
+        eigenTest(mat1, 1E-15);
+
+        const MatrixType mat2{
+            {2, 0},
+            {0, 1},
+        };
+        eigenTest(mat2, 1E-15);
+    }
     {
         using MatrixType = DenseMatrix<float64, MatrixMajor::Col, 3, 3>;
         const MatrixType data{
-                {-0.590316, -2.195140, -2.374630},
-                {-1.250060, -0.297493,  1.403490},
-                { 0.517063, -0.956614, -0.920775}
+            {-0.590316, -2.195140, -2.374630},
+            {-1.250060, -0.297493,  1.403490},
+            { 0.517063, -0.956614, -0.920775},
         };
         const MatrixType mat = data + data.transpose();
         eigenTest(mat, 1E-14);

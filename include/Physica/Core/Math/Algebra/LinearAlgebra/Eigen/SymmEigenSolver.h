@@ -63,6 +63,7 @@ namespace Physica {
         /* Setters */
         void setNeedEigenvectors(bool needEigenvectors);
     private:
+        void compute2D(WorkingMatrix& working, Trv scale);
         void stepQR(WorkingMatrix& working, size_t lower, size_t sub_order);
         /* Static members */
         static bool defaultComp(T a, T b) noexcept;
@@ -105,7 +106,12 @@ namespace Physica {
         }
         // Referenced from eigen, to avoid under/overflow in householder.
         const Trv scale = factor.value().stripSignificand();
-        const WorkingMatrix normalized = source * reciprocal(scale);
+        WorkingMatrix normalized = source * reciprocal(scale);
+        if (source.getRow() == 2) {
+            compute2D(normalized, scale);
+            return;
+        }
+
         auto tridiagonal = Tridiagonalization<T, Order>(normalized);
         WorkingMatrix working = tridiagonal.getMatrixT();
         if (getNeedEigenvectors())
@@ -200,6 +206,15 @@ namespace Physica {
         this->needEigenvectors = needEigenvectors;
         if (needEigenvectors)
             eigenvectors.resize(eigenvalues.getLength(), eigenvalues.getLength());
+    }
+
+    template<Scalar T, size_t Order>
+    void SymmEigenSolver<T, Order>::compute2D(WorkingMatrix& working, Trv scale) {
+        if (getNeedEigenvectors())
+            eigenvectors.toIdentity();
+        Deflatable::triangulize2D(working, 0, eigenvectors, getNeedEigenvectors());
+        working[0, 1] = working[1, 0] = T(0);
+        eigenvalues = working.diag() * scale;
     }
     /**
      * Use wilkinson shift
