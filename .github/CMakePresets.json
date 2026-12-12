@@ -109,6 +109,7 @@
         "PHYSICA_HDF5": "ON",
         "PHYSICA_MKL": "ON",
         "PHYSICA_MPI": "ON",
+        "PHYSICA_OpenSHMEM": "ON",
         "PHYSICA_MIMALLOC": "ON",
         "PHYSICA_GUI": "ON"
       }

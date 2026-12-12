@@ -51,6 +51,8 @@ Checks: >
 #portability-simd-intrinsics,
 
 CheckOptions:
+  - key:             cppcoreguidelines-avoid-non-const-global-variables.AllowInternalLinkage
+    value:           1
   - key:             modernize-use-default-member-init.UseAssignment
     value:           1
   - key:             readability-redundant-member-init.IgnoreBaseInCopyConstructors

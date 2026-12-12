@@ -5,10 +5,11 @@
 add_subdirectory(Executor)
 add_subdirectory(Future)
 add_subdirectory(MPI)
+add_subdirectory(DistributedImpl)
 
 target_sources(PhysicaCore PRIVATE
     Task/Task.cpp
-    MPI.cpp
+    Distributed.cpp
     SubProcess.cpp
     ThreadPool.cpp
 )

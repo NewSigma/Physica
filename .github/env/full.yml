@@ -8,10 +8,11 @@ channels:
 dependencies:
   - libhwloc>=2.11.0
   - fftw=3.3.10=nompi_*
-  - openmpi=4.1.6
-  - hdf5=1.14.6=nompi_*
-  - mimalloc=3.2.8
-  - mkl-devel=2025.0.1
+  - openmpi>=4.1.6,<5
+  - ucx>=1.23.0
+  - "hdf5>=1.14.6,<2 nompi_*"
+  - mimalloc>=3.2.8
+  - mkl-devel>=2025.0.1
   - benchmark
   - qt6-main
   - qt6-charts

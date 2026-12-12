@@ -4,12 +4,12 @@
  * SPDX-FileCopyrightText: 2024-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
+#include "Physica/Core/Parallel/Distributed.h"
 #include <array>
 #include <format>
 #include <system_error>
 #include "SystemError.h"
 #include "Physica/Core/Exception/MPI.h"
-#include "Physica/Core/Parallel/MPI.h"
 #include <mpi.h>
 
 using namespace Physica;
@@ -34,7 +34,7 @@ std::string Impl::message(int err) const {
     std::array<char, MPI_MAX_ERROR_STRING> buffer{};
     int resultlen{};
     MPI_Error_string(err, buffer.data(), &resultlen);
-    return std::format("Rank {}: {}", MPI::getRank(), buffer.data());
+    return std::format("Rank {}: {}", Distributed::getRank(), buffer.data());
 }
 
 void Physica::check_mpi(int err) {

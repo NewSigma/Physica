@@ -62,7 +62,7 @@ endif()
 
 if(PHYSICA_MPI)
     # Ubuntu 24.04 builds OpenMPI with CXX support. Drop it to avoid ambiguous name.
-    target_compile_definitions(PhysicaCore PUBLIC PHYSICA_MPI OMPI_SKIP_MPICXX)
+    target_compile_definitions(PhysicaCore PUBLIC PHYSICA_MPI OMPI_SKIP_MPICXX MPICH_SKIP_MPICXX)
     target_link_libraries(PhysicaCore PUBLIC MPI::MPI_CXX)
 endif()
 

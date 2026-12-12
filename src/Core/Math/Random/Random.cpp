@@ -9,7 +9,7 @@
 #include "Physica/Core/Math/Random/Random.h"
 #include "Physica/Core/Math/Random/RandomSeed.h"
 #include "Physica/Core/Parallel/ThreadPool.h"
-#include "Physica/Core/Parallel/MPI.h"
+#include "Physica/Core/Parallel/Distributed.h"
 #include "Physica/Core/Utils/Cycler.h"
 
 using namespace Physica;
@@ -44,14 +44,16 @@ void RandomState::reseed(uint64_t seed_, RandomOption option) {
             seed_ = Cycler::now();
     }
 
-    if constexpr (HasMPI())
-        std::ignore = MPI::getInstance();
+    if constexpr (HasMPI() || HasOpenSHMEM())
+        std::ignore = Distributed::getInstance();
 
     seed = seed_;
-    seq = SeedSequence<4>({static_cast<uint32_t>(seed),
-                           static_cast<uint32_t>(seed >> 32UL),
-                           static_cast<uint32_t>(ThreadPool::getThreadID()),
-                           static_cast<uint32_t>(MPI::getRank()),});
+    seq = SeedSequence<4>({
+        static_cast<uint32_t>(seed),
+        static_cast<uint32_t>(seed >> 32UL),
+        static_cast<uint32_t>(ThreadPool::getThreadID()),
+        static_cast<uint32_t>(Distributed::getRank()),
+    });
 
     if constexpr (HasMKL()) {
         int id_mkl = rngID_MKL(option);

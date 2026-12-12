@@ -6,7 +6,7 @@
  */
 #include <print>
 #include "Physica/Core/Scalar/Real.h"
-#include "Physica/Core/Parallel/MPI.h"
+#include "Physica/Core/Parallel/DistributedImpl/MPI.h"
 
 using namespace Physica;
 

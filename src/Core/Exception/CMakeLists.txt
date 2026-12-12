@@ -15,3 +15,7 @@ endif()
 if (${PHYSICA_MPI})
     target_sources(PhysicaCore PRIVATE MPI.cpp)
 endif()
+
+if (${PHYSICA_OpenSHMEM})
+    target_sources(PhysicaCore PRIVATE SHMEMException.cpp)
+endif()
