@@ -15,6 +15,9 @@
 #ifdef PHYSICA_MPI
     #include <mpi.h>
 #endif
+#ifdef PHYSICA_OpenSHMEM
+    #include <shmem.h>
+#endif
 #ifdef PHYSICA_CUDA
     #include "Physica/Core/Exception/CUDA/CUDA.cuh"
 #endif
@@ -55,6 +58,17 @@ std::string Physica::version() {
         int len{};
         MPI_Get_library_version(buf.data(), &len);
         std::format_to(std::ostreambuf_iterator<char>(os), "MPI: {}\n", buf.data());
+    }();
+#endif
+
+#ifdef PHYSICA_OpenSHMEM
+    [&]() {
+        int major{};
+        int minor{};
+        shmem_info_get_version(&major, &minor);
+        std::array<char, SHMEM_MAX_NAME_LEN> buf{};
+        shmem_info_get_name(buf.data());
+        std::format_to(std::ostreambuf_iterator<char>(os), "OpenSHMEM: {} (spec {}.{})\n", buf.data(), major, minor);
     }();
 #endif
 

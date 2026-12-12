@@ -136,6 +136,14 @@ namespace Physica {
     #endif
     }
 
+    [[maybe_unused]] consteval static bool HasOpenSHMEM() noexcept {
+    #ifdef PHYSICA_OpenSHMEM
+        return true;
+    #else
+        return false;
+    #endif
+    }
+
     [[maybe_unused]] consteval static bool HasCUDA() noexcept {
     #ifdef PHYSICA_CUDA
         return true;

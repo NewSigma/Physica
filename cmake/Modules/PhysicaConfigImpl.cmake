@@ -42,6 +42,10 @@ if(PHYSICA_MPI)
     find_package(MPI REQUIRED)
 endif()
 
+if(PHYSICA_OpenSHMEM)
+    find_package(OpenSHMEM REQUIRED)
+endif()
+
 if (PHYSICA_HDF5)
     find_package(HDF5 REQUIRED COMPONENTS C)
 endif()

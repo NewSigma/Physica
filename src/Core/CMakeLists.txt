@@ -66,6 +66,11 @@ if(PHYSICA_MPI)
     target_link_libraries(PhysicaCore PUBLIC MPI::MPI_CXX)
 endif()
 
+if(PHYSICA_OpenSHMEM)
+    target_compile_definitions(PhysicaCore PUBLIC PHYSICA_OpenSHMEM)
+    target_link_libraries(PhysicaCore PUBLIC OpenSHMEM::shmem)
+endif()
+
 if(PHYSICA_MIMALLOC)
     target_compile_definitions(PhysicaCore PUBLIC PHYSICA_MIMALLOC)
     target_link_libraries(PhysicaCore PUBLIC mimalloc)
