@@ -66,13 +66,13 @@ namespace {
         StaticDQMC<T> dqmc(params);
         dqmc.step_random<RandomSource>();
 
-        const T shift = Beta * (chemMu - RepelU * T(0.5));
-        const auto& field = dqmc.getAuxField().diag();
+        const T betaMu = Beta * (chemMu - RepelU * T(0.5));
+        const auto& field = dqmc.getAuxField();
         for (int spin : {0, 1}) {
             const T sign = spin == 0 ? T(1) : T(-1);
             const auto& green = dqmc.getGreens()[spin];
             for (int i = 0; i < NumSite; ++i) {
-                const T expected = T(0.5) + tanh((field[i] * sign - shift) * T(0.5)) * T(0.5);
+                const T expected = T(0.5) + tanh((field[i] * sign - betaMu) * T(0.5)) * T(0.5);
                 for (int j = 0; j < NumSite; ++j)
                     expect<RandomSource>(scalarNear(green[i, j], i == j ? expected : T(0), 1E-12));
             }
