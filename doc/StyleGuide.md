@@ -71,6 +71,22 @@ template<std::same_as<bool> X>
 void bad(X x) { ... }
 ```
 
+### Physics and Mathematics
+
+Physical and mathematical quantities are written as the quantity name followed by the symbol it carries in the referenced literature:
+
+``` C++
+T temperatureT;                          // T
+T prevE, curE;                           // E
+Tr repelU;                               // U
+T couplingJ1, couplingJ2;                // J_1, J_2
+MatrixND<T> hamiltonH;                   // H
+T omegaW;                                // omega
+Trv potentialV(const Vector auto& pos);  // V
+```
+
+When the plain name is unambiguous, the symbol may be dropped, e.g. `energy`, `force` and `momentum`.
+
 ## Formatting
 
 ### Function Calls

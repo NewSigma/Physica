@@ -25,6 +25,7 @@ namespace Physica {
     private:
         HubbardParams<Tr> params;
         device_obj<ActionMatrix<T>> action;
+        MatsubaraTail<Tr> corrector;
         Solver solver;
         device_obj<MatrixND<T>> forceBuffer;
         HamiltonMC<Tr> hmc;
@@ -32,6 +33,7 @@ namespace Physica {
 
         Array<device_obj<MatrixND<Tr>>, 2> greensD;
         Array<MatrixND<Tr>, 2> greensH;
+        MatrixND<T> auxH;
         Trv lnWeight = Trv::nan();
         Trv sign = 1;
     public:
@@ -93,10 +95,12 @@ namespace Physica {
     device_obj<FreqDQMC<T>>::device_obj(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson)
             : params(std::move(params_))
             , action(params, host_obj::calcFreqCutoff(params.getBeta(), freqDensity), maxBoson)
+            , corrector(params, this->action.getNumFreq(), this->action.getMaxBoson())
             , solver(selectSolver(action))
             , hmc(host_obj::makeDefaultMass(getAuxField()))
             , greensD(2, params.getNumSite())
-            , greensH(2, params.getNumSite()) {
+            , greensH(2, params.getNumSite())
+            , auxH(maxBoson, params.getNumSite()) {
         forceBuffer.resize(getAuxField());
     }
 
@@ -218,6 +222,10 @@ namespace Physica {
             force.row(0) *= Trv(0.5);
         }
         force += forceBuffer.toHost();
+
+        auxH.read(pos);
+        for (int spin = 0; spin < 2; ++spin)
+            force += corrector.calcForce(auxH, spin);
         result.read(force);
     }
 
@@ -252,7 +260,8 @@ namespace Physica {
     void device_obj<FreqDQMC<T>>::updateLU(const Vector auto& pos) {
         if (pos != luPos) {
             const auto [lnAbsDet, sgnDet] = std::visit([this](auto& s) { return s.compute(action); }, solver);
-            lnWeight = Trv(lnAbsDet);
+            auxH.read(pos);
+            lnWeight = Trv(lnAbsDet) + corrector.calcLnDet(auxH, 0) + corrector.calcLnDet(auxH, 1);
             sign = Trv(sgnDet.real());
             luPos = pos;
         }
@@ -275,8 +284,6 @@ namespace Physica {
                 if (row >= unsigned(green.getRow()))
                     return;
                 Tr elem = sector_[size_t(col) * size_t(numSite) + row].real();
-                if (row == col)
-                    elem += Tr(0.5);
 
                 green[row, col] = elem;
             };
@@ -284,6 +291,10 @@ namespace Physica {
             greensD[spin].toHostAsync(greensH[spin]);
         }
         CUDAExecutor::wait();
+
+        auxH.read(luPos);
+        for (int spin : {0, 1})
+            greensH[spin] += corrector.calcGreen(auxH, spin);
     }
 
     template<Scalar T>

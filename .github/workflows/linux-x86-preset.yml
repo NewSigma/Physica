@@ -131,6 +131,9 @@ jobs:
     - name: Test
       if: ${{ inputs.test }}
       working-directory: ${{ env.PHYSICA_SRC }}/build/${{ inputs.preset }}/test
+      env:
+        UCX_TLS: sm,self
+        OMPI_MCA_spml: ucx
       run: ctest --parallel --output-on-failure .
 
     - name: Check headers

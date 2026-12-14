@@ -21,7 +21,5 @@ SPDX-License-Identifier: MPL-2.0
 1. `find /` and any other full-disk or large-scale scanning commands must not be used:
     - The location should preferably be obtained from build system caches, package managers, IDE configurations, environment variables, etc.
     - Only when all of the above have failed and the target directory is already known may a scope-limited search be performed within a specific directory.
-2. The git index (staging area) belongs to the user and must not be modified:
-    - Never stage, unstage or otherwise write the index, whether it is empty or not, including but not limited to: `git add` (in any form, e.g. `-A`, `-u`, `-p`, `-N`), `git rm`, `git mv`, `git reset`, `git restore --staged`, `git update-index`, `git stash`, `git commit -a` and `git apply --index`/`--cached`.
-    - Do not run `git commit`, `git push`, `git merge`, `git rebase` or `git cherry-pick` unless asked to; when asked to, operate on the index as it stands and stage nothing first.
-    - Edits go to the working tree only. When a file needs to be staged, name it and let the user run `git add` themselves.
+2. The git index (staging area) belongs to the user and must not be modified without explicit permission:
+    - Do not stage, unstage or otherwise write the index, whether it is empty or not, including but not limited to: `git add` (in any form, e.g. `-A`, `-u`, `-p`, `-N`), `git rm`, `git mv`, `git reset`, `git restore --staged`, `git update-index`, `git stash`, `git commit -a` and `git apply --index`/`--cached`.

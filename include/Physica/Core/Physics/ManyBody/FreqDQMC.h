@@ -10,6 +10,7 @@
 #include "DQMCImpl/ActionMatrix.h"
 #include "DQMCImpl/BandedSolver.h"
 #include "DQMCImpl/FullSolver.h"
+#include "DQMCImpl/MatsubaraTail.h"
 #include "DQMCImpl/ImagKinetic.h"
 #include <variant>
 
@@ -25,6 +26,7 @@ namespace Physica {
         using Solver = std::variant<BandedSolver<T>, FullSolver<T>>;
     private:
         ActionMatrix<T> action;
+        MatsubaraTail<Tr> corrector;
         Solver solver;
         HamiltonMC<Tr> hmc;
         VectorND<Tr> luPos;
@@ -95,6 +97,7 @@ namespace Physica {
     template<Scalar T>
     FreqDQMC<T>::FreqDQMC(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson)
             : action(makeAction(std::move(params_), freqDensity, maxBoson))
+            , corrector(action.getParams(), action.getNumFreq(), action.getMaxBoson())
             , solver(selectSolver(action))
             , hmc(makeDefaultMass(getAuxField()))
             , greens(2, getNumSite()) {}
@@ -212,8 +215,8 @@ namespace Physica {
         }
         task.wait();
 
-        for (auto& spinF : spinFs)
-            force += spinF;
+        for (int spin = 0; spin < 2; ++spin)
+            force += spinFs[spin] + corrector.calcForce(getAuxField(), spin);
         result.read(force);
     }
 
@@ -248,7 +251,9 @@ namespace Physica {
     void FreqDQMC<T>::updateLU(const Vector auto& pos) {
         if (pos != luPos) {
             const auto [lnAbsDet, sgnDet] = std::visit([this](auto& s) { return s.template compute<P>(action); }, solver);
-            lnWeight = Trv(lnAbsDet);
+            lnWeight = Trv(lnAbsDet)
+                     + corrector.calcLnDet(getAuxField(), 0)
+                     + corrector.calcLnDet(getAuxField(), 1);
             sign = Trv(sgnDet.real());
             luPos = pos;
         }
@@ -257,11 +262,13 @@ namespace Physica {
     template<Scalar T>
     template<ExecutePolicy P>
     auto FreqDQMC<T>::calcGreen() {
+        for (int spin = 0; spin < 2; ++spin)
+            greens[spin] = corrector.calcGreen(getAuxField(), spin);
+
         return parallel_for<P>([this](size_t spin) {
             std::visit([this, spin](auto& s) {
-                greens[spin] = s.calcFreqSector(int(spin)).reals();
+                greens[spin] += s.calcFreqSector(int(spin)).reals();
             }, solver);
-            greens[spin].diag() += Trv(0.5);
         }, 2);
     }
 
