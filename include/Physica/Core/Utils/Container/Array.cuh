@@ -309,7 +309,7 @@ namespace Physica {
         if constexpr (Align == Dynamic)
             return self.d_data;
         else
-            return std::assume_aligned<Align, value_type>(self.d_data);
+            return Physica::assume_aligned<Align, value_type>(self.d_data);
     }
 
     template<class T, class Allocator>

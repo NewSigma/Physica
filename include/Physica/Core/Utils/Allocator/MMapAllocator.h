@@ -52,7 +52,7 @@ namespace Physica {
         file.reserve(size);
         void* p = mmap(nullptr, size, Prot, Flag, file.getFd(), 0);
         check_syscall(p == MAP_FAILED);
-        return reinterpret_cast<T*>(p);
+        return static_cast<T*>(p);
     }
 
     template<class T, size_t Align>

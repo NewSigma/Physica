@@ -28,8 +28,8 @@ namespace Physica {
         using This = HostAllocator<T, Alignment>;
     public:
         using value_type = T;
-        constexpr static bool OverAlign = Alignment > alignof(std::max_align_t);
         constexpr static size_t Align = Alignment;
+        constexpr static bool OverAlign = Alignment > alignof(std::max_align_t);
         constexpr static bool isPageLocked = false;
         template<class U>
         struct rebind {
@@ -63,7 +63,7 @@ namespace Physica {
             else
                 p = BuiltinNewDelete<>::operator new(size);
             assert(p != nullptr); // null return value is rare in reality
-            return reinterpret_cast<T*>(p);
+            return static_cast<T*>(p);
         }
     }
 
@@ -94,7 +94,7 @@ namespace Physica {
                     std::construct_at(new_p + i, std::move(p[i]));
             }
             else {
-                memcpy((void*)new_p, p, std::min(new_size, old_size) * sizeof(T));
+                memcpy((void*)new_p, p, std::min(new_size, old_size) * sizeof(T)); // No need for ckd_mul; allocate() will handle it
             }
             deallocate(p, old_size);
             return new_p;

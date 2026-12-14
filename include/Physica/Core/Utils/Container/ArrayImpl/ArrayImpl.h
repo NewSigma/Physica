@@ -331,7 +331,7 @@ namespace Physica {
             return self.arr;
         }
         else
-            return std::assume_aligned<Align, T>(self.arr);
+            return Physica::assume_aligned<Align, T>(self.arr);
     }
 
     template<class T, class Allocator>

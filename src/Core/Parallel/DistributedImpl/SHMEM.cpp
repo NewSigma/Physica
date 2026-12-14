@@ -4,6 +4,8 @@
  * SPDX-FileCopyrightText: 2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
+#include <bit>
+#include <cassert>
 #include <stdexcept>
 #include <shmem.h>
 #include "Physica/Core/Parallel/DistributedImpl/SHMEM.h"
@@ -44,5 +46,19 @@ namespace Physica::SHMEM {
 
     int getNumPE() noexcept {
         return shmem_n_pes();
+    }
+
+    void* allocate(size_t bytes) noexcept {
+        return shmem_malloc(bytes);
+    }
+
+    void* allocate(size_t bytes, size_t alignment) noexcept {
+        assert(std::has_single_bit(alignment) && "[Error]: Alignment must be a power of two");
+        return shmem_align(alignment, bytes);
+    }
+
+    void deallocate(void* p) noexcept {
+        if (p != nullptr)
+            shmem_free(p);
     }
 }

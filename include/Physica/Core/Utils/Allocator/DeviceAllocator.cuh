@@ -69,7 +69,7 @@ namespace Physica {
                 check(cudaMalloc(&p, size));
         }
         assert(p != nullptr && "[Error]: Expect exception instead of nullptr");
-        return reinterpret_cast<pointer>(p);
+        return static_cast<pointer>(p);
     }
 
     template<class T>

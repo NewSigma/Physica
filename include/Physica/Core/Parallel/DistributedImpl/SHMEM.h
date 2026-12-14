@@ -6,8 +6,13 @@
  */
 #pragma once
 
+#include <cstddef>
 #include "Physica/Macro.h"
 
 namespace Physica::SHMEM {
     [[nodiscard]] PHYSICA_API bool initialized() noexcept;
+
+    [[nodiscard]] PHYSICA_API void* allocate(size_t bytes) noexcept;
+    [[nodiscard]] PHYSICA_API void* allocate(size_t bytes, size_t alignment) noexcept;
+    PHYSICA_API void deallocate(void* p) noexcept;
 }

@@ -6,6 +6,8 @@
  */
 #pragma once
 
+#include "Physica/Core/Parallel/DistributedImpl/SHMEM.h"
+
 namespace Physica::SHMEM {
     void init();
     void finalize() noexcept;
