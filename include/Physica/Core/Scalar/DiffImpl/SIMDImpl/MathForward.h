@@ -34,7 +34,7 @@ namespace Physica {
     template<Packet T>
     [[nodiscard]] T abs(const T& x) noexcept requires(ForwardDiff<T>) {
         using Grad = T::GradType;
-        return T(abs(x.value()), Grad::select(x.value().isPositive(), x.grad(), -x.grad()));
+        return T(abs(x.value()), Grad(unit(x.value())) * x.grad());
     }
 
     template<Packet T>
@@ -53,7 +53,7 @@ namespace Physica {
     template<Packet T>
     [[nodiscard]] T relu(const T& x) noexcept requires(ForwardDiff<T>) {
         using Grad = T::GradType;
-        return T(relu(x.value()), Grad::select(x.value().isPositive(), x.grad(), Grad(0)));
+        return T(relu(x.value()), Grad(relu(unit(x.value()))) * x.grad());
     }
 
     template<Packet T>
@@ -94,9 +94,10 @@ namespace Physica {
     }
 
     template<Packet T, Scalar U>
-    [[nodiscard]] T pow(const T& x, const U& n) noexcept requires(ForwardDiff<T>) {
+    [[nodiscard]] T pow(const T& x, const U& a) noexcept requires(ForwardDiff<T>) {
         using Grad = T::GradType;
-        return T(pow(x.value(), n), x.grad() * Grad(n) * pow(x.value(), Grad(n) - 1));
+        const Grad temp(a);
+        return T(pow(x.value(), temp), x.grad() * temp * pow(x.value(), temp - Grad(1)));
     }
 
     template<Packet T1, Packet T2>

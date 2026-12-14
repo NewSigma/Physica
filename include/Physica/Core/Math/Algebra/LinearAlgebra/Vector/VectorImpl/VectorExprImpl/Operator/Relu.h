@@ -65,7 +65,7 @@ namespace Physica {
         const auto& g = grad.values();
         for (size_t i = 0; i < Base::getLength(); ++i) {
             auto v = getExpr().calc(i);
-            v.reverse(v.isPositive() ? g.calc(i) : Tv(0));
+            v.reverse(relu(unit(v.value())) * g.calc(i));
         }
     }
 

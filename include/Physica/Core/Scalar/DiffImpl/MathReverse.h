@@ -13,16 +13,14 @@ namespace Physica {
     [[nodiscard]] CoDiff<T> abs(T&& x) noexcept requires(ReverseDiff<T>) {
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
         auto& y = co_yield abs(x_.value());
-        auto& g = y.grad();
-        x_.reverse(x_.isPositive() ? g : -g);
+        x_.reverse(y.grad(), unit(x_.value()));
     }
 
     template<Scalar T>
     [[nodiscard]] CoDiff<T> relu(T&& x) noexcept requires(ReverseDiff<T>) {
-        using Tv = std::remove_reference_t<T>::ValueType;
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
         auto& y = co_yield relu(x_.value());
-        x_.reverse(x_.isPositive() ? y.grad() : Tv(0));
+        x_.reverse(y.grad(), relu(unit(x_.value())));
     }
 
     template<Scalar T>
@@ -59,7 +57,7 @@ namespace Physica {
 
     template<Scalar T>
     [[nodiscard]] CoDiff<T> ln(T&& x) noexcept requires(ReverseDiff<T>) {
-        if constexpr (!T::isComplex())
+        if constexpr (!std::remove_cvref_t<T>::isComplex())
             assert(x.isPositive() && "[Error]: Invalid param");
 
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
@@ -68,7 +66,7 @@ namespace Physica {
     }
 
     template<Scalar T>
-    [[nodiscard]] auto ln1p(T&& x) noexcept requires(ReverseDiff<T>) {
+    [[nodiscard]] CoDiff<T> ln1p(T&& x) noexcept requires(ReverseDiff<T>) {
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
         auto& y = co_yield ln1p(x_.value());
         x_.reverse(y.grad() / (x_.value() + 1.0));

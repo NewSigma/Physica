@@ -26,7 +26,7 @@ namespace Physica {
         using Grad = std::remove_cvref_t<T>::GradType;
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
         auto& y = co_yield abs(x_.value());
-        x_.reverse(Grad::select(x_.value().isPositive(), y.grad(), -y.grad()));
+        x_.reverse(Grad(unit(x_.value())), y.grad());
     }
 
     template<Packet T>
@@ -45,10 +45,42 @@ namespace Physica {
     }
 
     template<Packet T>
+    [[nodiscard]] CoDiff<T> relu(T&& x) noexcept requires(ReverseDiff<T>) {
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield relu(x_.value());
+        x_.reverse(relu(unit(x_.value())), y.grad());
+    }
+
+    template<Packet T>
+    [[nodiscard]] CoDiff<T> sqrt(T&& x) noexcept requires(ReverseDiff<T>) {
+        using Tv = std::remove_cvref_t<T>::ValueType::ScalarType;
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield sqrt(x_.value());
+        x_.reverse(reciprocal(y.value()) * Tv(0.5), y.grad());
+    }
+
+    template<Packet T>
+    [[nodiscard]] CoDiff<T> cbrt(T&& x) noexcept requires(ReverseDiff<T>) {
+        using Tv = std::remove_cvref_t<T>::ValueType::ScalarType;
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield cbrt(x_.value());
+        const auto x2_3 = y.value() / x_.value();
+        x_.reverse(x2_3 * Tv(1.0 / 3), y.grad());
+    }
+
+    template<Packet T>
     [[nodiscard]] CoDiff<T> ln(T&& x) noexcept requires(ReverseDiff<T>) {
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
         auto& y = co_yield ln(x_.value());
         x_.reverse(y.grad() / x_.value());
+    }
+
+    template<Packet T>
+    [[nodiscard]] CoDiff<T> ln1p(T&& x) noexcept requires(ReverseDiff<T>) {
+        using Tv = std::remove_cvref_t<T>::ValueType::ScalarType;
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield ln1p(x_.value());
+        x_.reverse(y.grad() / (x_.value() + Tv(1)));
     }
 
     template<Packet T>
@@ -63,6 +95,67 @@ namespace Physica {
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
         auto& y = co_yield expm1(x_.value());
         x_.reverse(exp(x_.value()), y.grad());
+    }
+
+    template<Packet T, Scalar U>
+    [[nodiscard]] CoDiff<T> pow(T&& x, U&& a) noexcept requires(ReverseDiff<T> && !Diffable<U>) {
+        using Tv = std::remove_cvref_t<T>::ValueType;
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        decltype(auto) a_ = decay_rvalue(std::forward<U>(a));
+        const Tv temp(a_);
+        auto& y = co_yield pow(x_.value(), temp);
+        x_.reverse(y.value() * temp / x_.value(), y.grad());
+    }
+
+    template<Packet T, Packet U>
+    [[nodiscard]] CoDiff<T> pow(T&& x, U&& n) noexcept requires(ReverseDiff<T> && ReverseDiff<U>) {
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        decltype(auto) n_ = decay_rvalue(std::forward<U>(n));
+        auto& y = co_yield pow(x_.value(), n_.value());
+        const auto& g = y.grad();
+        x_.reverse(y.value() * n_.value() / x_.value(), g);
+        n_.reverse(y.value() * ln(x_.value()), g);
+    }
+
+    template<Packet T>
+    [[nodiscard]] CoDiff<T> cos(T&& x) noexcept requires(ReverseDiff<T>) {
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield cos(x_.value());
+        x_.reverse(-sin(x_.value()), y.grad());
+    }
+
+    template<Packet T>
+    [[nodiscard]] CoDiff<T> sin(T&& x) noexcept requires(ReverseDiff<T>) {
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield sin(x_.value());
+        x_.reverse(cos(x_.value()), y.grad());
+    }
+
+    template<Packet T, Packet U>
+    [[nodiscard]] CoDiff<void> sincos(T&& x, U&& sin_result, U&& cos_result) noexcept requires(ReverseDiff<T> && ReverseDiff<U>) {
+        using U1 = std::remove_cvref_t<U>;
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        const auto [s, c] = sincos(x_.value());
+        decltype(auto) sin_ = decay_rvalue(std::forward<U>(sin_result));
+        decltype(auto) cos_ = decay_rvalue(std::forward<U>(cos_result));
+        sin_ = U1(s);
+        cos_ = U1(c);
+        co_await suspend_always{};
+        x_.reverse(fma(c, sin_.grad(), -s * cos_.grad()));
+    }
+
+    template<Packet T>
+    [[nodiscard]] CoDiff<T> tan(T&& x) noexcept requires(ReverseDiff<T>) {
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield tan(x_.value());
+        x_.reverse(square(sec(x_.value())), y.grad());
+    }
+
+    template<Packet T>
+    [[nodiscard]] CoDiff<T> sec(T&& x) noexcept requires(ReverseDiff<T>) {
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield sec(x_.value());
+        x_.reverse(sec(x_.value()) * tan(x_.value()), y.grad());
     }
 
     template<Packet T>
@@ -122,5 +215,12 @@ namespace Physica {
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
         auto& y = co_yield sigmoid(x_.value());
         x_.reverse(y.value() - square(y.value()), y.grad());
+    }
+
+    template<Packet T>
+    [[nodiscard]] CoDiff<T> softplus(T&& x) noexcept requires(ReverseDiff<T>) {
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield softplus(x_.value());
+        x_.reverse(sigmoid(x_.value()), y.grad());
     }
 }

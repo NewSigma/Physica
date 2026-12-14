@@ -14,7 +14,7 @@ using T = float64;
 using RandomSource = Random<>;
 
 namespace {
-    void testForwardFunc() {
+    void forwardFunc() {
         {
             using dfloat = Diff<T, DiffMode::Forward, 1>;
             auto func = [](dfloat x, dfloat y) -> dfloat {
@@ -34,7 +34,7 @@ namespace {
         }
     }
 
-    void testForwardMath() {
+    void forwardMath() {
         {
             using dfloat = Diff<T, DiffMode::Forward, 2>;
             auto sign = unit(dfloat(T(-3), T(7)));
@@ -100,7 +100,7 @@ namespace {
         }
     }
 
-    void testForwardMixedFMA() {
+    void forwardMixedFMA() {
         using dfloat1 = Diff<T, DiffMode::Forward, 1>;
         using dfloat2 = Diff<T, DiffMode::Forward, 2>;
         const T x = 3;
@@ -135,7 +135,7 @@ namespace {
         }
     }
 
-    void testForwardSIMD() {
+    void forwardSIMD() {
         Vector4D<T> value{1.5, -1.5, 0, 2};
         Vector4D<T> grad1{1, 1, 1, 0};
         Vector4D<T> grad2{0, 0, 0, 0};
@@ -191,7 +191,7 @@ namespace {
             expect(scalarNear(expm1(p), r, 1E-15));
     }
 
-    void testReverse() {
+    void reverse() {
         using dfloat = Diff<float64, DiffMode::Reverse>;
         auto x = dfloat(2);
         /* Simple */ {
@@ -301,7 +301,7 @@ namespace {
         }
     }
 
-    void testCompare() noexcept {
+    void compare() noexcept {
         using dfloat = Diff<float32, DiffMode::Forward>;
         auto xv = float32::random_uniform<RandomSource>();
         auto yv = float32::random_uniform<RandomSource>();
@@ -309,20 +309,38 @@ namespace {
         auto y = dfloat(yv, float32::random_uniform<RandomSource>());
         expect<RandomSource>((x <=> y) == (xv <=> yv));
     }
+
+    void discontinuous() {
+        // Test that forward-reverse give consistent grads on discontinuous points
+        using dfloatF = Diff<T, DiffMode::Forward, 1>;
+        using dfloatR = Diff<T, DiffMode::Reverse, 1>;
+        const auto check = [](auto func, T x) {
+            const T forward = func(dfloatF(x, T(1))).grad();
+            dfloatR reverse_in(x);
+            {
+                auto y = func(reverse_in);
+                y.reverse();
+            }
+            expect(forward == reverse_in.grad());
+        };
+        check([](const auto& v) { return abs(v); }, T(0));
+        check([](const auto& v) { return relu(v); }, T(0));
+    }
 }
 
 static_assert(std::formattable<Diff<float64, DiffMode::Forward>, char>);
 static_assert(std::formattable<DiffCoro<Diff<float64, DiffMode::Reverse>>, char>);
 
 int main() {
-    testForwardFunc();
-    testForwardMath();
+    forwardFunc();
+    forwardMath();
     squaredNorm();
-    testForwardMixedFMA();
-    testForwardSIMD();
-    testReverse();
+    forwardMixedFMA();
+    forwardSIMD();
+    reverse();
     swap_reverse();
     forwardReverseDiv();
-    testCompare();
+    compare();
+    discontinuous();
     return 0;
 }

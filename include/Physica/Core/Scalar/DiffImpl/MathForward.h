@@ -34,14 +34,13 @@ namespace Physica {
     template<Scalar T>
     [[nodiscard]] __host__ __device__ auto abs(const T& x) noexcept requires(ForwardDiff<T>) {
         using ResultType = T::ScalarType;
-        return ResultType(abs(x.value()), x.value().isPositive() ? x.grad() : -x.grad());
+        return ResultType(abs(x.value()), unit(x.value()) * x.grad());
     }
 
     template<Scalar T>
     [[nodiscard]] __host__ __device__ auto relu(const T& x) noexcept requires(ForwardDiff<T>) {
         using ResultType = T::ScalarType;
-        using GradType = T::GradType;
-        return ResultType(relu(x.value()), x.value().isPositive() ? x.grad() : GradType(0));
+        return ResultType(relu(x.value()), relu(unit(x.value())) * x.grad());
     }
 
     template<Scalar T>
