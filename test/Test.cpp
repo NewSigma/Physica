@@ -12,7 +12,7 @@
     #include <mpi.h>
     #include "Physica/Core/Parallel/DistributedImpl/MPI.h"
 #endif
-#ifdef PHYSICA_OpenSHMEM
+#ifdef PHYSICA_SHMEM
     #include <shmem.h>
     #include "Physica/Core/Parallel/DistributedImpl/SHMEM.h"
 #endif
@@ -44,7 +44,7 @@ namespace {
     #ifdef PHYSICA_MPI
         if (MPI::initialized() && Distributed::getRank() > 1)
             MPI_Abort(MPI_Comm(MPI::World), EXIT_FAILURE);
-    #elifdef PHYSICA_OpenSHMEM
+    #elifdef PHYSICA_SHMEM
         if (SHMEM::initialized())
             shmem_global_exit(EXIT_FAILURE);
     #endif

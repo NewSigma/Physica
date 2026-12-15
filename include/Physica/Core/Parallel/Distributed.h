@@ -10,7 +10,7 @@
 
 namespace Physica {
     /**
-     * Global resource for MPI and OpenSHMEM
+     * Global resource for MPI and SHMEM
      */
     class PHYSICA_API Distributed final {
     public:

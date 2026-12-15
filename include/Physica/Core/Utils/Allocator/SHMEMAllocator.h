@@ -18,7 +18,7 @@ namespace Physica {
     template<class T, size_t Alignment = Dynamic>
     class SHMEMAllocator {
         using This = SHMEMAllocator<T, Alignment>;
-        static_assert(HasOpenSHMEM(), "[Error]: Cannot use SHMEMAllocator if SHMEM is not enabled");
+        static_assert(HasSHMEM(), "[Error]: Cannot use SHMEMAllocator if SHMEM is not enabled");
     public:
         using value_type = T;
         constexpr static size_t Align = Alignment;

@@ -44,7 +44,7 @@ void RandomState::reseed(uint64_t seed_, RandomOption option) {
             seed_ = Cycler::now();
     }
 
-    if constexpr (HasMPI() || HasOpenSHMEM())
+    if constexpr (HasMPI() || HasSHMEM())
         std::ignore = Distributed::getInstance();
 
     seed = seed_;

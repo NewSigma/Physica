@@ -16,7 +16,7 @@ using namespace Physica;
 int main() {
     check_allocator<HostAllocator<int>>();
     check_allocator<HostAllocator<int, 64>>();
-#ifdef PHYSICA_OpenSHMEM
+#ifdef PHYSICA_SHMEM
     check_allocator<SHMEMAllocator<int>>();
     check_allocator<SHMEMAllocator<int, 64>>();
 #endif

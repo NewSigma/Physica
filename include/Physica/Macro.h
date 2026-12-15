@@ -136,8 +136,8 @@ namespace Physica {
     #endif
     }
 
-    [[maybe_unused]] consteval static bool HasOpenSHMEM() noexcept {
-    #ifdef PHYSICA_OpenSHMEM
+    [[maybe_unused]] consteval static bool HasSHMEM() noexcept {
+    #ifdef PHYSICA_SHMEM
         return true;
     #else
         return false;
