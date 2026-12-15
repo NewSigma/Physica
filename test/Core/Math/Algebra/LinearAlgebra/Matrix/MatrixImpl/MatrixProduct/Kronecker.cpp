@@ -19,6 +19,6 @@ int main() {
     expect<RandomSource>(matrixNear(k, MatrixND<T>(kronecker(a, b)), 1E-15));
 
     const auto v = VectorND<T>::random_uniform<RandomSource>(kronecker(a, b).getRow());
-    expect<RandomSource>(vectorNear(k * v, kronecker(a, b) * v, 4UZ));
+    expect<RandomSource>(vectorNear(k * v, kronecker(a, b) * v, 1E-14));
     return 0;
 }

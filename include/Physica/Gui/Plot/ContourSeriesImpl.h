@@ -237,10 +237,8 @@ namespace Physica {
     template<Matrix M>
     void ContourSeries<M>::attachTo(QChart& chart) {
         QObject::setParent(&chart);
-        for (const auto& line : contourLines) {
-            const auto& x = line.first;
-            const auto& y = line.second;
-            QLineSeries* series = new QLineSeries();
+        for (const auto& [x, y] : contourLines) {
+            auto* series = new QLineSeries();
             for (size_t i = 0; i < x.getLength(); ++i)
                 *series << QPointF(x[i], y[i]);
             splines.append(series);

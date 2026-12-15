@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2024 Weibo He
+ * SPDX-FileCopyrightText: 2021-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -102,6 +102,8 @@ namespace Physica {
         ContourSeries& operator=(ContourSeries&&) noexcept = delete;
         /* Operations */
         void attachTo(QChart& chart);
+        /* Getters */
+        [[nodiscard]] const auto& getSplines() const noexcept { return splines; }
     private:
         void initContourLine(Grid& grid, double level);
         void tryInterpolate(Grid& grid, double level, Edge edge);

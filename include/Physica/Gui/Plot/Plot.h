@@ -115,7 +115,7 @@ namespace Physica {
         auto* series = new QLineSeries();
         for (size_t i = 0; i < x.getLength(); ++i)
             *series << QPointF(double(x.calc(i)), double(y.calc(i)));
-        getChart()->addSeries(series);
+        addSeries(*series);
         series->attachAxis(axisX);
         series->attachAxis(axisY);
 
@@ -132,7 +132,7 @@ namespace Physica {
         auto* series = new QSplineSeries();
         for (size_t i = 0; i < x.getLength(); ++i)
             *series << QPointF(double(x.calc(i)), double(y.calc(i)));
-        getChart()->addSeries(series);
+        addSeries(*series);
         series->attachAxis(axisX);
         series->attachAxis(axisY);
 
@@ -149,7 +149,7 @@ namespace Physica {
         auto* series = new QScatterSeries();
         for (size_t i = 0; i < x.getLength(); ++i)
             *series << QPointF(double(x.calc(i)), double(y.calc(i)));
-        getChart()->addSeries(series);
+        addSeries(*series);
         series->attachAxis(axisX);
         series->attachAxis(axisY);
 
@@ -209,7 +209,7 @@ namespace Physica {
 
         auto* series = new QAreaSeries(upper_series, lower_series);
 
-        getChart()->addSeries(series);
+        addSeries(*series);
         series->attachAxis(axisX);
         series->attachAxis(axisY);
 
@@ -228,7 +228,7 @@ namespace Physica {
             *upper_series << QPointF(x_i, double(upper.calc(i)));
         }
         auto* series = new QAreaSeries(upper_series, lower_series);
-        getChart()->addSeries(series);
+        addSeries(*series);
         series->attachAxis(axisX);
         series->attachAxis(axisY);
         update();
@@ -243,6 +243,8 @@ namespace Physica {
     ContourSeries<M>& Plot::contour(const M& x, const M& y, const M& z, Array<double> levels) {
         auto* series = new ContourSeries<M>(x, y, z, std::move(levels));
         series->attachTo(*getChart());
+        for (auto* line : series->getSeries())
+            trackSeries(*line);
         series->attachAxis(axisX);
         series->attachAxis(axisY);
         update();
@@ -266,7 +268,7 @@ namespace Physica {
             }(set, double(std::move(x.calc(i))));
             series->append(set);
         }
-        getChart()->addSeries(series);
+        addSeries(*series);
         series->attachAxis(axisX);
         series->attachAxis(axisY);
         update();
@@ -305,7 +307,7 @@ namespace Physica {
             }(set, double(x.calc(i)));
             series->append(set);
         }
-        getChart()->addSeries(series);
+        addSeries(*series);
         series->attachAxis(axisX);
         series->attachAxis(axisY);
         update();

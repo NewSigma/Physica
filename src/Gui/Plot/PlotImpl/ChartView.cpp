@@ -4,6 +4,7 @@
  * SPDX-FileCopyrightText: 2024-2025 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
+#include <QtCharts/QLegendMarker>
 #include "Physica/Gui/Plot/PlotImpl/ChartView.h"
 
 using namespace Physica;
@@ -24,6 +25,24 @@ ChartView::ChartView(QChart* chart_, QWidget* parent)
     if (!chart)
         chart = new QChart();
     scene()->addItem(chart);
+}
+
+void ChartView::addSeries(QAbstractSeries& series) {
+    chart->addSeries(&series);
+    trackSeries(series);
+}
+
+void ChartView::trackSeries(QAbstractSeries& series) {
+    QObject::connect(&series, &QAbstractSeries::nameChanged, this, [this, &series]() {
+        syncLegendMarkers(series);
+    });
+    syncLegendMarkers(series);
+}
+
+void ChartView::syncLegendMarkers(QAbstractSeries& series) const {
+    const bool visible = !series.name().isEmpty();
+    for (auto* marker : chart->legend()->markers(&series))
+        marker->setVisible(visible);
 }
 
 void ChartView::resizeEvent(QResizeEvent* event) {

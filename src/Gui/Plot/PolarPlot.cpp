@@ -8,9 +8,8 @@
 
 using namespace Physica;
 
-PolarPlot::PolarPlot(QWidget* parent) : QChartView(parent) {
+PolarPlot::PolarPlot(QWidget* parent) : Base(new QPolarChart(), parent) {
     setAttribute(Qt::WA_DeleteOnClose);
 
-    setChart(new QPolarChart());
     setRenderHint(QPainter::Antialiasing);
 }

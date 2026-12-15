@@ -33,6 +33,9 @@ namespace Physica {
         void setChart(QChart* chart_);
         void setRubberBandEnabled(bool isEnabled) { rubberBand.setEnabled(isEnabled); }
     protected:
+        void addSeries(QAbstractSeries& series);
+        void trackSeries(QAbstractSeries& series);
+        void syncLegendMarkers(QAbstractSeries& series) const;
         void resizeEvent(QResizeEvent* event) override;
         void mousePressEvent(QMouseEvent* event) override;
         void mouseMoveEvent(QMouseEvent* event) override;
