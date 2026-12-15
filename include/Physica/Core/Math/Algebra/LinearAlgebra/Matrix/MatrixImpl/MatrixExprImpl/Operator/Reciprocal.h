@@ -12,12 +12,18 @@ namespace Physica {
     template<Matrix M>
     class MatrixExpr<ExprID::Reciprocal, M>
             : public UnaryMatrixExpr<ExprID::Reciprocal, M> {
+        using This = MatrixExpr<ExprID::Reciprocal, M>;
         using Base = UnaryMatrixExpr<ExprID::Reciprocal, M>;
     protected:
         using typename Base::T;
         using typename Base::Tv;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const { return reciprocal(Base::getExpr().calc(row, col)); }
 

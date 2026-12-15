@@ -51,8 +51,8 @@ namespace Physica {
         ~Array2D() = default;
         /* Operators */
         This& operator=(This obj) noexcept { swap(obj); return *this; }
-        [[nodiscard]] constexpr T& operator[](size_t r, size_t c) noexcept;
-        [[nodiscard]] constexpr const T& operator[](size_t r, size_t c) const noexcept;
+        [[nodiscard]] constexpr T& operator[](size_t row, size_t col) noexcept;
+        [[nodiscard]] constexpr const T& operator[](size_t row, size_t col) const noexcept;
         [[nodiscard]] bool operator==(this const This& lhs, const This& rhs);
         [[nodiscard]] bool operator!=(this const This& lhs, const This& rhs) = default;
         /* Operations */
@@ -104,7 +104,7 @@ namespace Physica {
     private:
         constexpr Array2D(ArrayType arr_, IndexType r_) noexcept;
 
-        [[nodiscard]] __host__ __device__ constexpr size_t toIndex1D(size_t r, size_t c) const noexcept;
+        [[nodiscard]] __host__ __device__ constexpr size_t toIndex1D(size_t row, size_t col) const noexcept;
         /* Friends */
         friend class Array2D<T, TransOption, Col, Row, Allocator>;
         friend class device_obj<This>;

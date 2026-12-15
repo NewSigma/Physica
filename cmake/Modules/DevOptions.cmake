@@ -15,7 +15,8 @@ if(CMAKE_CXX_COMPILER_ID MATCHES MSVC)
     include(MSVCWarnings)
 
     if(CMAKE_BUILD_TYPE MATCHES Debug)
-        add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/Ob2>)
+        # Replace instead of overriding; otherwise cl reports D9025
+        string(REGEX REPLACE "/Ob[012]" "/Ob2" CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
     endif()
 else()
     add_compile_options(-Wall -Wextra -Wfatal-errors -fno-rtti)

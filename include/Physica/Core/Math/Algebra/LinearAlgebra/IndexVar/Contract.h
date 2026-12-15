@@ -58,10 +58,10 @@ namespace Physica {
         using Target = std::remove_cvref_t<decltype(target)>;
         constexpr int NumIndexOut = Target::NDim;
 
-        auto&& lhs = getLHS();
-        auto&& rhs = getRHS();
-        const auto& lvars = lhs.getVars();
-        const auto& rvars = rhs.getVars();
+        auto&& lhsOp = getLHS();
+        auto&& rhsOp = getRHS();
+        const auto& lvars = lhsOp.getVars();
+        const auto& rvars = rhsOp.getVars();
         const auto& tvars = target.getVars();
 
         Array<const Var*, NumIndexIn> allVars;
@@ -89,7 +89,7 @@ namespace Physica {
         // Resolve the dimension of each index, checking the consistency of repeated ones
         Index<NumIndexIn> dims{};
         for (int i = 0; i < NumIndexIn; ++i) {
-            const size_t dim = i < NDimLHS ? lhs.dim(i) : rhs.dim(i - NDimLHS);
+            const size_t dim = i < NDimLHS ? lhsOp.dim(i) : rhsOp.dim(i - NDimLHS);
             if (i == first[i])
                 dims[i] = dim;
             else
@@ -131,7 +131,7 @@ namespace Physica {
                     lhsIndex[p] = posValue[first[p]];
                 for (int q = 0; q < NDimRHS; ++q)
                     rhsIndex[q] = posValue[first[NDimLHS + q]];
-                sum = fma(lhs.calc(lhsIndex), rhs.calc(rhsIndex), sum);
+                sum = fma(lhsOp.calc(lhsIndex), rhsOp.calc(rhsIndex), sum);
             }
             target[outIndex] = sum;
         }

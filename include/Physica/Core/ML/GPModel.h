@@ -46,7 +46,7 @@ namespace Physica {
         ~GPModel() = default;
         /* Operators */
         This& operator=(const This&) = delete;
-        This& operator=(This&&) noexcept = default;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         CoDiff<T> regression(const MatrixND<Tv>& sampleX, const VectorND<Tv>& sampleY, const auto& uncertainty);
         void step(auto& opt) noexcept { kernel.step(opt); }
@@ -140,8 +140,8 @@ namespace Physica {
         GaussKernel(This&&) noexcept = default;
         ~GaussKernel() = default;
         /* Operators */
-        This& operator=(const This&) = default;
-        This& operator=(This&&) noexcept = default;
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t r, size_t c) const;
         [[nodiscard]] Tv calc_value(size_t r, size_t c) const;

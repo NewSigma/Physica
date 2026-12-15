@@ -9,8 +9,15 @@
 #include <format>
 #pragma GCC diagnostic push // Necessary when install
 #pragma GCC diagnostic ignored "-Wunused-function"
+#ifdef _MSC_VER
+    #pragma warning(push)
+    #pragma warning(disable : 4702) // unreachable code: false positive in vectorclass
+#endif
     #include <vectorclass/vectorclass.h>
 #pragma GCC diagnostic pop
+#ifdef _MSC_VER
+    #pragma warning(pop)
+#endif
 #include "Physica/Core/Scalar/Scalar.h"
 #include "Physica/Core/Scalar/ScalarImpl/SIMDMixin.h"
 #include "Physica/Core/Utils/Empty.h"

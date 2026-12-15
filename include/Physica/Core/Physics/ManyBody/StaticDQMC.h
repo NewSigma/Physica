@@ -167,10 +167,10 @@ namespace Physica {
             lnAbsDets[spin] = stat.calcLnDet();
         }, 2).wait();
 
-        T lnAbsDet = lnAbsDets.sum();
+        T result = lnAbsDets.sum();
         const Tr betaU = params.getBeta() * params.getRepelU();
-        lnAbsDet -= softplus(lncosh(auxField) + fma(betaU, Tr(-0.5), MathConst<Tr>::ln2)).sum();
-        return lnAbsDet;
+        result -= softplus(lncosh(auxField) + fma(betaU, Tr(-0.5), MathConst<Tr>::ln2)).sum();
+        return result;
     }
 
     template<Scalar T>
@@ -184,9 +184,9 @@ namespace Physica {
             greens[spin] = stat.calcGreen();
         }, 2).wait();
 
-        T lnAbsDet = lnAbsDets.sum();
+        T result = lnAbsDets.sum();
         const Tr betaU = params.getBeta() * params.getRepelU();
-        lnAbsDet -= softplus(lncosh(auxField) + fma(betaU, Tr(-0.5), MathConst<Tr>::ln2)).sum();
-        return lnAbsDet;
+        result -= softplus(lncosh(auxField) + fma(betaU, Tr(-0.5), MathConst<Tr>::ln2)).sum();
+        return result;
     }
 }

@@ -7,10 +7,17 @@
 #include "Physica/Core/Scalar/Real.h"
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-function"
+#ifdef _MSC_VER
+    #pragma warning(push)
+    #pragma warning(disable : 4702) // unreachable code: false positive in vectorclass
+#endif
     #include <vectorclass/vectormath_exp.h>
     #include <vectorclass/vectormath_trig.h>
     #include <vectorclass/vectormath_hyp.h>
 #pragma GCC diagnostic pop
+#ifdef _MSC_VER
+    #pragma warning(pop)
+#endif
 
 using namespace Physica;
 

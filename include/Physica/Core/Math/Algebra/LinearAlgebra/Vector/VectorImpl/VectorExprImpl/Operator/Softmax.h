@@ -12,6 +12,7 @@ namespace Physica {
     template<Vector V>
     class VectorExpr<ExprID::Softmax, V>
             : public UnaryVectorExpr<ExprID::Softmax, V> {
+        using This = VectorExpr<ExprID::Softmax, V>;
         using Base = UnaryVectorExpr<ExprID::Softmax, V>;
     public:
         using Base::isReverseDiff;
@@ -20,6 +21,11 @@ namespace Physica {
         using typename Base::Tv;
     public:
         using Base::Base;
+        VectorExpr(const VectorExpr&) = default;
+        VectorExpr(VectorExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         template<ExecutePolicy P = Sequential>
         void assign(Vector auto&& v) const;

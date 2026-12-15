@@ -92,14 +92,16 @@ namespace Physica {
     __device__ constexpr int ThreadBlock<NumThread>::tid() noexcept {
         if constexpr (NumThread != 1)
             return static_cast<int>(Impl::thread_rank());
-        return 0;
+        else
+            return 0;
     }
 
     template<int NumThread>
     __device__ constexpr int ThreadBlock<NumThread>::getNumThread() noexcept {
         if constexpr (NumThread == Dynamic)
             return static_cast<int>(Impl::num_threads());
-        return NumThread;
+        else
+            return NumThread;
     }
 
     template<int NumThread>

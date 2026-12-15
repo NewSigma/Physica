@@ -30,6 +30,7 @@ namespace Physica {
         LMatrixBlock(This&&) noexcept = default;
         ~LMatrixBlock() = default;
         /* Operators */
+        This& operator=(const This&) = delete;
         using Base::operator=;
         /* Operations */
         using Base::resize;
@@ -122,6 +123,7 @@ namespace Physica {
         LMatrixBlock(This&&) noexcept = delete;
         ~LMatrixBlock() = default;
         /* Operators */
+        This& operator=(const This&) = delete;
         using Base::operator=;
         /* Operations */
         using Base::resize;

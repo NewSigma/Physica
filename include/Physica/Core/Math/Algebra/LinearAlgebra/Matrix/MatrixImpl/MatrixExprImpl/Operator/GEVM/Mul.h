@@ -18,6 +18,11 @@ namespace Physica {
         using typename Base::Tv;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         void assign(Matrix auto& target) const;
         void assign_mkl(Matrix auto& target) const;

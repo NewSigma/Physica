@@ -21,6 +21,8 @@ namespace Physica {
         OffsetDiag(const This&) = default;
         OffsetDiag(This&&) noexcept = default;
         ~OffsetDiag() = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
         /* Operations */
         [[nodiscard]] decltype(auto) calc(size_t index) const noexcept;
         /* Getters */

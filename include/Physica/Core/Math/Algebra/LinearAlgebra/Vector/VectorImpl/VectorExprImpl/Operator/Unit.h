@@ -12,13 +12,18 @@ namespace Physica {
     template<Vector V>
     class VectorExpr<ExprID::Unit, V>
             : public UnaryVectorExpr<ExprID::Unit, V> {
+        using This = VectorExpr<ExprID::Unit, V>;
         using Base = UnaryVectorExpr<ExprID::Unit, V>;
     protected:
         using typename Base::T;
         using typename Base::Tv;
     public:
         using Base::Base;
+        VectorExpr(const VectorExpr&) = default;
+        VectorExpr(VectorExpr&&) noexcept = default;
         /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         [[nodiscard]] static CoDiff<T> operator()(std::random_access_iterator auto input) noexcept;
         template<int Size>
         [[nodiscard]] static SIMD<T, Size> operator()(std::random_access_iterator auto input) noexcept;

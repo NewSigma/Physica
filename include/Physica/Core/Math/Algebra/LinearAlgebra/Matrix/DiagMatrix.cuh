@@ -115,7 +115,8 @@ namespace Physica {
     __host__ __device__ constexpr size_t device_obj<DiagMatrix<T, Order>>::getOrder() const noexcept {
         if constexpr (Order == Dynamic)
             return diags.getLength();
-        return Order;
+        else
+            return Order;
     }
 
     template<Scalar T, size_t Order>

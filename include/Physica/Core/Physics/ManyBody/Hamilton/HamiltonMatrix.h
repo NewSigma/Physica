@@ -33,6 +33,9 @@ namespace Physica {
         static_assert((Boundary != BoundaryCond::TBC) || T::isComplex(), "[Error]: Twisted boundary condition gives complex hamilton");
     public:
         ~HamiltonMatrix() = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] decltype(auto) transpose(this auto&&) noexcept;
         [[nodiscard]] const Derived& hermite() const noexcept { return Base::getDerived(); }
@@ -48,9 +51,6 @@ namespace Physica {
         HamiltonMatrix() = default;
         HamiltonMatrix(const This&) = default;
         HamiltonMatrix(This&&) noexcept = default;
-        /* Operators */
-        This& operator=(const This&) = default;
-        This& operator=(This&&) noexcept = default;
     };
 
     template<class Derived>

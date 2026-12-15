@@ -39,8 +39,8 @@ namespace Physica {
         bool needEigenvectors = false;
     public:
         SymmEigenSolver() = default;
-        SymmEigenSolver(size_t size, bool needEigenvectors);
-        SymmEigenSolver(const Matrix auto& source, bool needEigenvectors);
+        SymmEigenSolver(size_t size, bool needEigenvectors_);
+        SymmEigenSolver(const Matrix auto& source, bool needEigenvectors_);
         SymmEigenSolver(const This&) = default;
         SymmEigenSolver(This&& solver) noexcept = default;
         ~SymmEigenSolver() = default;
@@ -54,14 +54,14 @@ namespace Physica {
         void sort();
         void sort(std::invocable<Tr, Tr> auto comp);
         void resize(size_t size);
-        void resize(size_t size, bool needEigenvectors);
+        void resize(size_t size, bool needEigenvectors_);
         void swap(This& __restrict solver) noexcept;
         /* Getters */
         [[nodiscard]] auto&& getEigenvalues(this auto&& self) noexcept;
         [[nodiscard]] const EigenvectorMatrix& getEigenvectors() const noexcept;
         [[nodiscard]] bool getNeedEigenvectors() const noexcept;
         /* Setters */
-        void setNeedEigenvectors(bool needEigenvectors);
+        void setNeedEigenvectors(bool needEigenvectors_);
     private:
         void compute2D(WorkingMatrix& working, Trv scale);
         void stepQR(WorkingMatrix& working, size_t lower, size_t sub_order);
@@ -70,13 +70,13 @@ namespace Physica {
     };
 
     template<Scalar T, size_t Order>
-    SymmEigenSolver<T, Order>::SymmEigenSolver(size_t size, bool needEigenvectors) {
-        resize(size, needEigenvectors);
+    SymmEigenSolver<T, Order>::SymmEigenSolver(size_t size, bool needEigenvectors_) {
+        resize(size, needEigenvectors_);
     }
 
     template<Scalar T, size_t Order>
-    SymmEigenSolver<T, Order>::SymmEigenSolver(const Matrix auto& source, bool needEigenvectors)
-            : SymmEigenSolver(source.getRow(), needEigenvectors) {
+    SymmEigenSolver<T, Order>::SymmEigenSolver(const Matrix auto& source, bool needEigenvectors_)
+            : SymmEigenSolver(source.getRow(), needEigenvectors_) {
         compute(source);
     }
 
@@ -169,11 +169,11 @@ namespace Physica {
     }
 
     template<Scalar T, size_t Order>
-    void SymmEigenSolver<T, Order>::resize(size_t size, bool needEigenvectors) {
+    void SymmEigenSolver<T, Order>::resize(size_t size, bool needEigenvectors_) {
         assert((Order == Dynamic || Order == size) && "[Error]: size is not consistent");
-        this->needEigenvectors = needEigenvectors;
+        this->needEigenvectors = needEigenvectors_;
         eigenvalues.resize(size);
-        if (needEigenvectors)
+        if (needEigenvectors_)
             eigenvectors.resize(size, size);
     }
 
@@ -202,9 +202,9 @@ namespace Physica {
     }
 
     template<Scalar T, size_t Order>
-    void SymmEigenSolver<T, Order>::setNeedEigenvectors(bool needEigenvectors) {
-        this->needEigenvectors = needEigenvectors;
-        if (needEigenvectors)
+    void SymmEigenSolver<T, Order>::setNeedEigenvectors(bool needEigenvectors_) {
+        this->needEigenvectors = needEigenvectors_;
+        if (needEigenvectors_)
             eigenvectors.resize(eigenvalues.getLength(), eigenvalues.getLength());
     }
 

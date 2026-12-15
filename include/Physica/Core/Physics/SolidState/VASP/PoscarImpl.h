@@ -198,9 +198,9 @@ namespace Physica {
                     is.get();
 
                     const int next_ch = is.peek();
-                    const bool isAlpha = std::isalpha(next_ch);
+                    const bool isAlpha = static_cast<bool>(std::isalpha(next_ch));
                     const int ch1 = isAlpha ? next_ch : '\0';
-                    elementTypes.append(elementSymbolToNumber(ch, ch1));
+                    elementTypes.append(elementSymbolToNumber(char(ch), char(ch1)));
                     if (isAlpha) {
                         is.get();
                         ch = is.peek();

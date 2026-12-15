@@ -12,6 +12,7 @@ namespace Physica {
     template<Tensor X, Scalar U>
     class TensorExpr<ExprID::Mul, X, U>
             : public BinaryTensorExpr<ExprID::Mul, X, U> {
+        using This = TensorExpr<ExprID::Mul, X, U>;
         using Base = BinaryTensorExpr<ExprID::Mul, X, U>;
     public:
         using typename Base::IndexType;
@@ -19,7 +20,11 @@ namespace Physica {
         using typename Base::T;
     public:
         using Base::Base;
+        TensorExpr(const TensorExpr&) = default;
+        TensorExpr(TensorExpr&&) noexcept = default;
         /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         [[nodiscard]] auto operator*(Scalar auto x) const noexcept;
         [[nodiscard]] auto operator-(this auto&&) noexcept;
         /* Operations */

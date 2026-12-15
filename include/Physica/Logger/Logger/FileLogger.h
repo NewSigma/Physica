@@ -11,11 +11,15 @@
 
 namespace Physica {
     class PHYSICA_API FileLogger final : public AbstractLogger {
+        using This = FileLogger;
         std::ofstream file;
     public:
         FileLogger(const char* filename, bool trunc);
+        FileLogger(const FileLogger&) = delete;
         ~FileLogger() override = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
         /* Operations */
-        void log(LogBuffer& buffer) override final;
+        void log(LogBuffer& buffer) final;
     };
 }

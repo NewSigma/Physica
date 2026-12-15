@@ -22,6 +22,7 @@ namespace Physica {
         MainDiag(This&&) noexcept = default;
         ~MainDiag() = default;
         /* Operators */
+        This& operator=(const This&) = delete;
         using Base::operator=;
         /* Operations */
         using Base::resize;

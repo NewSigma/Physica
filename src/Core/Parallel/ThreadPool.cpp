@@ -97,6 +97,7 @@ namespace {
 }
 
 class ThreadPool::ThreadQueue {
+    using This = ThreadQueue;
 public:
     std::thread thread;
 private:
@@ -104,6 +105,11 @@ private:
     std::mutex mutex;
 public:
     ThreadQueue() = default;
+    ThreadQueue(const This&) = delete;
+    ThreadQueue(This&&) noexcept = delete;
+    /* Operators */
+    This& operator=(const This&) = delete;
+    This& operator=(This&&) noexcept = delete;
     /* Operations */
     void push(Handle handle) noexcept;
     [[nodiscard]] Handle pop() noexcept;

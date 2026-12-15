@@ -139,12 +139,18 @@ namespace Physica {
 
     template<Matrix M>
     class BiDiagMatrixB : public RValueMatrix<BiDiagMatrixB<M>> {
+        using This = BiDiagMatrixB;
         using Base = RValueMatrix<BiDiagMatrixB<M>>;
         using typename Base::T;
 
         const Bidiagonalization<M>& bidiag;
     public:
         BiDiagMatrixB(const Bidiagonalization<M>& bidiag_) : bidiag(bidiag_) {}
+        BiDiagMatrixB(const BiDiagMatrixB&) = default;
+        BiDiagMatrixB(BiDiagMatrixB&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         void assign(Matrix auto& target) const;
         /* Getters */

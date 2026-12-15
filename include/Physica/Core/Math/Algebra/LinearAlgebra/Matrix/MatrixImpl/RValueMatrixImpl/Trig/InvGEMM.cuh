@@ -75,7 +75,8 @@ namespace Physica {
         constexpr auto Uplo = [](auto uploNoTrans) consteval noexcept {
             if constexpr (TransA == CUBLAS_OP_T)
                 return uploNoTrans == CUBLAS_FILL_MODE_UPPER ? CUBLAS_FILL_MODE_LOWER : CUBLAS_FILL_MODE_UPPER;
-            return uploNoTrans;
+            else
+                return uploNoTrans;
         }(UploNoTrans);
 
         constexpr auto Diag = []() consteval noexcept {

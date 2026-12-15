@@ -217,11 +217,11 @@ namespace Physica {
     void KSSolver<T, XCProvider>::updateOrbits() {
         const auto& eigSolverUp = eigSolver[SpinState::Up];
         const auto& eigSolverDown = eigSolver[SpinState::Down];
-        for (size_t band = 0; band < getNumFilledBand(); ++band) {
-            auto& orbit = orbits[band];
-            orbit[SpinState::Up] = eigSolverUp.getEigenvectors().col(band);
+        for (size_t i = 0; i < getNumFilledBand(); ++i) {
+            auto& orbit = orbits[i];
+            orbit[SpinState::Up] = eigSolverUp.getEigenvectors().col(i);
             if constexpr (IsSpinPolarized)
-                orbit[SpinState::Down] = eigSolverDown.getEigenvectors().col(band);
+                orbit[SpinState::Down] = eigSolverDown.getEigenvectors().col(i);
         }
     }
 
@@ -231,9 +231,9 @@ namespace Physica {
         const int numElectronLastBand = getNumElectron() % 2 == 0 ? 2 : 1;
         chargeMixer.fetchInputDensity(density);
         density.getTotalDensity().flatten().zeros();
-        for (size_t band = 0; band < numFilledBand; ++band) {
-            calcDensity(orbits[band][SpinState::Up]);
-            const bool isLastBand = band == numFilledBand - 1;
+        for (size_t i = 0; i < numFilledBand; ++i) {
+            calcDensity(orbits[i][SpinState::Up]);
+            const bool isLastBand = i == numFilledBand - 1;
             const int numFillElectron = isLastBand ? numElectronLastBand : 2;
             density.getTotalDensity() += fft.getRSpace().reals() * T(numFillElectron);
         }

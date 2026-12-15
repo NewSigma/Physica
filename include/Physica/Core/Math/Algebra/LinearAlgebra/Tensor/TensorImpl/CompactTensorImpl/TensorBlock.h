@@ -25,6 +25,7 @@ namespace Physica {
         TensorBlock(This&&) noexcept = default;
         ~TensorBlock() = default;
         /* Operators */
+        This& operator=(const This&) = delete;
         using Base::operator=;
         /* Operations */
         using Base::resize;

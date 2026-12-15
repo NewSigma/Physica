@@ -25,7 +25,8 @@ namespace Physica {
         constexpr auto Uplo = []() consteval noexcept {
             if constexpr (TransTrig == CblasTrans)
                 return UploNoTrans == CblasUpper ? CblasLower : CblasUpper;
-            return UploNoTrans;
+            else
+                return UploNoTrans;
         }();
 
         constexpr auto Diag = Traits<Trig>::Unit ? CblasUnit : CblasNonUnit;

@@ -11,13 +11,18 @@
 namespace Physica {
     template<class ElementType>
     class VTKFile {
+        using This = VTKFile;
         using MeshType = Mesh<ElementType>;
 
         const MeshType& mesh;
         std::string title;
     public:
         VTKFile(const MeshType& mesh_, std::string title_);
+        VTKFile(const VTKFile&) = default;
+        VTKFile(VTKFile&&) noexcept = default;
         /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         template<class T>
         friend std::ostream& operator<<(std::ostream& os, const VTKFile<T>& vtk);
     };

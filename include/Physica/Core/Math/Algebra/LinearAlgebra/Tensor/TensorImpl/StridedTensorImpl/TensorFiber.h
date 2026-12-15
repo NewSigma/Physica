@@ -34,6 +34,7 @@ namespace Physica {
         TensorFiber(This&&) noexcept = default;
         ~TensorFiber() = default;
         /* Operators */
+        This& operator=(const This&) = delete;
         using Base::operator=;
         /* Operations */
         using Base::resize;

@@ -11,11 +11,18 @@
 namespace Physica {
     template<class Derived>
     class RSparseVector : public RValueVector<Derived> {
+        using This = RSparseVector;
         using Base = RValueVector<Derived>;
     public:
         using typename Base::ScalarType;
         using NonZeroPair = std::pair<size_t, ScalarType>;
     public:
+        RSparseVector() = default;
+        RSparseVector(const RSparseVector&) = default;
+        RSparseVector(RSparseVector&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Getters */
         [[nodiscard]] NonZeroPair calcNonZero(size_t index) const { return Base::getDerived().calcNonZero(index); }
         [[nodiscard]] constexpr size_t getNumNonZero() const noexcept { return Base::getDerived().getNumNonZero(); }

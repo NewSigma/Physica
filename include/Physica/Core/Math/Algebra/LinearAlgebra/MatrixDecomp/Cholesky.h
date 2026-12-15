@@ -15,11 +15,14 @@ namespace Physica {
      */
     template<Matrix M>
     class Cholesky : public RValueMatrix<Cholesky<M>> {
+        using This = Cholesky;
         using Base = RValueMatrix<Cholesky<M>>;
         const M& source;
     public:
         explicit Cholesky(const M& source_);
         ~Cholesky() = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
         /* Operations */
         void assign(Matrix auto& target) const;
         /* Getters */

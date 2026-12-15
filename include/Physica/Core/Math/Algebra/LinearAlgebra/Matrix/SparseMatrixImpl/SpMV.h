@@ -11,6 +11,7 @@
 namespace Physica {
     template<Matrix M, Vector V> requires(instanceof_tx<M, SparseMatrix>)
     class GEMV<M, V> : public RValueVector<GEMV<M, V>> {
+        using This = GEMV<M, V>;
         using Base = RValueVector<GEMV<M, V>>;
     protected:
         using typename Base::T;
@@ -19,6 +20,11 @@ namespace Physica {
         decay_rvalue_t<V> vec;
     public:
         GEMV(M&& mat_, V&& vec_);
+        GEMV(const GEMV&) = default;
+        GEMV(GEMV&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         template<ExecutePolicy P = Sequential>
         void assign(Vector auto& target) const;

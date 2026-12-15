@@ -381,7 +381,8 @@ namespace Physica {
 
         if constexpr (sizeof...(Orders) != 0)
             return makeShuffleMask<Orders...>(result);
-        return result;
+        else
+            return result;
     }
 
     template<Scalar T, int Size>

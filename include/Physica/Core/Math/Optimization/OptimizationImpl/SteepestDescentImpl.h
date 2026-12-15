@@ -52,6 +52,7 @@ namespace Physica {
     size_t SteepestDescent<T, Dim>::getDim() const noexcept {
         if constexpr (Dim == Dynamic)
             return gradG.getLength();
-        return Dim;
+        else
+            return Dim;
     }
 }

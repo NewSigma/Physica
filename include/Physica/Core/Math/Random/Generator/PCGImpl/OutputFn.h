@@ -196,7 +196,7 @@ namespace Physica::Internal {
      */
     template<class OutI, class WorkI, OutputFnType Type>
     auto OutputFn<OutI, WorkI, Type>::xsh_rs(WorkI internal) noexcept -> OutI {
-        constexpr uint8_t Opbits = [=]() noexcept {
+        constexpr auto Opbits = [=]() noexcept -> uint8_t {
             if (SpareBits >= 64 + 5)
                 return 5;
             if (SpareBits >= 32 + 4)
@@ -223,7 +223,7 @@ namespace Physica::Internal {
      */
     template<class OutI, class WorkI, OutputFnType Type>
     auto OutputFn<OutI, WorkI, Type>::xsh_rr(WorkI internal) noexcept -> OutI {
-        constexpr uint8_t WantedOpbits = [=]() noexcept {
+        constexpr auto WantedOpbits = [=]() noexcept -> uint8_t {
             if (OutBits >= 128)
                 return 7;
             if (OutBits >= 64)
@@ -277,7 +277,7 @@ namespace Physica::Internal {
      */
     template<class OutI, class WorkI, OutputFnType Type>
     auto OutputFn<OutI, WorkI, Type>::rxs_m(WorkI internal) noexcept -> OutI {
-        constexpr uint8_t Opbits = [=]() noexcept {
+        constexpr auto Opbits = [=]() noexcept -> uint8_t {
             if (OutBits >= 128)
                 return 6;
             if (OutBits >= 64)
@@ -309,7 +309,7 @@ namespace Physica::Internal {
      */
     template<class OutI, class WorkI, OutputFnType Type>
     auto OutputFn<OutI, WorkI, Type>::rxs_m_xs(WorkI internal) noexcept -> OutI {
-        constexpr uint8_t Opbits = [=]() noexcept {
+        constexpr auto Opbits = [=]() noexcept -> uint8_t {
             if (OutBits >= 128)
                 return 6;
             if (OutBits >= 64)
@@ -351,7 +351,7 @@ namespace Physica::Internal {
      */
     template<class OutI, class WorkI, OutputFnType Type>
     auto OutputFn<OutI, WorkI, Type>::xsl_rr(WorkI internal) noexcept -> OutI {
-        constexpr uint8_t WantedOpbits = [=]() noexcept {
+        constexpr auto WantedOpbits = [=]() noexcept -> uint8_t {
             if (OutBits >= 128)
                 return 7;
             if (OutBits >= 64)
@@ -384,7 +384,7 @@ namespace Physica::Internal {
      */
     template<class OutI, class WorkI, OutputFnType Type>
     auto OutputFn<OutI, WorkI, Type>::xsl_rr_rr(WorkI internal) noexcept -> OutI {
-        constexpr uint8_t WantedOpbits = [=]() noexcept {
+        constexpr auto WantedOpbits = [=]() noexcept -> uint8_t {
             if (HalfBits >= 128)
                 return 7;
             if (HalfBits >= 64)
@@ -443,7 +443,7 @@ namespace Physica::Internal {
 
     template<class OutI, class WorkI, OutputFnType Type>
     auto OutputFn<OutI, WorkI, Type>::rxs_m_xs_inv(WorkI internal) noexcept -> WorkI {
-        constexpr uint8_t Opbits = [=]() noexcept {
+        constexpr auto Opbits = [=]() noexcept -> uint8_t {
             if (WorkBits >= 128)
                 return 6;
             if (WorkBits >= 64)

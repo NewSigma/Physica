@@ -148,7 +148,8 @@ namespace Physica {
             return true;
         if constexpr (getRowAtCompile() != Dynamic && getColAtCompile() != Dynamic)
             return Upper == (getRowAtCompile() > getColAtCompile());
-        return false;
+        else
+            return false;
     }
 
     template<Matrix M, bool Upper, bool Unit>

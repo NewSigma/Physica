@@ -321,7 +321,7 @@ Integer Integer::integerAddImpl(const Integer& i1, const Integer& i2) {
     auto* byte = HostAllocator<MPUnit>{}.allocate(length);
     memcpy(byte, largeInt->byte, length * sizeof(MPUnit));
 
-    bool carry = addArrWithArrEq(smallInt->byte, byte, smallInt->length);
+    bool carry = static_cast<bool>(addArrWithArrEq(smallInt->byte, byte, smallInt->length));
     // usableSmall is the index that we will add carry to.
     int carryToIndex = smallInt->length;
     while (carry != 0 && carryToIndex < length) {

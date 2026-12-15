@@ -33,6 +33,8 @@ namespace Physica {
         RMatrixBlock(const This&) = default;
         RMatrixBlock(This&&) noexcept = default;
         ~RMatrixBlock() = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t index) const;
 
@@ -115,6 +117,8 @@ namespace Physica {
         RMatrixBlock(const This&) = default;
         RMatrixBlock(This&&) noexcept = default;
         ~RMatrixBlock() = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
         /* Operations */
         [[nodiscard]] T calc(size_t row, size_t col) const;
 

@@ -12,6 +12,7 @@ namespace Physica {
     template<Tensor X1, Tensor X2>
     class TensorExpr<ExprID::Add, X1, X2>
             : public BinaryTensorExpr<ExprID::Add, X1, X2> {
+        using This = TensorExpr<ExprID::Add, X1, X2>;
         static_assert(canonicalized<X1, X2>());
         using Base = BinaryTensorExpr<ExprID::Add, X1, X2>;
     public:
@@ -20,6 +21,11 @@ namespace Physica {
         using typename Base::T;
     public:
         using Base::Base;
+        TensorExpr(const TensorExpr&) = default;
+        TensorExpr(TensorExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] T calc(const IndexType& indices) const;
         void reverse(const Tensor auto& grad) const noexcept;

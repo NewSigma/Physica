@@ -122,7 +122,12 @@ namespace Physica {
             Generator gen;
         public:
             RandomGenerator(uint64_t seed, RandomOption option) noexcept;
+            RandomGenerator(const This&) = delete;
+            RandomGenerator(This&&) noexcept = delete;
             ~RandomGenerator() = default;
+            /* Operators */
+            This& operator=(const This&) = delete;
+            This& operator=(This&&) noexcept = delete;
             /* Operations */
             void reseed(uint64_t seed_);
 
@@ -138,12 +143,6 @@ namespace Physica {
             /* Static members */
             [[nodiscard]] constexpr static result_type min() { return Generator::min(); }
             [[nodiscard]] constexpr static result_type max() { return Generator::max(); }
-        private:
-            RandomGenerator(const This&) = default;
-            RandomGenerator(This&&) noexcept = default;
-            /* Operators */
-            This& operator=(const This&) = default;
-            This& operator=(This&&) noexcept = default;
         };
 
         template<RandomOption Option>
@@ -183,7 +182,12 @@ namespace Physica {
     public:
         constexpr static bool IsSeedFixed = Traits<This>::IsSeedFixed;
     public:
+        Random(const This&) = delete;
+        Random(This&&) noexcept = delete;
         ~Random() = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         void reseed();
         void reseed(uint64_t seed_) requires(!IsSeedFixed);
@@ -195,11 +199,6 @@ namespace Physica {
         static void random_int(Array<int>& arr, int from, int to);
     private:
         Random() noexcept;
-        Random(const This&) = default;
-        Random(This&&) noexcept = default;
-        /* Operators */
-        This& operator=(const This&) = default;
-        This& operator=(This&&) noexcept = default;
     };
 
     template<RandomOption Option, uint64_t FixedSeed>
@@ -223,7 +222,7 @@ namespace Physica {
 
     template<RandomOption Option, uint64_t FixedSeed>
     bool Random<Option, FixedSeed>::coin() noexcept {
-        return select(2);
+        return static_cast<bool>(select(2));
     }
 
     template<RandomOption Option, uint64_t FixedSeed>

@@ -251,7 +251,8 @@ namespace Physica {
             return std::remove_cvref_t<RHS>::isFastAssign();
         if constexpr (Scalar<RHS>)
             return std::remove_cvref_t<LHS>::isFastAssign();
-        return false;
+        else
+            return false;
     }
 
     template<ExprID ID, class LHS, class RHS>

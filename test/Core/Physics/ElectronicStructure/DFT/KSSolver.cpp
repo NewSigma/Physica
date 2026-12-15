@@ -82,9 +82,9 @@ namespace {
         for (size_t i = 0; i + 1 < dim[0]; ++i) {
             for (size_t j = 0; j + 1 < dim[1]; ++j) {
                 for (size_t k = 0; k + 1 < dim[2]; ++k) {
-                    const ScalarType x = ScalarType(i + 0.37) / ScalarType(dim[0]);
-                    const ScalarType y = ScalarType(j + 0.61) / ScalarType(dim[1]);
-                    const ScalarType z = ScalarType(k + 0.19) / ScalarType(dim[2]);
+                    const ScalarType x = ScalarType(double(i) + 0.37) / ScalarType(dim[0]);
+                    const ScalarType y = ScalarType(double(j) + 0.61) / ScalarType(dim[1]);
+                    const ScalarType z = ScalarType(double(k) + 0.19) / ScalarType(dim[2]);
                     const ScalarType answer = ScalarType(1) + ScalarType(2) * x - ScalarType(3) * y + ScalarType(5) * x * z;
                     isReproduced = isReproduced && scalarNear(density(SpinState::Up, {x, y, z}), answer, Precision);
                 }
@@ -95,7 +95,7 @@ namespace {
         grid = ScalarType(7);
         bool isWrapped = true;
         for (size_t i = 0; i < dim[0]; ++i) {
-            const ScalarType x = ScalarType(i + 0.9) / ScalarType(dim[0]);
+            const ScalarType x = ScalarType(double(i) + 0.9) / ScalarType(dim[0]);
             const ScalarType y = ScalarType(0.5) / ScalarType(dim[1]);
             const ScalarType z = ScalarType(0.5) / ScalarType(dim[2]);
             isWrapped = isWrapped && scalarNear(density(SpinState::Up, {x, y, z}), ScalarType(7), Precision);

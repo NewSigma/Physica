@@ -12,12 +12,18 @@ namespace Physica {
     template<Matrix M>
     class MatrixExpr<ExprID::Minus, M>
             : public UnaryMatrixExpr<ExprID::Minus, M> {
+        using This = MatrixExpr<ExprID::Minus, M>;
         using Base = UnaryMatrixExpr<ExprID::Minus, M>;
     protected:
         using typename Base::T;
         using typename Base::Tv;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         template<ExecutePolicy P = Sequential>
         void assign(Matrix auto&& target) const;
@@ -73,6 +79,7 @@ namespace Physica {
         using X = remove_device_obj_t<std::remove_cvref_t<Expr>>;
         if constexpr (instanceof<X, GEMM>)
             return requires(Expr&& expr, Target&& target) { expr.assign_scale_add(target, Tv{}, Tv{}); };
-        return false;
+        else
+            return false;
     }
 }

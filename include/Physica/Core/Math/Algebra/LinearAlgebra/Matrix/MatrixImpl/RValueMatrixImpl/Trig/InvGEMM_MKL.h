@@ -53,7 +53,8 @@ namespace Physica {
         constexpr auto Uplo = [](auto uploNoTrans) consteval noexcept {
             if constexpr (TransA == CblasTrans)
                 return uploNoTrans == CblasUpper ? CblasLower : CblasUpper;
-            return uploNoTrans;
+            else
+                return uploNoTrans;
         }(UploNoTrans);
 
         constexpr auto Diag = []() consteval noexcept {

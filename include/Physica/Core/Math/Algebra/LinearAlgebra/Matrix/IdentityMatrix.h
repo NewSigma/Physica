@@ -115,7 +115,8 @@ namespace Physica {
     constexpr size_t IdentityMatrix<T, Order>::getOrder() const noexcept {
         if constexpr (Order == Dynamic)
             return order;
-        return Order;
+        else
+            return Order;
     }
 
     template<Scalar T, size_t Order>

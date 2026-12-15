@@ -101,6 +101,7 @@ namespace Physica {
     size_t ConjugateGradient<T, Dim>::getDim() const noexcept {
         if constexpr (Dim != Dynamic)
             return Dim;
-        return gradG.getLength();
+        else
+            return gradG.getLength();
     }
 }

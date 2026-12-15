@@ -12,12 +12,18 @@ namespace Physica {
     template<Matrix M>
     class MatrixExpr<ExprID::Sqrt, M>
             : public UnaryMatrixExpr<ExprID::Sqrt, M> {
+        using This = MatrixExpr<ExprID::Sqrt, M>;
         using Base = UnaryMatrixExpr<ExprID::Sqrt, M>;
     public:
         using typename Base::T;
         using typename Base::Tv;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const { return sqrt(Base::getExpr().calc(row, col)); }
 

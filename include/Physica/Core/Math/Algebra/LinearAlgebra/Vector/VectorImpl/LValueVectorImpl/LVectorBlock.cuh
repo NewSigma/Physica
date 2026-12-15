@@ -90,7 +90,8 @@ namespace Physica {
     __host__ __device__ constexpr size_t device_obj<LVectorBlock<V, Length>>::getLength() const noexcept {
         if constexpr (Length == Dynamic)
             return to - from;
-        return Length;
+        else
+            return Length;
     }
 
     template<Vector V, size_t Length>

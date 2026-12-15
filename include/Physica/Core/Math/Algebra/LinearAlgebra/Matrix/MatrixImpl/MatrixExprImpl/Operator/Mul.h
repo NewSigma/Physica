@@ -19,7 +19,11 @@ namespace Physica {
         using typename Base::Tv;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
         /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         using Base::operator*;
         [[nodiscard]] auto operator*(this const This& self, Scalar auto&& x) noexcept;
         [[nodiscard]] auto operator-(this auto&&) noexcept;
@@ -103,12 +107,14 @@ namespace Physica {
         using X = remove_device_obj_t<std::remove_cvref_t<Expr>>;
         if constexpr (instanceof<X, GEMM>)
             return requires(Expr&& expr, Target&& target) { expr.assign_scale_add(target, Tv{}, Tv{}); };
-        return false;
+        else
+            return false;
     }
 
     template<Matrix M1, Matrix M2>
     class MatrixExpr<ExprID::Mul, M1, M2>
             : public BinaryMatrixExpr<ExprID::Mul, M1, M2> {
+        using This = MatrixExpr<ExprID::Mul, M1, M2>;
         static_assert(canonicalized<M1, M2>());
         using Base = BinaryMatrixExpr<ExprID::Mul, M1, M2>;
     public:
@@ -118,6 +124,11 @@ namespace Physica {
         using typename Base::Tv;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         void assign(Matrix auto&& target) const;
 

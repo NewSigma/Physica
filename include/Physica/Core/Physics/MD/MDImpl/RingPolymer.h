@@ -331,7 +331,7 @@ namespace Physica {
 
     template<Scalar T, unsigned int Dim, size_t NumReplica>
     T RingPolymer<T, Dim, NumReplica>::calcRepBeta(T temperatureT, size_t numReplica) noexcept {
-        return temperatureT * Tv(PhyConst<AU>::boltzmannK * numReplica);
+        return temperatureT * Tv(PhyConst<AU>::boltzmannK * double(numReplica));
     }
 
     template<Scalar T, unsigned int Dim, size_t NumReplica>

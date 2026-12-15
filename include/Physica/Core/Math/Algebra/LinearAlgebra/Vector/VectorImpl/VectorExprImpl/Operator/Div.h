@@ -12,6 +12,7 @@ namespace Physica {
     template<class U, class V>
     class VectorExpr<ExprID::Div, U, V>
             : public BinaryVectorExpr<ExprID::Div, U, V> {
+        using This = VectorExpr<ExprID::Div, U, V>;
         static_assert(Scalar<U> || Scalar<V>, "[Error]: Either type should be Scalar");
 
         using Base = BinaryVectorExpr<ExprID::Div, U, V>;
@@ -20,7 +21,11 @@ namespace Physica {
         using typename Base::Tv;
     public:
         VectorExpr(U lhs, V rhs);
+        VectorExpr(const VectorExpr&) = default;
+        VectorExpr(VectorExpr&&) noexcept = default;
         /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         [[nodiscard]] static CoDiff<T> operator()(std::random_access_iterator auto lhs, const Scalar auto& rhs) noexcept;
         [[nodiscard]] static CoDiff<T> operator()(const Scalar auto& lhs, std::random_access_iterator auto rhs) noexcept;
         template<int Size>
@@ -103,13 +108,18 @@ namespace Physica {
     template<Vector V1, Vector V2>
     class VectorExpr<ExprID::Div, V1, V2>
             : public BinaryVectorExpr<ExprID::Div, V1, V2> {
+        using This = VectorExpr<ExprID::Div, V1, V2>;
         using Base = BinaryVectorExpr<ExprID::Div, V1, V2>;
     protected:
         using typename Base::T;
         using typename Base::Tv;
     public:
         using Base::Base;
+        VectorExpr(const VectorExpr&) = default;
+        VectorExpr(VectorExpr&&) noexcept = default;
         /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         [[nodiscard]] static CoDiff<T> operator()(std::random_access_iterator auto lhs, std::random_access_iterator auto rhs) noexcept;
         template<int Size>
         [[nodiscard]] static SIMD<T, Size> operator()(std::random_access_iterator auto lhs, std::random_access_iterator auto rhs) noexcept;

@@ -15,12 +15,16 @@ namespace Physica {
      * will be created when LoggerRuntime is initialized.
      */
     class StdLogger final : public AbstractLogger {
+        using This = StdLogger;
         std::ostream& os;
     public:
         StdLogger() = delete;
+        StdLogger(const StdLogger&) = delete;
         ~StdLogger() override = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
         /* Operations */
-        void log(LogBuffer& buffer) override final;
+        void log(LogBuffer& buffer) final;
     protected:
         //StdLogger can be created by LoggerRuntime only.
         explicit StdLogger(std::ostream& stream);

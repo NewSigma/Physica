@@ -457,7 +457,7 @@ Real<FloatMP> Real<FloatMP>::add(const Real<FloatMP>& s1, const Real<FloatMP>& s
         const int dist = small.power - (big.power - GlobalPrecision);
         const int overlap = dist > smallSize ? smallSize
                                              : ((dist < 0) ? 0 : dist);
-        carry = addArrWithArrEq(small.byte + smallSize - overlap, byte + length + small.power - big.power - overlap, overlap);
+        carry = static_cast<bool>(addArrWithArrEq(small.byte + smallSize - overlap, byte + length + small.power - big.power - overlap, overlap));
 
         int index = dist;
         while (carry != 0 && index < length) {
@@ -732,7 +732,7 @@ namespace std {
         const auto& basicConst = BasicConst::getInstance();
         const int power = obj.getPower();
         int exp = int(power * basicConst.ln_2_10);
-        double coeff = std::exp(power * basicConst.ln_2 - exp * basicConst.ln_10) * obj[obj.getSize() - 1];
+        double coeff = std::exp(power * basicConst.ln_2 - exp * basicConst.ln_10) * double(obj[obj.getSize() - 1]);
         while (coeff > 10) {
             ++exp;
             coeff /= 10;

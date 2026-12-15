@@ -21,6 +21,11 @@ namespace Physica {
         decay_rvalue_t<V2> v2;
     public:
         Cross(V1 v1_, V2 v2_);
+        Cross(const Cross&) = default;
+        Cross(Cross&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         template<ExecutePolicy P = Sequential>
         void assign(Vector auto&& v) const noexcept;

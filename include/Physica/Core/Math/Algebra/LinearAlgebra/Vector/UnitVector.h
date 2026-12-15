@@ -56,7 +56,8 @@ namespace Physica {
     constexpr size_t UnitVector<T, Length>::getLength() const noexcept {
         if constexpr (Length == Dynamic)
             return length;
-        return Length;
+        else
+            return Length;
     }
 }
 

@@ -80,7 +80,8 @@ namespace Physica {
     __host__ __device__ consteval bool UnaryVectorExpr<ID, V>::isFastAssign() noexcept {
         if constexpr (ID == ExprID::Minus)
             return std::remove_cvref_t<V>::isFastAssign();
-        return false;
+        else
+            return false;
     }
 
     template<ExprID ID, Vector V>

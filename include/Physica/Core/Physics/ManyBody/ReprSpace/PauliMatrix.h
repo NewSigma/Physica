@@ -32,8 +32,8 @@ namespace Physica {
         PauliMatrix(This&&) noexcept = default;
         ~PauliMatrix() = default;
         /* Operators */
-        This& operator=(const This&) = default;
-        This& operator=(This&&) noexcept = default;
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         constexpr static T calc(size_t row, size_t col) noexcept;
 

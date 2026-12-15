@@ -37,10 +37,10 @@ int ProcessFuture::wait() {
 
     if (WIFEXITED(status))
         error = WEXITSTATUS(status);
+    return error;
 #else
     noImpl();
 #endif
-    return error;
 }
 
 void ProcessFuture::swap(This& __restrict obj) noexcept {

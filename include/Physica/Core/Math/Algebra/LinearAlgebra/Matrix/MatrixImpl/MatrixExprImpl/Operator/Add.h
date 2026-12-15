@@ -12,12 +12,18 @@ namespace Physica {
     template<Matrix M, Scalar U>
     class MatrixExpr<ExprID::Add, M, U>
             : public BinaryMatrixExpr<ExprID::Add, M, U> {
+        using This = MatrixExpr<ExprID::Add, M, U>;
         using Base = BinaryMatrixExpr<ExprID::Add, M, U>;
     protected:
         using typename Base::T;
         using typename Base::Tv;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         void assign(Matrix auto& target) const;
 
@@ -99,6 +105,11 @@ namespace Physica {
         using typename Base::Tv;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         void assign(Matrix auto& target) const;
 

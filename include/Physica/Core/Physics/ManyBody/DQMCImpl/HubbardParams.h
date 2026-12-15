@@ -201,7 +201,6 @@ namespace Physica {
     template<Scalar T>
     void HubbardParams<T>::makeLnSpinWeights() noexcept {
         const Tr lncoshBetaMu = lncosh(calcBetaMu());
-        const int numSplit = getNumSplit();
         for (int spinUp = 0; spinUp <= numSplit; ++spinUp) {
             int sumSpin = 2 * spinUp - numSplit;
             lnSpinWeights[spinUp] = softplus(lncosh(alpha * Trv(sumSpin)) - lncoshBetaMu);

@@ -97,7 +97,8 @@ namespace Physica {
     __host__ __device__ constexpr size_t SymmArray<T, Order>::getOrder() const noexcept {
         if constexpr (Order == Dynamic)
             return order;
-        return Order;
+        else
+            return Order;
     }
 
     template<class T, size_t Order>

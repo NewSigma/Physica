@@ -99,7 +99,8 @@ namespace Physica {
     __host__ __device__ constexpr size_t device_obj<IdentityMatrix<T, Order>>::getOrder() const noexcept {
         if constexpr (Order == Dynamic)
             return order;
-        return Order;
+        else
+            return Order;
     }
 }
 

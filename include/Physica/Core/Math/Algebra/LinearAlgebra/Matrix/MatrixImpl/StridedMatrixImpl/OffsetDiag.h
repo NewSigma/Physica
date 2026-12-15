@@ -23,6 +23,7 @@ namespace Physica {
         OffsetDiag(This&&) noexcept = default;
         ~OffsetDiag() = default;
         /* Operators */
+        This& operator=(const This&) = delete;
         using Base::operator=;
         /* Operations */
         using Base::resize;

@@ -27,8 +27,16 @@ namespace Physica {
     namespace Internal {
         template<class F>
         struct BackendEntry {
+            using This = BackendEntry;
             F fn;
             std::string_view name;
+
+            BackendEntry(F fn_, std::string_view name_) : fn(std::move(fn_)), name(name_) {}
+            BackendEntry(const BackendEntry&) = default;
+            BackendEntry(BackendEntry&&) noexcept = default;
+            /* Operators */
+            This& operator=(const This&) = delete;
+            This& operator=(This&&) noexcept = delete;
         };
 
         constexpr auto toTuple(auto&& entry) {

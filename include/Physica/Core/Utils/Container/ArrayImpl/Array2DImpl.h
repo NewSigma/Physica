@@ -47,14 +47,14 @@ namespace Physica {
     constexpr Array2D<T, Major, Row, Col, Allocator>::Array2D(ArrayType arr_, IndexType r_) noexcept : arr(std::move(arr_)), r(r_) {}
 
     template<class T, int Major, size_t Row, size_t Col, class Allocator>
-    constexpr T& Array2D<T, Major, Row, Col, Allocator>::operator[](size_t r, size_t c) noexcept {
-        assert(r < getRow() && c < getCol());
-        return arr[toIndex1D(r, c)];
+    constexpr T& Array2D<T, Major, Row, Col, Allocator>::operator[](size_t row, size_t col) noexcept {
+        assert(row < getRow() && col < getCol());
+        return arr[toIndex1D(row, col)];
     }
 
     template<class T, int Major, size_t Row, size_t Col, class Allocator>
-    constexpr const T& Array2D<T, Major, Row, Col, Allocator>::operator[](size_t r, size_t c) const noexcept {
-        return const_cast<This&>(*this).operator[](r, c);
+    constexpr const T& Array2D<T, Major, Row, Col, Allocator>::operator[](size_t row, size_t col) const noexcept {
+        return const_cast<This&>(*this).operator[](row, col);
     }
 
     template<class T, int Major, size_t Row, size_t Col, class Allocator>
@@ -352,12 +352,12 @@ namespace Physica {
     }
 
     template<class T, int Major, size_t Row, size_t Col, class Allocator>
-    __host__ __device__ constexpr size_t Array2D<T, Major, Row, Col, Allocator>::toIndex1D(size_t r, size_t c) const noexcept {
-        assert(r < getRow());
-        assert(c < getCol());
+    __host__ __device__ constexpr size_t Array2D<T, Major, Row, Col, Allocator>::toIndex1D(size_t row, size_t col) const noexcept {
+        assert(row < getRow());
+        assert(col < getCol());
         if constexpr (isColMajor)
-            return getRow() * c + r;
+            return getRow() * col + row;
         else
-            return getCol() * r + c;
+            return getCol() * row + col;
     }
 }
