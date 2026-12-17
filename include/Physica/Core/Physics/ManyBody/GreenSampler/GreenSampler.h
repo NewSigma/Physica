@@ -19,7 +19,7 @@ namespace Physica {
 
         const HubbardParams<T>& params;
     private:
-        VectorND<T> rsigns;
+        VectorND<T> signs;
         size_t cursor = 0;
     public:
         GreenSampler(const HubbardParams<T>& params, size_t numSample);
@@ -31,8 +31,7 @@ namespace Physica {
         This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] T calcSign() const noexcept;
-        [[nodiscard]] T calcRSign() const noexcept;
-        [[nodiscard]] T calcRSign(size_t from, size_t to) const noexcept;
+        [[nodiscard]] T calcSign(size_t from, size_t to) const noexcept;
 
         void reset() { cursor = 0; }
         /* Getters */
@@ -41,45 +40,39 @@ namespace Physica {
         [[nodiscard]] auto getBeta() const noexcept { return params.getBeta(); }
         [[nodiscard]] const auto& getHoppingMatrix() const noexcept { return params.getHoppingMatrix(); }
 
-        [[nodiscard]] const auto& getRSigns() const noexcept { return rsigns; }
-        [[nodiscard]] size_t getNumSample() const noexcept { return rsigns.getLength(); }
+        [[nodiscard]] const auto& getSigns() const noexcept { return signs; }
+        [[nodiscard]] size_t getNumSample() const noexcept { return signs.getLength(); }
         [[nodiscard]] size_t getCursor() const noexcept { return cursor; }
     protected:
-        void sample(T rsign) noexcept;
+        void sample(T sign) noexcept;
         [[nodiscard]] T calcDensityCorr(const MatrixND<T>& green, int siteA, int siteB) const noexcept;
         [[nodiscard]] T calcDensityCorr(const MatrixND<T>& greenA, int siteA, const MatrixND<T>& greenB, int siteB) const noexcept;
     };
 
     template<Scalar T>
     GreenSampler<T>::GreenSampler(const HubbardParams<T>& params, size_t numSample)
-            : params(params), rsigns(numSample) {
+            : params(params), signs(numSample) {
         assert(numSample > 0);
     }
 
     template<Scalar T>
     auto GreenSampler<T>::calcSign() const noexcept -> T {
-        // DQMC returns relative sign, we do not care about it
-        return abs(calcRSign());
-    }
-
-    template<Scalar T>
-    auto GreenSampler<T>::calcRSign() const noexcept -> T {
         assert(cursor == 0 && "[Error]: Samples are not fully initialized!");
-        auto rsign = rsigns.mean();
-        assert(!rsign.isSubNormal());
-        return rsign;
+        auto result = signs.mean();
+        assert(!result.isSubNormal());
+        return result;
     }
 
     template<Scalar T>
-    auto GreenSampler<T>::calcRSign(size_t from, size_t to) const noexcept -> T {
-        auto rsign = rsigns.segment(from, to).mean();
-        assert(!rsign.isSubNormal());
-        return rsign;
+    auto GreenSampler<T>::calcSign(size_t from, size_t to) const noexcept -> T {
+        auto result = signs.segment(from, to).mean();
+        assert(!result.isSubNormal());
+        return result;
     }
 
     template<Scalar T>
-    void GreenSampler<T>::sample(T rsign) noexcept {
-        rsigns[cursor] = rsign;
+    void GreenSampler<T>::sample(T sign) noexcept {
+        signs[cursor] = sign;
         cursor = (cursor + 1) % getNumSample();
     }
     /**

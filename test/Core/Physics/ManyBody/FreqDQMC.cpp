@@ -66,8 +66,8 @@ namespace {
             ScalarSampler<T> density(params, NumSample), doubleOccupy(params, NumSample);
             for (int i = 0; i < NumSample; ++i) {
                 dqmc.step<RandomSource>();
-                density.sample(dqmc.getGreens(), dqmc.getRSign(), ScalarSampler<T>::Density);
-                doubleOccupy.sample(dqmc.getGreens(), dqmc.getRSign(), ScalarSampler<T>::DoubleOccupy);
+                density.sample(dqmc.getGreens(), dqmc.getSign(), ScalarSampler<T>::Density);
+                doubleOccupy.sample(dqmc.getGreens(), dqmc.getSign(), ScalarSampler<T>::DoubleOccupy);
             }
             expect<RandomSource>(scalarNear(density.calcMean(), T(1), 1E-10));
         };

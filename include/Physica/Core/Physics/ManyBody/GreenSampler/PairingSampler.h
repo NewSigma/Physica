@@ -42,7 +42,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
-        void sample(const GreenPair& greens, T rsign);
+        void sample(const GreenPair& greens, T sign);
 
         [[nodiscard]] MatrixND<T> calcRawMean() const;
         [[nodiscard]] MatrixND<T> calcMean() const;
@@ -61,7 +61,7 @@ namespace Physica {
             : Base(params, numSample), lattice(std::move(lattice)), corr(lattice.getNumCellX(), lattice.getNumCellY()), type(type) {}
 
     template<Scalar T>
-    void PairingSampler<T>::sample(const GreenPair& greens, T rsign) {
+    void PairingSampler<T>::sample(const GreenPair& greens, T sign) {
         auto buffer = MatrixND<T>(corr.getRow(), corr.getCol(), 0);
         for (size_t siteI = 0; siteI < getNumSite(); ++siteI) {
             const auto from = lattice.toIndexND(siteI);
@@ -72,8 +72,8 @@ namespace Physica {
                 buffer[dist.getX(), dist.getY()] += calcWavePairingCorr(greens, from, to) / Trv(getNumSite());
             }
         }
-        corr.toNextMean(Base::getCursor(), buffer);
-        Base::sample(rsign);
+        corr.toNextMean(Base::getCursor(), buffer * sign);
+        Base::sample(sign);
     }
 
     template<Scalar T>
@@ -83,7 +83,7 @@ namespace Physica {
 
     template<Scalar T>
     MatrixND<T> PairingSampler<T>::calcMean() const {
-        return corr * reciprocal(Base::calcRSign());
+        return corr * reciprocal(Base::calcSign());
     }
 
     template<Scalar T>

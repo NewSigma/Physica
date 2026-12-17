@@ -26,7 +26,7 @@ namespace Physica {
     private:
         MatrixND<Trv> aux;
         GreenPair greens;
-        Tv rsign = 1;
+        Tv sign = 1;
     public:
         ImagKinetic(int numSite, int numSplit);
         ImagKinetic(const This&) = default;
@@ -49,7 +49,9 @@ namespace Physica {
         [[nodiscard]] int getNumSite() const noexcept { return aux.getRow(); }
         [[nodiscard]] int getNumSplit() const noexcept { return aux.getCol(); }
         [[nodiscard]] auto& getGreens() noexcept { return greens; }
-        [[nodiscard]] Tv getRSign() const noexcept;
+        [[nodiscard]] Tv getSign() const noexcept { return sign; }
+        /* Setters */
+        void setSign(Tv sign_) noexcept { sign = sign_; }
     private:
         void flipGreens(int site, Vector2D<T> deltaRatios);
     };
@@ -95,7 +97,7 @@ namespace Physica {
         single_flip(site, split);
 
         flipGreens(site, divide(deltas, ratios));
-        rsign *= unit(ratios.values().prod());
+        sign *= unit(ratios.values().prod());
     }
 
     template<Scalar T>
@@ -110,14 +112,7 @@ namespace Physica {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
         aux.swap(obj.aux);
         greens.swap(obj.greens);
-        rsign.swap(obj.rsign);
-    }
-    /**
-     * Note that observable is <A> = <As>/<s> and signs may differ a factor. We are interested in relative sign only.
-     */
-    template<Scalar T>
-    auto ImagKinetic<T>::getRSign() const noexcept -> Tv {
-        return rsign;
+        sign.swap(obj.sign);
     }
 
     template<Scalar T>

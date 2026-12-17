@@ -62,7 +62,6 @@ namespace Physica {
         [[nodiscard]] const auto& getGreens() const noexcept { return greens; }
         [[nodiscard]] const auto& getLnAbsDet() const noexcept { return lnAbsDet; }
         [[nodiscard]] constexpr static Tr getSign() noexcept { return 1; }
-        [[nodiscard]] constexpr static Tr getRSign() noexcept { return 1; }
         [[nodiscard]] uint64_t getNumTotal() const noexcept { return numTotal; }
         [[nodiscard]] uint64_t getNumAccept() const noexcept { return numAccept; }
         /* Setters */

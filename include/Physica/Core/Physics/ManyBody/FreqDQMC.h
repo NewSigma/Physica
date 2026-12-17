@@ -73,7 +73,6 @@ namespace Physica {
         [[nodiscard]] auto&& getHMC(this auto&& self) noexcept { return self.hmc; }
         [[nodiscard]] const auto& getGreens() noexcept { return greens; }
         [[nodiscard]] Trv getSign() const noexcept { return sign; }
-        [[nodiscard]] Trv getRSign() const noexcept { return getSign(); }
         /* Setters */
         void setChemMu(Tr mu);
         /* Static members */

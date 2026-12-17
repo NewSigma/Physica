@@ -33,7 +33,7 @@ namespace {
         dqmc.step_random<RandomSource>();
         for (int i = 0; i < NumSample; ++i) {
             dqmc.step<RandomSource>();
-            expect<RandomSource>(dqmc.getRSign().isPositive());
+            expect<RandomSource>(dqmc.getSign().isPositive());
         }
     }
 
@@ -52,7 +52,7 @@ namespace {
             dqmc.step<RandomSource>();
 
             ScalarSampler<T> sampler(params, 1);
-            sampler.sample(dqmc.getGreens(), dqmc.getRSign(), ScalarSampler<T>::Kinetic);
+            sampler.sample(dqmc.getGreens(), dqmc.getSign(), ScalarSampler<T>::Kinetic);
             return sampler.calcMean();
         };
 
@@ -83,7 +83,7 @@ namespace {
         dqmc.step_for<RandomSource>(NumSplit);
         for (const auto& green : dqmc.getGreens())
             expect<RandomSource>(green.isFinite());
-        expect<RandomSource>(scalarNear(abs(dqmc.getRSign()), T(1), 1E-10));
+        expect<RandomSource>(scalarNear(abs(dqmc.getSign()), T(1), 1E-10));
     }
 
     void stability() {

@@ -15,7 +15,6 @@ namespace Physica {
         using This = ImagMagnon<T>;
         using Base = GreenSampler<T>;
         using Tc = T::ComplexType;
-        using Trv = Base::Trv;
     private:
         DenseTensor<Tc, 3> magnons;
         FFT<T> fft;
@@ -28,7 +27,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
-        void sample(const MatrixND<T>& aux, Trv rsign);
+        void sample(const MatrixND<T>& aux, T sign);
         [[nodiscard]] MatrixND<T> calcMean() const;
         /* Getters */
         [[nodiscard]] int getNumSite() const noexcept { return magnons.dim(1); }
@@ -42,12 +41,12 @@ namespace Physica {
             , fft(params.getNumSplit(), FFTW::Estimate) {}
 
     template<Scalar T>
-    void ImagMagnon<T>::sample(const MatrixND<T>& aux, Trv rsign) {
+    void ImagMagnon<T>::sample(const MatrixND<T>& aux, T sign) {
         for (size_t site = 0; site < aux.getRow(); ++site) {
             fft.transform(aux.row(site));
             magnons.fiber(Base::getCursor(), site, var()) = fft.getKSpace() * reciprocal(sqrt(T(getNumSplit())));
         }
-        Base::sample(rsign);
+        Base::sample(sign);
     }
 
     template<Scalar T>
@@ -55,7 +54,7 @@ namespace Physica {
         auto result = MatrixND<T>::generate([&](size_t r, size_t c) {
             return magnons.fiber(var(), r, c).squaredNorms().mean();
         }, getNumSite(), magnons.dim(2));
-        result *= reciprocal(Base::calcRSign());
+        result *= reciprocal(Base::calcSign());
         return result;
     }
 }

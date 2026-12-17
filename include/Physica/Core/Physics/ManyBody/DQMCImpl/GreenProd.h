@@ -23,6 +23,7 @@ namespace Physica {
         Array<CyclicChainQDT<T>, 2> chains;
         Array<DenseQR<T>, 2> qrs;
         Array<MatrixND<T>, 2> buffers;
+        Vector2D<T> detQs;
     public:
         GreenProd() = delete;
         GreenProd(const HubbardParams<T>& params);
@@ -38,6 +39,7 @@ namespace Physica {
         void single_flip(int site, int split, Vector2D<Tr> factors) noexcept;
         template<ExecutePolicy P = Sequential>
         auto calcGreens(GreenPair& greens, int split, Tr betaMu);
+        [[nodiscard]] T calcSign() const noexcept;
         void swap(This& __restrict obj) noexcept;
         /* Getters */
         [[nodiscard]] int getNumSite() const noexcept { return qrs.front().getOrder(); }
@@ -51,7 +53,8 @@ namespace Physica {
             : expT(params.getExpT())
             , chains(2, params.getNumSplit())
             , qrs(2, params.getNumSite(), params.getNumSite())
-            , buffers(2, params.getNumSite()) {}
+            , buffers(2, params.getNumSite())
+            , detQs(2, T(1)) {}
 
     template<Scalar T>
     void GreenProd<T>::invalidate(int split) {
@@ -98,6 +101,7 @@ namespace Physica {
         chains.swap(obj.chains);
         qrs.swap(obj.qrs);
         buffers.swap(obj.buffers);
+        detQs.swap(obj.detQs);
     }
 
     template<Scalar T>
@@ -109,7 +113,20 @@ namespace Physica {
         qr.compute(qdt.getMatrixQ().hermite() + buffer);
         qr.getWorking().diag() += Tr(std::numeric_limits<T>::min()); // Handle potential underflow
 
+        detQs[spin] = qdt.calcDetQ();
         buffer = qdt.getMatrixQ() * qr.getMatrixQ();
         green = qr.getMatrixR().inv() * buffer.hermite();
+    }
+    /**
+     * Must be called after calcGreens() for the same configuration to reuse its QR decompositions.
+     */
+    template<Scalar T>
+    auto GreenProd<T>::calcSign() const noexcept -> T {
+        T result = T(1);
+        for (int spin : {0, 1}) {
+            const auto& qr = qrs[spin];
+            result *= detQs[spin] * qr.calcDetQ() * unit(qr.getWorking().diag()).prod();
+        }
+        return result;
     }
 }

@@ -47,7 +47,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
-        void sample(const GreenPair& greens, T rsign);
+        void sample(const GreenPair& greens, T sign);
 
         [[nodiscard]] MatrixND<T> calcRawMean() const;
         [[nodiscard]] MatrixND<T> calcMean() const;
@@ -73,9 +73,9 @@ namespace Physica {
             , type(type) {}
 
     template<Scalar T>
-    void MatrixSampler<T>::sample(const GreenPair& greens, T rsign) {
-        observes.slice(Base::getCursor(), var(), var()) = calcCorrelation(greens[0], greens[1]) * rsign;
-        Base::sample(rsign);
+    void MatrixSampler<T>::sample(const GreenPair& greens, T sign) {
+        observes.slice(Base::getCursor(), var(), var()) = calcCorrelation(greens[0], greens[1]) * sign;
+        Base::sample(sign);
     }
 
     template<Scalar T>
@@ -88,7 +88,7 @@ namespace Physica {
 
     template<Scalar T>
     auto MatrixSampler<T>::calcMean() const -> MatrixND<T> {
-        return calcRawMean() * reciprocal(Base::calcRSign());
+        return calcRawMean() * reciprocal(Base::calcSign());
     }
 
     template<Scalar T>

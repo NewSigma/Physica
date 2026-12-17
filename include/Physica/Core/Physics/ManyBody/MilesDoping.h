@@ -75,8 +75,8 @@ namespace Physica {
         mus[0] = mu;
         for (size_t i = 0; i < numStep; ++i) {
             dqmc.template step<R>(std::forward<decltype(args)>(args)...);
-            rhoSampler.sample(dqmc.getGreens(), dqmc.getRSign(), ScalarSampler<T>::Density);
-            rho2Sampler.sample(dqmc.getGreens(), dqmc.getRSign(), ScalarSampler<T>::Density2);
+            rhoSampler.sample(dqmc.getGreens(), dqmc.getSign(), ScalarSampler<T>::Density);
+            rho2Sampler.sample(dqmc.getGreens(), dqmc.getSign(), ScalarSampler<T>::Density2);
 
             const size_t start = (i + 1) / 2;
             const auto seg = mus.segment(start, i + 1);

@@ -75,7 +75,6 @@ namespace Physica {
         [[nodiscard]] auto&& getHMC(this auto&& self) noexcept { return self.hmc; }
         [[nodiscard]] const auto& getGreens() noexcept { return greensH; }
         [[nodiscard]] Trv getSign() const noexcept { return Trv(sign); }
-        [[nodiscard]] Trv getRSign() const noexcept { return getSign(); }
         [[nodiscard]] Trv getRepelU() const noexcept { return action.getRepelU(); }
         [[nodiscard]] Trv getBeta() const noexcept { return action.getBeta(); }
         /* Setters */

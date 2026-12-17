@@ -93,7 +93,7 @@ namespace {
         dqmc.step_for<RandomSource>(8);
 
         ScalarSampler<T> sampler(params, 1);
-        sampler.sample(dqmc.getGreens(), dqmc.getRSign(), ScalarSampler<T>::Density);
+        sampler.sample(dqmc.getGreens(), dqmc.getSign(), ScalarSampler<T>::Density);
         expect<RandomSource>(scalarNear(sampler.calcMean(), T(1), 1E-10));
     }
 }

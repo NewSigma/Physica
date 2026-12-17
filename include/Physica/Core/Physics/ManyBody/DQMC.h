@@ -45,7 +45,7 @@ namespace Physica {
         This& operator=(This obj) noexcept { swap(obj); return *this; }
         /* Operations */
         template<RNG R>
-        auto step_random();
+        void step_random();
 
         template<RNG R, ExecutePolicy P = Sequential>
         void step();
@@ -61,7 +61,7 @@ namespace Physica {
         [[nodiscard]] int getNumSplit() const noexcept { return kinetic.getNumSplit(); }
         [[nodiscard]] const auto& getAuxField() const noexcept { return kinetic.getAuxField(); }
         [[nodiscard]] const auto& getGreens() noexcept { return kinetic.getGreens(); }
-        [[nodiscard]] T getRSign() const noexcept;
+        [[nodiscard]] T getSign() const noexcept;
         [[nodiscard]] uint64_t getNumTotal() const noexcept { return numTotal; }
         [[nodiscard]] uint64_t getNumAccept() const noexcept { return numAccept; }
         /* Setters */
@@ -85,11 +85,12 @@ namespace Physica {
 
     template<Scalar T>
     template<RNG R>
-    auto DQMC<T>::step_random() {
+    void DQMC<T>::step_random() {
         kinetic.template random_uniform<R>();
         productor.invalidates(getAuxField(), params.getAlpha());
         cursor = 0;
-        return calcGreens(0);
+        calcGreens(0);
+        kinetic.setSign(productor.calcSign());
     }
 
     template<Scalar T>
@@ -136,8 +137,8 @@ namespace Physica {
     }
 
     template<Scalar T>
-    T DQMC<T>::getRSign() const noexcept {
-        return kinetic.getRSign();
+    T DQMC<T>::getSign() const noexcept {
+        return kinetic.getSign();
     }
 
     template<Scalar T>

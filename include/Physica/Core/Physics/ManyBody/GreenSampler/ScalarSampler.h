@@ -38,8 +38,8 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
-        void sample(T observe, T rsign);
-        void sample(const GreenPair& greens, T rsign, Observable type);
+        void sample(T observe, T sign);
+        void sample(const GreenPair& greens, T sign, Observable type);
 
         [[nodiscard]] T calcRawMean() const;
         [[nodiscard]] T calcMean() const;
@@ -58,14 +58,14 @@ namespace Physica {
             , observes(numSample) {}
 
     template<Scalar T>
-    void ScalarSampler<T>::sample(T observe, T rsign) {
-        observes[Base::getCursor()] = observe * rsign;
-        Base::sample(rsign);
+    void ScalarSampler<T>::sample(T observe, T sign) {
+        observes[Base::getCursor()] = observe * sign;
+        Base::sample(sign);
     }
 
     template<Scalar T>
-    void ScalarSampler<T>::sample(const GreenPair& greens, T rsign, Observable type) {
-        sample(calcObservable(greens[0], greens[1], type), rsign);
+    void ScalarSampler<T>::sample(const GreenPair& greens, T sign, Observable type) {
+        sample(calcObservable(greens[0], greens[1], type), sign);
     }
 
     template<Scalar T>
@@ -75,7 +75,7 @@ namespace Physica {
 
     template<Scalar T>
     T ScalarSampler<T>::calcMean() const {
-        return calcRawMean() / Base::calcRSign();
+        return calcRawMean() / Base::calcSign();
     }
 
     template<Scalar T>
@@ -85,7 +85,7 @@ namespace Physica {
 
     template<Scalar T>
     T ScalarSampler<T>::calcMean(size_t from, size_t to) const {
-        return calcRawMean(from, to) / Base::calcRSign(from, to);
+        return calcRawMean(from, to) / Base::calcSign(from, to);
     }
 
     template<Scalar T>
