@@ -20,9 +20,7 @@ namespace Physica {
         using Params = HubbardParams<T>;
 
         using Tr = T::RealType;
-        using Tv = T::ValueType;
         using Trv = Tr::ValueType;
-        using MaybeScore = std::conditional_t<T::isDiffable(), typename T::GradType, Empty>;
 
         constexpr static bool isComplex = T::isComplex();
         static_assert(T::Prec == Float64, "[Warn]: It is highly recommended to use high-precision floats");
@@ -35,7 +33,6 @@ namespace Physica {
         Array<int> sites;
         int cursor = 0;
 
-        [[no_unique_address]] MaybeScore score = 0;
         uint64_t numTotal = 0;
         uint64_t numAccept = 0;
     public:
@@ -122,12 +119,7 @@ namespace Physica {
     template<Scalar T>
     template<ExecutePolicy P>
     auto DQMC<T>::calcGreens(int split) {
-        if constexpr (T::isDiffable()) {
-            const auto [lnAbsDet, _] = productor.template calcDetGreens<P>(kinetic.getGreens(), split, params.calcBetaMu());
-            score = lnAbsDet.grad();
-        }
-        else
-            return productor.template calcGreens<P>(kinetic.getGreens(), split, params.calcBetaMu()).wait();
+        return productor.template calcGreens<P>(kinetic.getGreens(), split, params.calcBetaMu()).wait();
     }
 
     template<Scalar T>
@@ -138,7 +130,6 @@ namespace Physica {
         productor.swap(obj.productor);
         probs.swap(obj.probs);
         sites.swap(obj.sites);
-        std::swap(score, obj.score);
         std::swap(cursor, obj.cursor);
         std::swap(numTotal, obj.numTotal);
         std::swap(numAccept, obj.numAccept);
@@ -146,12 +137,7 @@ namespace Physica {
 
     template<Scalar T>
     T DQMC<T>::getRSign() const noexcept {
-        if constexpr (T::isDiffable()) {
-            const Tv rsign = kinetic.getRSign();
-            return rsign * exp(T(Tv(0), score));
-        }
-        else
-            return kinetic.getRSign();
+        return kinetic.getRSign();
     }
 
     template<Scalar T>

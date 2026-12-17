@@ -6,8 +6,6 @@
  */
 #pragma once
 
-#include "Physica/Core/Scalar/Diff.h"
-#include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DiffDenseMatrix.h"
 #include "GreenSampler.h"
 #include "Physica/Core/Physics/ManyBody/DQMCImpl/ImagKinetic.h"
 
@@ -18,7 +16,6 @@ namespace Physica {
         using Base = GreenSampler<T>;
         using GreenPair = ImagKinetic<T>::GreenPair;
 
-        using typename Base::Tv;
         using typename Base::Trv;
     public:
         enum Observable : char {
@@ -73,10 +70,7 @@ namespace Physica {
 
     template<Scalar T>
     T ScalarSampler<T>::calcRawMean() const {
-        if constexpr (T::isDiffable())
-            return Base::calcGradScore(observes.mean());
-        else
-            return observes.mean();
+        return observes.mean();
     }
 
     template<Scalar T>

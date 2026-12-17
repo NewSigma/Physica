@@ -48,7 +48,6 @@ namespace Physica {
         void sample(T rsign) noexcept;
         [[nodiscard]] T calcDensityCorr(const MatrixND<T>& green, int siteA, int siteB) const noexcept;
         [[nodiscard]] T calcDensityCorr(const MatrixND<T>& greenA, int siteA, const MatrixND<T>& greenB, int siteB) const noexcept;
-        [[nodiscard]] T calcGradScore(T result) const noexcept;
     };
 
     template<Scalar T>
@@ -68,10 +67,7 @@ namespace Physica {
         assert(cursor == 0 && "[Error]: Samples are not fully initialized!");
         auto rsign = rsigns.mean();
         assert(!rsign.isSubNormal());
-        if constexpr (T::isDiffable())
-            return calcGradScore(rsign);
-        else
-            return rsign;
+        return rsign;
     }
 
     template<Scalar T>
@@ -107,15 +103,5 @@ namespace Physica {
         assert(siteA < getNumSite());
         assert(siteB < getNumSite());
         return (Trv(1) - greenA[siteA, siteA]) * (Trv(1) - greenB[siteB, siteB]);
-    }
-    /**
-     * Calculate grad using score-function approach
-     */
-    template<Scalar T>
-    T GreenSampler<T>::calcGradScore(T result) const noexcept {
-        if constexpr (T::isDiffable())
-            return result / T(Tv(1), hadamard(rsigns.values(), rsigns.grads()).mean());
-        else
-            return result;
     }
 }
