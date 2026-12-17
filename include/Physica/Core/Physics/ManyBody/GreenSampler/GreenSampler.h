@@ -30,9 +30,6 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
-        [[nodiscard]] T calcSign() const noexcept;
-        [[nodiscard]] T calcSign(size_t from, size_t to) const noexcept;
-
         void reset() { cursor = 0; }
         /* Getters */
         [[nodiscard]] int getNumSite() const noexcept { return params.getNumSite(); }
@@ -53,21 +50,6 @@ namespace Physica {
     GreenSampler<T>::GreenSampler(const HubbardParams<T>& params, size_t numSample)
             : params(params), signs(numSample) {
         assert(numSample > 0);
-    }
-
-    template<Scalar T>
-    auto GreenSampler<T>::calcSign() const noexcept -> T {
-        assert(cursor == 0 && "[Error]: Samples are not fully initialized!");
-        auto result = signs.mean();
-        assert(!result.isSubNormal());
-        return result;
-    }
-
-    template<Scalar T>
-    auto GreenSampler<T>::calcSign(size_t from, size_t to) const noexcept -> T {
-        auto result = signs.segment(from, to).mean();
-        assert(!result.isSubNormal());
-        return result;
     }
 
     template<Scalar T>

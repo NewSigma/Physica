@@ -82,8 +82,8 @@ namespace Physica {
             const auto seg = mus.segment(start, i + 1);
             const Tr mu_ave = seg.mean();
             const Tr mu_var = seg.variance();
-            const Tr rho_ave = rhoSampler.calcMean(start, i + 1).real();
-            const Tr rho2_ave = rho2Sampler.calcMean(start, i + 1).real();
+            const Tr rho_ave = (rhoSampler.getObserves().segment(start, i + 1).mean() / rhoSampler.getSigns().segment(start, i + 1).mean()).real();
+            const Tr rho2_ave = (rho2Sampler.getObserves().segment(start, i + 1).mean() / rho2Sampler.getSigns().segment(start, i + 1).mean()).real();
             const Tr rho_var = fma(-rho_ave, rho_ave, rho2_ave);
 
             const Tr kappaFluc = factor * rho_var;
@@ -103,7 +103,7 @@ namespace Physica {
         }
         const size_t start = numStep / 2;
         const Tr mu_ave = mus.segment(start, numStep).mean();
-        const Tr rho_ave = rhoSampler.calcMean(start, numStep).real();
+        const Tr rho_ave = (rhoSampler.getObserves().segment(start, numStep).mean() / rhoSampler.getSigns().segment(start, numStep).mean()).real();
         return {mu_ave, rho_ave};
     }
 

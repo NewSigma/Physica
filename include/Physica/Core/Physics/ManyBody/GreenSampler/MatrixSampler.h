@@ -6,6 +6,7 @@
  */
 #pragma once
 
+#include <limits>
 #include "GreenSampler.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Tensor/DenseTensor.h"
 #include "Physica/Core/Math/Transform/FFT.h"
@@ -23,11 +24,9 @@ namespace Physica {
         using This = MatrixSampler<T>;
         using Base = GreenSampler<T>;
         using GreenPair = ImagKinetic<T>::GreenPair;
-        constexpr static int Dim = 2;
-
         using typename Base::Tr;
-        using typename Base::Tv;
         using typename Base::Trv;
+        constexpr static int Dim = 2;
     public:
         enum Observable : char {
             Spin,
@@ -49,11 +48,8 @@ namespace Physica {
         /* Operations */
         void sample(const GreenPair& greens, T sign);
 
-        [[nodiscard]] MatrixND<T> calcRawMean() const;
-        [[nodiscard]] MatrixND<T> calcMean() const;
-        [[nodiscard]] MatrixND<Tr> calcStructFactor() const;
+        [[nodiscard]] MatrixND<Tr> calcStructFactor(const MatrixND<T>& mean) const;
         /* Getters */
-        using Base::getNumSample;
         [[nodiscard]] const auto& getObserves() const noexcept { return observes; }
         [[nodiscard]] size_t getNumSiteX() const noexcept { return lattice.getNumCellX(); }
         [[nodiscard]] size_t getNumSiteY() const noexcept { return lattice.getNumCellY(); }
@@ -76,42 +72,6 @@ namespace Physica {
     void MatrixSampler<T>::sample(const GreenPair& greens, T sign) {
         observes.slice(Base::getCursor(), var(), var()) = calcCorrelation(greens[0], greens[1]) * sign;
         Base::sample(sign);
-    }
-
-    template<Scalar T>
-    auto MatrixSampler<T>::calcRawMean() const -> MatrixND<T> {
-        MatrixND<T> result(getNumSiteX(), getNumSiteY());
-        for (size_t i = 0; i < observes.dim(0); ++i)
-            result.toNextMean(i, observes.slice(i, var(), var()));
-        return result;
-    }
-
-    template<Scalar T>
-    auto MatrixSampler<T>::calcMean() const -> MatrixND<T> {
-        return calcRawMean() * reciprocal(Base::calcSign());
-    }
-
-    template<Scalar T>
-    auto MatrixSampler<T>::calcStructFactor() const -> MatrixND<Tr> {
-        FFT<T, Dim> fft(lattice.getSuperSize(), FFTW::Estimate);
-        fft.getRSpace() = calcMean();
-        fft.transform();
-
-        MatrixND<Tr> result = fft.getKSpace().squaredNorms();
-        if (type == Spin) {
-            // Add a minimum value to highlight the paramagnetic phase
-            result += Trv(std::numeric_limits<T>::min());
-        }
-        else if (type == Charge) {
-            // Ignore numerical errors
-            const int kX = getNumSiteX();
-            const int kY = FFT<T, 1>::rSizeToKSize(getNumSiteY());
-            for (int x = 0; x < kX; ++x)
-                for (int y = 0; y < kY; ++y)
-                    if (result[x, y] < square(Trv(std::numeric_limits<T>::epsilon())))
-                        result[x, y] = 0;
-        }
-        return result;
     }
 
     template<Scalar T>
@@ -145,5 +105,28 @@ namespace Physica {
         default:
             unreachable();
         }
+    }
+
+    template<Scalar T>
+    auto MatrixSampler<T>::calcStructFactor(const MatrixND<T>& mean) const -> MatrixND<Tr> {
+        FFT<T, Dim> fft(lattice.getSuperSize(), FFTW::Estimate);
+        fft.getRSpace() = mean;
+        fft.transform();
+
+        MatrixND<Tr> result = fft.getKSpace().squaredNorms();
+        if (type == Spin) {
+            // Add a minimum value to highlight the paramagnetic phase
+            result += Trv(std::numeric_limits<T>::min());
+        }
+        else if (type == Charge) {
+            // Ignore numerical errors
+            const int kX = lattice.getNumCellX();
+            const int kY = FFT<T, 1>::rSizeToKSize(lattice.getNumCellY());
+            for (int x = 0; x < kX; ++x)
+                for (int y = 0; y < kY; ++y)
+                    if (result[x, y] < square(Trv(std::numeric_limits<T>::epsilon())))
+                        result[x, y] = 0;
+        }
+        return result;
     }
 }

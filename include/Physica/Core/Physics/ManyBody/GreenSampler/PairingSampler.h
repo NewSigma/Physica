@@ -7,6 +7,7 @@
 #pragma once
 
 #include "GreenSampler.h"
+#include "Physica/Core/Math/Algebra/LinearAlgebra/Tensor/DenseTensor.h"
 #include "Physica/Core/Physics/ManyBody/DQMCImpl/ImagKinetic.h"
 
 namespace Physica {
@@ -31,7 +32,7 @@ namespace Physica {
         };
     private:
         SquareLattice<2> lattice;
-        MatrixND<T> corr;
+        DenseTensor<T, 3> observes;
         Observable type;
     public:
         PairingSampler(const HubbardParams<T>& params, SquareLattice<2> lattice, size_t numSample, Observable type);
@@ -43,10 +44,8 @@ namespace Physica {
         This& operator=(This&&) noexcept = delete;
         /* Operations */
         void sample(const GreenPair& greens, T sign);
-
-        [[nodiscard]] MatrixND<T> calcRawMean() const;
-        [[nodiscard]] MatrixND<T> calcMean() const;
         /* Getters */
+        [[nodiscard]] const auto& getObserves() const noexcept { return observes; }
         [[nodiscard]] size_t getNumSite() const noexcept { return lattice.getNumSuperCellSite(); }
     private:
         [[nodiscard]] T calcWavePairingCorr(const GreenPair& greens, IndexType from, IndexType to);
@@ -58,11 +57,14 @@ namespace Physica {
 
     template<Scalar T>
     PairingSampler<T>::PairingSampler(const HubbardParams<T>& params, SquareLattice<2> lattice, size_t numSample, Observable type)
-            : Base(params, numSample), lattice(std::move(lattice)), corr(lattice.getNumCellX(), lattice.getNumCellY()), type(type) {}
+            : Base(params, numSample)
+            , lattice(std::move(lattice))
+            , observes(numSample, this->lattice.getNumCellX(), this->lattice.getNumCellY())
+            , type(type) {}
 
     template<Scalar T>
     void PairingSampler<T>::sample(const GreenPair& greens, T sign) {
-        auto buffer = MatrixND<T>(corr.getRow(), corr.getCol(), 0);
+        auto buffer = MatrixND<T>(observes.dim(1), observes.dim(2), 0);
         for (size_t siteI = 0; siteI < getNumSite(); ++siteI) {
             const auto from = lattice.toIndexND(siteI);
             for (size_t siteM = 0; siteM < getNumSite(); ++siteM) {
@@ -72,18 +74,8 @@ namespace Physica {
                 buffer[dist.getX(), dist.getY()] += calcWavePairingCorr(greens, from, to) / Trv(getNumSite());
             }
         }
-        corr.toNextMean(Base::getCursor(), buffer * sign);
+        observes.slice(Base::getCursor(), var(), var()) = buffer * sign;
         Base::sample(sign);
-    }
-
-    template<Scalar T>
-    MatrixND<T> PairingSampler<T>::calcRawMean() const {
-        return corr;
-    }
-
-    template<Scalar T>
-    MatrixND<T> PairingSampler<T>::calcMean() const {
-        return corr * reciprocal(Base::calcSign());
     }
 
     template<Scalar T>
@@ -139,7 +131,7 @@ namespace Physica {
         };
 
         const auto& [greenU, greenD] = greens;
-        T x1 = fma(calcHopping(greenU, siteM, siteI), calcHopping(greenD, siteN, siteJ), Trv(0));
+        T x1 = fma(calcHopping(greenU, siteM, siteI), calcHopping(greenD, siteN, siteJ), T(0));
         T x2 = fma(calcHopping(greenU, siteM, siteJ), calcHopping(greenD, siteN, siteI), x1);
         T x3 = fma(calcHopping(greenD, siteM, siteI), calcHopping(greenU, siteN, siteJ), x2);
         return fma(calcHopping(greenD, siteM, siteJ), calcHopping(greenU, siteN, siteI), x3);

@@ -53,7 +53,7 @@ namespace {
 
             ScalarSampler<T> sampler(params, 1);
             sampler.sample(dqmc.getGreens(), dqmc.getSign(), ScalarSampler<T>::Kinetic);
-            return sampler.calcMean();
+            return sampler.getObserves().mean() / sampler.getSigns().mean();
         };
 
         constexpr double Prec = 1E-3;

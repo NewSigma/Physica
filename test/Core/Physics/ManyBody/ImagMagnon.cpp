@@ -13,10 +13,10 @@ int main() {
     syntax_only([]() {
         using T = cfloat64;
         ImagMagnon<T> sampler({}, 1UZ);
+        std::ignore = sampler.getObserves();
+        std::ignore = sampler.getSigns();
         std::ignore = sampler.getNumSite();
         std::ignore = sampler.getNumSplit();
-        std::ignore = sampler.calcMean();
-        std::ignore = sampler.calcSign();
     });
     return 0;
 }

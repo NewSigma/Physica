@@ -14,9 +14,9 @@ namespace Physica {
     class ImagMagnon : public GreenSampler<T> {
         using This = ImagMagnon<T>;
         using Base = GreenSampler<T>;
-        using Tc = T::ComplexType;
+        using Trv = Base::Trv;
     private:
-        DenseTensor<Tc, 3> magnons;
+        DenseTensor<T, 3> observes;
         FFT<T> fft;
     public:
         ImagMagnon(const HubbardParams<T>& params, size_t numSample);
@@ -28,33 +28,25 @@ namespace Physica {
         This& operator=(This&&) noexcept = delete;
         /* Operations */
         void sample(const MatrixND<T>& aux, T sign);
-        [[nodiscard]] MatrixND<T> calcMean() const;
         /* Getters */
-        [[nodiscard]] int getNumSite() const noexcept { return magnons.dim(1); }
+        [[nodiscard]] const auto& getObserves() const noexcept { return observes; }
+        [[nodiscard]] int getNumSite() const noexcept { return observes.dim(1); }
         [[nodiscard]] int getNumSplit() const noexcept { return fft.getRSpaceSize(); }
     };
 
     template<Scalar T>
     ImagMagnon<T>::ImagMagnon(const HubbardParams<T>& params, size_t numSample)
             : Base(params, numSample)
-            , magnons(numSample, size_t(params.getNumSite()), size_t(FFT<T>::rSizeToKSize(params.getNumSplit())))
+            , observes(numSample, size_t(params.getNumSite()), size_t(FFT<T>::rSizeToKSize(params.getNumSplit())))
             , fft(params.getNumSplit(), FFTW::Estimate) {}
 
     template<Scalar T>
     void ImagMagnon<T>::sample(const MatrixND<T>& aux, T sign) {
         for (size_t site = 0; site < aux.getRow(); ++site) {
             fft.transform(aux.row(site));
-            magnons.fiber(Base::getCursor(), site, var()) = fft.getKSpace() * reciprocal(sqrt(T(getNumSplit())));
+            const auto kSpace = fft.getKSpace().squaredNorms() * reciprocal(Trv(getNumSplit()));
+            observes.fiber(Base::getCursor(), site, var()) = kSpace * sign;
         }
         Base::sample(sign);
-    }
-
-    template<Scalar T>
-    auto ImagMagnon<T>::calcMean() const -> MatrixND<T> {
-        auto result = MatrixND<T>::generate([&](size_t r, size_t c) {
-            return magnons.fiber(var(), r, c).squaredNorms().mean();
-        }, getNumSite(), magnons.dim(2));
-        result *= reciprocal(Base::calcSign());
-        return result;
     }
 }

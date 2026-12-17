@@ -69,7 +69,7 @@ namespace {
                 density.sample(dqmc.getGreens(), dqmc.getSign(), ScalarSampler<T>::Density);
                 doubleOccupy.sample(dqmc.getGreens(), dqmc.getSign(), ScalarSampler<T>::DoubleOccupy);
             }
-            expect<RandomSource>(scalarNear(density.calcMean(), T(1), 1E-10));
+            expect<RandomSource>(scalarNear(density.getObserves().mean() / density.getSigns().mean(), T(1), 1E-10));
         };
         verify(1);
         verify(2 * FreqDQMC<Tc>::calcFreqCutoff(Beta, FreqDensity));

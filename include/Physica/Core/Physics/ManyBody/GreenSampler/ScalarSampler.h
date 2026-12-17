@@ -40,11 +40,6 @@ namespace Physica {
         /* Operations */
         void sample(T observe, T sign);
         void sample(const GreenPair& greens, T sign, Observable type);
-
-        [[nodiscard]] T calcRawMean() const;
-        [[nodiscard]] T calcMean() const;
-        [[nodiscard]] T calcRawMean(size_t from, size_t to) const;
-        [[nodiscard]] T calcMean(size_t from, size_t to) const;
         /* Getters */
         using Base::getNumSite;
         [[nodiscard]] const auto& getObserves() const noexcept { return observes; }
@@ -66,26 +61,6 @@ namespace Physica {
     template<Scalar T>
     void ScalarSampler<T>::sample(const GreenPair& greens, T sign, Observable type) {
         sample(calcObservable(greens[0], greens[1], type), sign);
-    }
-
-    template<Scalar T>
-    T ScalarSampler<T>::calcRawMean() const {
-        return observes.mean();
-    }
-
-    template<Scalar T>
-    T ScalarSampler<T>::calcMean() const {
-        return calcRawMean() / Base::calcSign();
-    }
-
-    template<Scalar T>
-    T ScalarSampler<T>::calcRawMean(size_t from, size_t to) const {
-        return observes.segment(from, to).mean();
-    }
-
-    template<Scalar T>
-    T ScalarSampler<T>::calcMean(size_t from, size_t to) const {
-        return calcRawMean(from, to) / Base::calcSign(from, to);
     }
 
     template<Scalar T>

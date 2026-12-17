@@ -94,7 +94,7 @@ namespace {
 
         ScalarSampler<T> sampler(params, 1);
         sampler.sample(dqmc.getGreens(), dqmc.getSign(), ScalarSampler<T>::Density);
-        expect<RandomSource>(scalarNear(sampler.calcMean(), T(1), 1E-10));
+        expect<RandomSource>(scalarNear(sampler.getObserves().mean() / sampler.getSigns().mean(), T(1), 1E-10));
     }
 }
 
