@@ -8,7 +8,6 @@ add_subdirectory(Plot)
 
 set_target_properties(PhysicaGui PROPERTIES
     EXPORT_NAME Gui
-    INSTALL_RPATH \${ORIGIN}
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR})
 
