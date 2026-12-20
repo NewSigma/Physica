@@ -6,7 +6,7 @@
  */
 #include <print>
 #include "Physica/Core/Scalar/Real.h"
-#include "Physica/Core/Scalar/ScalarImpl/ArrayArithmetic.h"
+#include "../ArrayArithmetic.h"
 #include "Physica/Core/Utils/Container/Array.h"
 
 using namespace Physica;

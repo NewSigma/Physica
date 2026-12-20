@@ -9,7 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 #include "Physica/Core/Scalar/Real.h"
-#include "Physica/Core/Scalar/ScalarImpl/ArrayArithmetic.h"
+#include "ArrayArithmetic.h"
 
 using namespace Physica;
 

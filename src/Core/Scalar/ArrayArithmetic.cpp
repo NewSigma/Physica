@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
-#include "Physica/Core/Scalar/ScalarImpl/ArrayArithmetic.h"
+#include "ArrayArithmetic.h"
 #include "Physica/Core/Utils/Allocator/HostAllocator.h"
 #include "Physica/Core/Utils/NoImpl.h"
 
