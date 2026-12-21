@@ -105,7 +105,7 @@ namespace Physica {
     template<class Expr, class Target>
     __host__ __device__ consteval bool MatrixExpr<ExprID::Mul, M, U>::handleGEMM() noexcept {
         using X = remove_device_obj_t<std::remove_cvref_t<Expr>>;
-        if constexpr (instanceof<X, GEMM>)
+        if constexpr (instanceof<X, GEMM> || instanceof<X, ChainedGEMM>)
             return requires(Expr&& expr, Target&& target) { expr.assign_scale_add(target, Tv{}, Tv{}); };
         else
             return false;
@@ -179,7 +179,15 @@ namespace Physica {
 
     template<Matrix M, Scalar U>
     [[nodiscard, gnu::always_inline]] inline auto operator*(M&& m, U&& x) noexcept requires(!DeviceObj<M>) {
-        return MatrixExpr<ExprID::Mul, M&&, U&&>(std::forward<M>(m), std::forward<U>(x));
+        using X = remove_device_obj_t<std::remove_cvref_t<M>>;
+        if constexpr (instanceof_x<X, MatrixExpr>) {
+            if constexpr (X::getExprID() == ExprID::Minus)
+                return std::forward<M>(m).getExpr() * (-std::forward<U>(x));
+            else
+                return MatrixExpr<ExprID::Mul, M&&, U&&>(std::forward<M>(m), std::forward<U>(x));
+        }
+        else
+            return MatrixExpr<ExprID::Mul, M&&, U&&>(std::forward<M>(m), std::forward<U>(x));
     }
 
     template<Matrix M, Scalar U>

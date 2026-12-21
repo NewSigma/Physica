@@ -23,7 +23,7 @@ namespace Physica {
     public:
         DiagMatrix() = default;
         explicit DiagMatrix(size_t order);
-        explicit DiagMatrix(const Vector auto& diags_);
+        explicit DiagMatrix(VectorType diags_) noexcept;
         DiagMatrix(const This&) = default;
         DiagMatrix(This&&) noexcept = default;
         ~DiagMatrix() = default;
@@ -64,7 +64,7 @@ namespace Physica {
     DiagMatrix<T, Order>::DiagMatrix(size_t order) : diags(order) {}
 
     template<Scalar T, size_t Order>
-    DiagMatrix<T, Order>::DiagMatrix(const Vector auto& diags_) : diags(diags_) {}
+    DiagMatrix<T, Order>::DiagMatrix(VectorType diags_) noexcept : diags(std::move(diags_)) {}
 
     template<Scalar T, size_t Order>
     void DiagMatrix<T, Order>::operator*=(const Scalar auto& x) {

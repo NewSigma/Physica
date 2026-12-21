@@ -42,7 +42,12 @@ namespace Physica {
     template<Matrix M, Scalar U>
     template<ExecutePolicy P>
     void MatrixExpr<ExprID::Add, M, U>::assign(Matrix auto&& target) const {
-        if constexpr (MatrixMajor::isSameMajor<M, decltype(target)>())
+        if constexpr (std::remove_cvref_t<M>::isFastAssign()) {
+            target.assert_assign(*this);
+            getLHS().template assign<P>(target);
+            (target.flatten() + getRHS()).template assign<P>(target.flatten());
+        }
+        else if constexpr (MatrixMajor::isSameMajor<M, decltype(target)>())
             (getLHS().flatten() + getRHS()).template assign<P>(target.flatten());
         else
             Base::template assign<P>(target);
@@ -114,7 +119,7 @@ namespace Physica {
         This& operator=(This&&) noexcept = delete;
         /* Operations */
         template<ExecutePolicy P = Sequential>
-        void assign(Matrix auto& target) const;
+        void assign(Matrix auto&& target) const;
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
@@ -125,17 +130,33 @@ namespace Physica {
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
+        /* Static members */
+        [[nodiscard]] __host__ __device__ consteval static bool isFastAssign() noexcept;
     };
 
     template<Matrix M1, Matrix M2>
     template<ExecutePolicy P>
-    void MatrixExpr<ExprID::Add, M1, M2>::assign(Matrix auto& target) const {
-        constexpr bool SameMajor1 = MatrixMajor::isSameMajor<M1, decltype(target)>();
-        constexpr bool SameMajor2 = MatrixMajor::isSameMajor<M2, decltype(target)>();
-        if constexpr (SameMajor1 && SameMajor2)
-            (getLHS().flatten() + getRHS().flatten()).template assign<P>(target.flatten());
-        else
-            Base::template assign<P>(target);
+    void MatrixExpr<ExprID::Add, M1, M2>::assign(Matrix auto&& target) const {
+        constexpr bool FastAssign1 = std::remove_cvref_t<M1>::isFastAssign();
+        constexpr bool FastAssign2 = std::remove_cvref_t<M2>::isFastAssign();
+        if constexpr (FastAssign1 && !FastAssign2) {
+            target.assert_assign(*this);
+            getRHS().template assign<P>(target);
+            getLHS().template assign_add<P>(target);
+        }
+        else if constexpr (FastAssign2) {
+            target.assert_assign(*this);
+            getLHS().template assign<P>(target);
+            getRHS().template assign_add<P>(target);
+        }
+        else {
+            constexpr bool SameMajor1 = MatrixMajor::isSameMajor<M1, decltype(target)>();
+            constexpr bool SameMajor2 = MatrixMajor::isSameMajor<M2, decltype(target)>();
+            if constexpr (SameMajor1 && SameMajor2)
+                (getLHS().flatten() + getRHS().flatten()).template assign<P>(target.flatten());
+            else
+                Base::template assign<P>(target);
+        }
     }
 
     template<Matrix M1, Matrix M2>
@@ -158,6 +179,11 @@ namespace Physica {
     auto MatrixExpr<ExprID::Add, M1, M2>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().values();
+    }
+
+    template<Matrix M1, Matrix M2>
+    __host__ __device__ consteval bool MatrixExpr<ExprID::Add, M1, M2>::isFastAssign() noexcept {
+        return std::remove_cvref_t<M1>::isFastAssign() || std::remove_cvref_t<M2>::isFastAssign();
     }
 
     template<Matrix M, Scalar U>

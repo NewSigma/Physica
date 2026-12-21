@@ -28,6 +28,7 @@ namespace Physica {
         constexpr static size_t NumOperands = sizeof...(Ms);
     protected:
         using typename Base::T;
+        using typename Base::Tv;
     private:
         template<class U>
         using MatrixType = DenseMatrix<U, MatrixMajor::Col, Dynamic, Dynamic, HostAllocator<U>>;
@@ -50,6 +51,8 @@ namespace Physica {
         void assign_base(Matrix auto&& target) const;
         template<ExecutePolicy P = Sequential>
         void assign_add(Matrix auto&& target) const;
+        template<ExecutePolicy P = Sequential>
+        void assign_scale_add(Matrix auto&& target, Tv alpha, Tv beta) const;
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
 
@@ -64,16 +67,19 @@ namespace Physica {
         [[nodiscard]] constexpr decltype(auto) get(this auto&& self) noexcept;
         [[nodiscard]] auto asTuple(this auto&& self) noexcept;
         /* Static members */
+        [[nodiscard]] __host__ __device__ consteval static bool isFastAssign() noexcept { return true; }
         [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static size_t getColAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static int getMajor() noexcept;
     private:
-        [[nodiscard]] auto getDims() const noexcept;
         [[nodiscard]] auto multiply() const -> MatrixType<T>;
-        [[nodiscard]] auto multiply(const MatrixChainAnalyser& solver, const std::array<MatrixType<T>, NumOperands>& leaves, size_t from, size_t to) const -> MatrixType<T>;
+        [[nodiscard]] auto multiply(const MatrixChainAnalyser& solver, const Array<MatrixType<T>, NumOperands>& leaves, size_t from, size_t to) const -> MatrixType<T>;
 
         template<size_t I = 0>
         void check() const noexcept;
+        /* Getters */
+        [[nodiscard]] auto getDims() const noexcept;
+        [[nodiscard]] auto materialize() const noexcept;
     };
 
     template<Matrix... Ms>
@@ -108,6 +114,18 @@ namespace Physica {
     void ChainedGEMM<Ms...>::assign_add(Matrix auto&& target) const {
         target.assert_assign(*this);
         multiply().assign_add(target);
+    }
+
+    template<Matrix... Ms>
+    template<ExecutePolicy P>
+    void ChainedGEMM<Ms...>::assign_scale_add(Matrix auto&& target, Tv alpha, Tv beta) const {
+        target.assert_assign(*this);
+        const auto solver = makeAnalyser();
+        const auto leaves = materialize();
+        const size_t cut = solver.getPrice(0, NumOperands - 1);
+        const auto lhs = multiply(solver, leaves, 0, cut);
+        const auto rhs = multiply(solver, leaves, cut + 1, NumOperands - 1);
+        (lhs * rhs).template assign_scale_add<P>(std::forward<decltype(target)>(target), alpha, beta);
     }
 
     template<Matrix... Ms>
@@ -156,27 +174,13 @@ namespace Physica {
     }
 
     template<Matrix... Ms>
-    auto ChainedGEMM<Ms...>::getDims() const noexcept {
-        std::array<size_t, NumOperands + 1> dims{};
-        dims[0] = get<0>().getRow();
-        [&]<size_t... Is>(std::index_sequence<Is...>) {
-            ((dims[Is + 1] = get<Is>().getCol()), ...);
-        }(std::make_index_sequence<NumOperands>{});
-        return dims;
-    }
-
-    template<Matrix... Ms>
     auto ChainedGEMM<Ms...>::multiply() const -> MatrixType<T> {
-        const auto solver = makeAnalyser();
-        const auto leaves = std::apply([](const auto&... ops) {
-            return std::array{MatrixType<T>(ops)...};
-        }, operands);
-        return multiply(solver, leaves, 0, NumOperands - 1);
+        return multiply(makeAnalyser(), materialize(), 0, NumOperands - 1);
     }
 
     template<Matrix... Ms>
     auto ChainedGEMM<Ms...>::multiply(const MatrixChainAnalyser& solver,
-                                      const std::array<MatrixType<T>, NumOperands>& leaves,
+                                      const Array<MatrixType<T>, NumOperands>& leaves,
                                       size_t from,
                                       size_t to) const -> MatrixType<T> {
         if (from == to)
@@ -194,6 +198,23 @@ namespace Physica {
             assert(get<I>().getCol() == get<I + 1>().getRow() && "[Error]: Dimensions do not match in a chain");
             check<I + 1>();
         }
+    }
+
+    template<Matrix... Ms>
+    auto ChainedGEMM<Ms...>::getDims() const noexcept {
+        Array<size_t, NumOperands + 1> dims{};
+        dims[0] = get<0>().getRow();
+        [&]<size_t... Is>(std::index_sequence<Is...>) {
+            ((dims[Is + 1] = get<Is>().getCol()), ...);
+        }(std::make_index_sequence<NumOperands>{});
+        return dims;
+    }
+
+    template<Matrix... Ms>
+    auto ChainedGEMM<Ms...>::materialize() const noexcept {
+        return std::apply([](const auto&... ops) {
+            return Array<MatrixType<T>, NumOperands>{MatrixType<T>(ops)...};
+        }, operands);
     }
 }
 

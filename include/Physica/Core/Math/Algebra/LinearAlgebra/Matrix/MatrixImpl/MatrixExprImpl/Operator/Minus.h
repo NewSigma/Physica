@@ -34,6 +34,8 @@ namespace Physica {
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const { return -Base::getExpr().calc(row, col); }
 
         [[nodiscard]] auto values(this auto&&) noexcept;
+        /* Static members */
+        [[nodiscard]] __host__ __device__ consteval static bool isFastAssign() noexcept;
     private:
         template<class Expr, class Target>
         [[nodiscard]] __host__ __device__ consteval static bool handleGEMM() noexcept;
@@ -74,10 +76,16 @@ namespace Physica {
     }
 
     template<Matrix M>
+    __host__ __device__ consteval bool MatrixExpr<ExprID::Minus, M>::isFastAssign() noexcept {
+        using X = remove_device_obj_t<std::remove_cvref_t<M>>;
+        return instanceof<X, GEMM> || instanceof<X, ChainedGEMM>;
+    }
+
+    template<Matrix M>
     template<class Expr, class Target>
     __host__ __device__ consteval bool MatrixExpr<ExprID::Minus, M>::handleGEMM() noexcept {
         using X = remove_device_obj_t<std::remove_cvref_t<Expr>>;
-        if constexpr (instanceof<X, GEMM>)
+        if constexpr (instanceof<X, GEMM> || instanceof<X, ChainedGEMM>)
             return requires(Expr&& expr, Target&& target) { expr.assign_scale_add(target, Tv{}, Tv{}); };
         else
             return false;

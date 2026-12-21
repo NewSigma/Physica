@@ -173,7 +173,15 @@ namespace Physica {
 
     template<Matrix M, Scalar U>
     [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto operator*(M&& m, U&& x) noexcept requires(DeviceObj<M>) {
-        return device_obj<MatrixExpr<ExprID::Mul, remove_device_obj_t<M&&>, U&&>>(std::forward<M>(m), std::forward<U>(x));
+        using X = remove_device_obj_t<std::remove_cvref_t<M>>;
+        if constexpr (instanceof_x<X, MatrixExpr>) {
+            if constexpr (X::getExprID() == ExprID::Minus)
+                return std::forward<M>(m).getExpr() * (-std::forward<U>(x));
+            else
+                return device_obj<MatrixExpr<ExprID::Mul, remove_device_obj_t<M&&>, U&&>>(std::forward<M>(m), std::forward<U>(x));
+        }
+        else
+            return device_obj<MatrixExpr<ExprID::Mul, remove_device_obj_t<M&&>, U&&>>(std::forward<M>(m), std::forward<U>(x));
     }
 
     template<Matrix M, Scalar U>
