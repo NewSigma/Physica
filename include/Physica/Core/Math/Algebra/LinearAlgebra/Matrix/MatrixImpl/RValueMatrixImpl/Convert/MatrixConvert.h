@@ -123,10 +123,10 @@ namespace Physica {
     void SquaredNormMatrix<M>::reverse(const auto& grad) const noexcept {
         using U = decltype(grad);
         if constexpr (Scalar<U>)
-            mat.reverse((Trv(2) * grad) * mat.values());
+            mat.reverse((Trv(2) * grad) * mat.values().conjugate());
         else {
             static_assert(Matrix<U>);
-            mat.reverse(hadamard(Trv(2) * mat.values(), grad));
+            mat.reverse(hadamard(Trv(2) * mat.values().conjugate(), grad));
         }
     }
 

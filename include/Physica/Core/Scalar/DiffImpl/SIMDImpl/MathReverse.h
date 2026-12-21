@@ -26,7 +26,7 @@ namespace Physica {
         using Grad = std::remove_cvref_t<T>::GradType;
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
         auto& y = co_yield abs(x_.value());
-        x_.reverse(Grad(unit(x_.value())), y.grad());
+        x_.reverse(Grad(unit(x_.value()).conjugate()), y.grad());
     }
 
     template<Packet T>

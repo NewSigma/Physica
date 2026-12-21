@@ -114,10 +114,10 @@ namespace Physica {
     void SquaredNormTensor<X>::reverse(const auto& grad) const noexcept {
         using U = std::remove_cvref_t<decltype(grad)>;
         if constexpr (Scalar<U>)
-            tensor.reverse((Trv(2) * grad) * tensor.values());
+            tensor.reverse((Trv(2) * grad) * tensor.values().conjugate());
         else {
             static_assert(Tensor<U>);
-            tensor.reverse(hadamard(Trv(2) * tensor.values(), grad));
+            tensor.reverse(hadamard(Trv(2) * tensor.values().conjugate(), grad));
         }
     }
 

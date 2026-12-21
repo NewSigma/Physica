@@ -93,6 +93,7 @@ namespace Physica {
         [[nodiscard]] SIMD permute() const noexcept requires(!T::isComplex());
 
         This& cutoff(int count) noexcept;
+        [[nodiscard]] This conjugate() const noexcept;
         [[nodiscard]] FullRealType swapRealImag() const noexcept;
         [[nodiscard]] FullRealType gatherRealImag() const noexcept;
 

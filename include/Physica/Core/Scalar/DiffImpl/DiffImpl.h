@@ -60,7 +60,7 @@ namespace Physica {
     auto Diff<T, Mode, Order>::squaredNorm() const noexcept -> CoDiff<This> {
         if constexpr (isReverseDiff()) {
             auto& y = co_yield value().squaredNorm();
-            reverse(T(2) * v, y.grad());
+            reverse(T(2) * v.conjugate(), y.grad());
         }
         else
             co_return conjugate() * (*this);

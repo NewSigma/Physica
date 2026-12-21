@@ -80,11 +80,12 @@ namespace Physica {
         static_assert(Base::isReverseDiff());
         using U = decltype(grad);
         const auto& expr = Base::getExpr();
+        const auto factor = unit(expr.values()).conjugate();
         if constexpr (Scalar<U>)
-            expr.reverse(unit(expr.values()) * grad);
+            expr.reverse(factor * grad);
         else {
             static_assert(Vector<U>, "[Error]: Unexpected type");
-            expr.reverse(hadamard(unit(expr.values()), grad));
+            expr.reverse(hadamard(factor, grad));
         }
     }
 

@@ -163,6 +163,14 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int Size>
+    auto SIMD<Diff<T, Mode, Order>, Size>::conjugate() const noexcept -> This {
+        if constexpr (T::isComplex())
+            return This(values.conjugate(), grads.conjugate());
+        else
+            return *this;
+    }
+
+    template<Scalar T, DiffMode Mode, int Order, int Size>
     auto SIMD<Diff<T, Mode, Order>, Size>::swapRealImag() const noexcept -> FullRealType {
         return FullRealType(values.swapRealImag(), grads.swapRealImag());
     }

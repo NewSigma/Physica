@@ -125,7 +125,7 @@ namespace Physica {
     template<class V>
     void SquaredNormVector<V>::reverse(const Scalar auto& grad) const noexcept {
         static_assert(isReverseDiff());
-        v.reverse(Tv(2) * grad * v.values());
+        v.reverse(Tv(2) * grad * v.values().conjugate());
     }
 
     template<class V>

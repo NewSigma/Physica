@@ -66,6 +66,17 @@ void reverse(ValueType value, GradType grad = 1) const noexcept { ... }
 
 Note that the expression template itself does not perform actual computation nor store the computation results. Therefore, if the result of an expression is needed during the backpropagation process of the expression template, it triggers the necessary forward propagation to obtain that value. This mechanism is equivalent to checkpointing techniques.
 
+## Complex numbers
+
+For a real-valued objective $L$ and a complex variable $z = x + iy$, reverse-mode differentiation stores the gradient in the same complex scalar type with the convention
+
+$$\frac{\partial L}{\partial z} = \frac{\partial L}{\partial x} - i\frac{\partial L}{\partial y},$$
+
+which is the Wirtinger gradient$^{[2]}$.
+
+Forward-mode differentiation propagates the directional derivative along a complex tangent $\text dz$ and therefore follows the ordinary derivative rules on $\mathbb{C} \cong \mathbb{R}^2$ without an additional convention.
+
 ## Reference
 
 [1] Evaluating Derivatives (2008); <https://doi.org/10.1137/1.9780898717761>
+[2] PyTorch documentation; <https://docs.pytorch.org/docs/stable/notes/autograd.html#autograd-for-complex-numbers>  

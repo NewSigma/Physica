@@ -13,7 +13,7 @@ namespace Physica {
     [[nodiscard]] CoDiff<T> abs(T&& x) noexcept requires(ReverseDiff<T>) {
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
         auto& y = co_yield abs(x_.value());
-        x_.reverse(y.grad(), unit(x_.value()));
+        x_.reverse(y.grad(), unit(x_.value()).conjugate());
     }
 
     template<Scalar T>
