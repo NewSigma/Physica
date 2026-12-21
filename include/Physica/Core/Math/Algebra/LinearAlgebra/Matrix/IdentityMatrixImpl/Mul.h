@@ -28,7 +28,9 @@ namespace Physica {
         [[nodiscard]] auto operator*(this const This& self, Scalar auto&& x) noexcept;
         [[nodiscard]] auto operator-(this auto&&) noexcept;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto&& target) const;
+        template<ExecutePolicy P = Sequential>
         void assign_add(Matrix auto&& target) const;
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
@@ -51,13 +53,15 @@ namespace Physica {
     }
 
     template<Matrix M, Scalar U> requires(instanceof_tx<M, IdentityMatrix>)
+    template<ExecutePolicy P>
     void MatrixExpr<ExprID::Mul, M, U>::assign(Matrix auto&& target) const {
         target.assert_assign(*this);
         target.zeros();
-        assign_add(target);
+        assign_add<P>(target);
     }
 
     template<Matrix M, Scalar U> requires(instanceof_tx<M, IdentityMatrix>)
+    template<ExecutePolicy P>
     void MatrixExpr<ExprID::Mul, M, U>::assign_add(Matrix auto&& target) const {
         target.assert_assign(*this);
         target.diag() += getRHS();

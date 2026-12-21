@@ -127,6 +127,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
 
         [[nodiscard]] T calc([[maybe_unused]] size_t row, size_t col) const { assert(row == 0); return v.calc(col).conjugate(); }
@@ -148,6 +149,7 @@ namespace Physica {
     Hermite<V>::Hermite(V&& v) : v(std::forward<V>(v)) {}
 
     template<Vector V>
+    template<ExecutePolicy P>
     void Hermite<V>::assign(Matrix auto& target) const {
         for (size_t i = 0; i < v.getLength(); ++i)
             target.refFromMajorMinor(0, i) = calc(target.rowFromMajorMinor(0, i), target.colFromMajorMinor(0, i));

@@ -32,6 +32,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
         void assign_mkl(Matrix auto& target) const noexcept;
         void assign_base(Matrix auto& target) const;
@@ -49,6 +50,7 @@ namespace Physica {
     GEMM<M1, M2>::GEMM(M1&& lhs, M2&& rhs) : lhs(std::forward<M1>(lhs)), rhs(std::forward<M2>(rhs)) {}
 
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M1, MatrixTrig> || instanceof_tx<M2, MatrixTrig>)
+    template<ExecutePolicy P>
     void GEMM<M1, M2>::assign(Matrix auto& target) const {
         using Trig = std::conditional_t<TrigLHS, M1, M2>;
         using Data = std::remove_cvref_t<decltype(std::declval<const Trig&>().getExpr())>;

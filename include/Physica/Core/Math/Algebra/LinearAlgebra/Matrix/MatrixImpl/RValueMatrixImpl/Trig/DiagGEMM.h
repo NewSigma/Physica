@@ -29,6 +29,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
         /* Getters */
         [[nodiscard]] constexpr size_t getRow() const noexcept { return trig.getRow(); }
@@ -44,6 +45,7 @@ namespace Physica {
     GEMM<M1, M2>::GEMM(M1&& trig, M2&& diag) : trig(std::forward<M1>(trig)), diag(std::forward<M2>(diag)) {}
 
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M1, MatrixTrig> && instanceof_tx<M2, DiagMatrix>)
+    template<ExecutePolicy P>
     void GEMM<M1, M2>::assign(Matrix auto& target) const {
         constexpr bool Upper = Traits<M1>::Upper;
         target.zeros();

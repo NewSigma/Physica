@@ -136,6 +136,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
         /* Getters */
         [[nodiscard]] constexpr size_t getOrder() const noexcept { return tri.working.getOrder(); }
@@ -150,6 +151,7 @@ namespace Physica {
     TridiagonalMatrixT<T, Order>::TridiagonalMatrixT(const Tridiagonalization<T, Order>& tri_) : tri(tri_) {}
 
     template<Scalar T, size_t Order>
+    template<ExecutePolicy P>
     void TridiagonalMatrixT<T, Order>::assign(Matrix auto& target) const {
         const size_t order = getOrder();
         target = RealType(0);

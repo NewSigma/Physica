@@ -130,6 +130,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto&& target) const;
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
@@ -144,13 +145,14 @@ namespace Physica {
     };
 
     template<Matrix M1, Matrix M2>
+    template<ExecutePolicy P>
     void MatrixExpr<ExprID::Mul, M1, M2>::assign(Matrix auto&& target) const {
         constexpr bool SameMajor1 = MatrixMajor::isSameMajor<M1, decltype(target)>();
         constexpr bool SameMajor2 = MatrixMajor::isSameMajor<M2, decltype(target)>();
         if constexpr (SameMajor1 && SameMajor2)
-            hadamard(getLHS().flatten(), getRHS().flatten()).assign(target.flatten());
+            hadamard(getLHS().flatten(), getRHS().flatten()).template assign<P>(target.flatten());
         else
-            Base::assign(target);
+            Base::template assign<P>(target);
     }
 
     template<Matrix M1, Matrix M2>

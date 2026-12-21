@@ -36,8 +36,11 @@ namespace Physica {
         using Base::operator*;
         [[nodiscard]] auto operator*(this auto&&, Vector auto&& v) noexcept;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
+        template<ExecutePolicy P = Sequential>
         void assign_base(Matrix auto& target) const;
+        template<ExecutePolicy P = Sequential>
         void assign_add(Matrix auto& target) const;
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
@@ -76,11 +79,13 @@ namespace Physica {
     }
 
     template<Vector V, Matrix M>
+    template<ExecutePolicy P>
     void GEVM<V, M>::assign(Matrix auto& target) const {
-        assign_base(target);
+        assign_base<P>(target);
     }
 
     template<Vector V, Matrix M>
+    template<ExecutePolicy P>
     void GEVM<V, M>::assign_base(Matrix auto& target) const {
         check_prod();
         if constexpr (MatrixMajor::isColMatrix<decltype(target)>()) {
@@ -94,6 +99,7 @@ namespace Physica {
     }
 
     template<Vector V, Matrix M>
+    template<ExecutePolicy P>
     void GEVM<V, M>::assign_add(Matrix auto& target) const {
         check_prod();
         if constexpr (MatrixMajor::isColMatrix<decltype(target)>()) {

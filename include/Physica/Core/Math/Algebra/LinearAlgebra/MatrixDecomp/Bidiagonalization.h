@@ -152,6 +152,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
         /* Getters */
         [[nodiscard]] size_t getRow() const noexcept { return bidiag.working.getRow(); }
@@ -160,6 +161,7 @@ namespace Physica {
     };
 
     template<Matrix M>
+    template<ExecutePolicy P>
     void BiDiagMatrixB<M>::assign(Matrix auto& target) const {
         target.zeros();
         const size_t col_1 = target.getCol() - 1;

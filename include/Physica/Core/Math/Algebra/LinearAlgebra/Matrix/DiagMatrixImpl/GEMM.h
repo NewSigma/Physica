@@ -27,6 +27,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
@@ -49,6 +50,7 @@ namespace Physica {
     GEMM<M1, M2>::GEMM(M1&& lhs_, M2&& rhs_) : lhs(std::forward<M1>(lhs_)), rhs(std::forward<M2>(rhs_)) {}
 
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M2, DiagMatrix>)
+    template<ExecutePolicy P>
     void GEMM<M1, M2>::assign(Matrix auto& target) const {
         for (size_t i = 0; i < getCol(); ++i)
             target.col(i) = lhs.col(i) * rhs.diag()[i];
@@ -110,6 +112,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
@@ -130,6 +133,7 @@ namespace Physica {
     GEMM<M1, M2>::GEMM(M1&& lhs_, M2&& rhs_) : lhs(std::forward<M1>(lhs_)), rhs(std::forward<M2>(rhs_)) {}
 
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M1, DiagMatrix>)
+    template<ExecutePolicy P>
     void GEMM<M1, M2>::assign(Matrix auto& target) const {
         for (size_t i = 0; i < getRow(); ++i)
             target.row(i) = lhs.diag()[i] * rhs.row(i);

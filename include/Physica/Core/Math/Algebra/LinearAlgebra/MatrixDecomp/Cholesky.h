@@ -7,6 +7,7 @@
 #pragma once
 
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/Matrix.h"
+#include "Physica/Core/Parallel/Parallel.h"
 
 namespace Physica {
     /**
@@ -24,6 +25,7 @@ namespace Physica {
         /* Operators */
         This& operator=(const This&) = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
         /* Getters */
         [[nodiscard]] constexpr size_t getOrder() const noexcept { return source.getOrder(); }
@@ -42,6 +44,7 @@ namespace Physica {
      * Implemented the square method
      */
     template<Matrix M>
+    template<ExecutePolicy P>
     void Cholesky<M>::assign(Matrix auto& target) const {
         using ScalarType = std::remove_cvref_t<decltype(target)>::ScalarType;
         const size_t order = source.getRow();

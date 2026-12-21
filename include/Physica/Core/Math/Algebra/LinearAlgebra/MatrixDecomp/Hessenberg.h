@@ -123,6 +123,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
         /* Getters */
         [[nodiscard]] constexpr size_t getOrder() const noexcept { return hess.getOrder(); }
@@ -134,6 +135,7 @@ namespace Physica {
     };
 
     template<Scalar T, size_t Order>
+    template<ExecutePolicy P>
     void HessenbergMatrixH<T, Order>::assign(Matrix auto& target) const {
         using RealType = T::RealType;
         const size_t order = getOrder();

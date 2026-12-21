@@ -41,6 +41,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
         /* Getters */
         [[nodiscard]] constexpr size_t getOrder() const noexcept { return ColWiseRead ? source.getRow() : source.getCol(); }
@@ -61,6 +62,7 @@ namespace Physica {
             , shift(0) {}
 
     template<Matrix M, bool ColWiseRead>
+    template<ExecutePolicy P>
     void HouseholderSequence<M, ColWiseRead>::assign(Matrix auto& target) const {
         const size_t shift1 = shift + target.getRow() - (ColWiseRead ? source.getRow() : source.getCol());
         assert(shift1 < target.getRow());

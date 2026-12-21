@@ -24,9 +24,12 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
         void assign_mkl(Matrix auto& target) const;
+        template<ExecutePolicy P = Sequential>
         void assign_base(Matrix auto& target) const;
+        template<ExecutePolicy P = Sequential>
         void assign_add(Matrix auto& target) const;
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
@@ -38,22 +41,25 @@ namespace Physica {
     };
 
     template<Matrix M, Scalar U> requires(instanceof<M, GEVM>)
+    template<ExecutePolicy P>
     void MatrixExpr<ExprID::Mul, M, U>::assign(Matrix auto& target) const {
-        assign_base(target);
+        assign_base<P>(target);
     }
 
     template<Matrix M, Scalar U> requires(instanceof<M, GEVM>)
+    template<ExecutePolicy P>
     void MatrixExpr<ExprID::Mul, M, U>::assign_base(Matrix auto& target) const {
         const auto& vec = getLHS().getLHS();
         const auto& mat = getLHS().getRHS();
-        ((getRHS() * vec) * mat).assign(target);
+        ((getRHS() * vec) * mat).template assign<P>(target);
     }
 
     template<Matrix M, Scalar U> requires(instanceof<M, GEVM>)
+    template<ExecutePolicy P>
     void MatrixExpr<ExprID::Mul, M, U>::assign_add(Matrix auto& target) const {
         const auto& vec = getLHS().getLHS();
         const auto& mat = getLHS().getRHS();
-        ((getRHS() * vec) * mat).assign_add(target);
+        ((getRHS() * vec) * mat).template assign_add<P>(target);
     }
 
     template<Matrix M, Scalar U> requires(instanceof<M, GEVM>)

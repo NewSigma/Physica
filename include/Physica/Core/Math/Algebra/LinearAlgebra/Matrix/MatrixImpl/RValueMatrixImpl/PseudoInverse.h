@@ -32,6 +32,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
         /* Getters */
         [[nodiscard]] const M& getExpr() const noexcept { return mat; }
@@ -46,6 +47,7 @@ namespace Physica {
     PseudoInverse<M>::PseudoInverse(const M& mat_) : mat(mat_) {}
 
     template<Matrix M>
+    template<ExecutePolicy P>
     void PseudoInverse<M>::assign(Matrix auto& target) const {
         using Mat = std::remove_cvref_t<M>;
         SVD<T, Mat::getRowAtCompile(), Mat::getColAtCompile()> svd(mat);

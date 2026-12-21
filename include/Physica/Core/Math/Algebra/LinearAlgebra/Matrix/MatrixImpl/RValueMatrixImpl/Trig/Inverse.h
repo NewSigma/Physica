@@ -28,6 +28,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto& target) const;
         void assign_base(Matrix auto& target) const noexcept;
         void assign_mkl(Matrix auto& target) const;
@@ -45,6 +46,7 @@ namespace Physica {
     }
 
     template<Matrix M> requires(instanceof_tx<M, MatrixTrig>)
+    template<ExecutePolicy P>
     void Inverse<M>::assign(Matrix auto& target) const {
         using Expr = Traits<M>::ExprType;
         constexpr bool UseMKL = HasMKL() && Internal::EnableLAPACK<Expr, decltype(target)>::value && target.getMinorStrideAtCompile() == 1;

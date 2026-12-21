@@ -29,7 +29,9 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto&& target) const;
+        template<ExecutePolicy P = Sequential>
         void assign_add(Matrix auto&& target) const;
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
@@ -52,6 +54,7 @@ namespace Physica {
     Kronecker<M1, M2>::Kronecker(M1&& m1, M2&& m2) : m1(std::forward<M1>(m1)), m2(std::forward<M2>(m2)) {}
 
     template<Matrix M1, Matrix M2>
+    template<ExecutePolicy P>
     void Kronecker<M1, M2>::assign(Matrix auto&& target) const {
         target.zeros();
 
@@ -77,6 +80,7 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2>
+    template<ExecutePolicy P>
     void Kronecker<M1, M2>::assign_add(Matrix auto&& target) const {
         const auto& lhs = getLHS();
         const auto& rhs = getRHS();

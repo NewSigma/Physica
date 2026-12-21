@@ -34,6 +34,7 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto&& target) const;
         void assign_kinetic(Matrix auto&& target) const;
         void assign_potential(Matrix auto&& target) const;
@@ -90,6 +91,7 @@ namespace Physica {
     ActionMatrix<T>::ActionMatrix(HubbardParams<Tr> params_, int numFreq) noexcept : This(std::move(params_), numFreq, numFreq * 2) {}
 
     template<Scalar T>
+    template<ExecutePolicy P>
     void ActionMatrix<T>::assign(Matrix auto&& target) const {
         // Note that we seldom change the kinetic part, separate them to customize the potential part.
         assign_kinetic(target);
