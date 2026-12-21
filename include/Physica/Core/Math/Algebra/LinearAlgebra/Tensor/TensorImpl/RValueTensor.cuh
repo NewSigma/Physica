@@ -55,6 +55,7 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ auto slice(this auto&&, IndexVar auto...) noexcept;
         [[nodiscard]] __host__ __device__ auto block(this auto&&, IndexVar auto...) noexcept;
         [[nodiscard]] __host__ __device__ auto block(this auto&&, IndexType from, IndexType count) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ auto flatten(this auto&&) noexcept;
 
         __host__ __device__ void resize(this auto&, const Tensor auto& x);
@@ -109,5 +110,6 @@ namespace Physica {
 #include "RValueTensorImpl/TensorSlice.cuh"
 #include "RValueTensorImpl/TensorBlock.cuh"
 #include "RValueTensorImpl/Sum.cuh"
+#include "RValueTensorImpl/Conjugate.cuh"
 #include "RValueTensorImpl/TensorConvert.cuh"
 #include "TensorExpr.cuh" // IWYU pragma: export

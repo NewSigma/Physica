@@ -129,6 +129,17 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
+    __host__ __device__ decltype(auto) device_obj<RValueTensor<Derived, ScalarT>>::conjugate(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (isComplex()) {
+            using X = remove_device_obj<Self>::type;
+            return device_obj<Conjugate<X>>(std::forward<Self>(self));
+        }
+        else
+            return std::forward<Self>(self);
+    }
+
+    template<class Derived, Scalar ScalarT>
     __host__ __device__ auto device_obj<RValueTensor<Derived, ScalarT>>::flatten(this auto&& self) noexcept {
         using Self = decltype(self);
         using X = remove_device_obj_t<Self>;

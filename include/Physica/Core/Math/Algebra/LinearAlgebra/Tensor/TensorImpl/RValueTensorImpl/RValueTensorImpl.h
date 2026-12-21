@@ -154,6 +154,15 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
+    decltype(auto) RValueTensor<Derived, ScalarT>::conjugate(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (isComplex())
+            return Conjugate<Self>(std::forward<Self>(self));
+        else
+            return std::forward<Self>(self);
+    }
+
+    template<class Derived, Scalar ScalarT>
     auto RValueTensor<Derived, ScalarT>::flatten(this auto&& self) noexcept {
         using Self = decltype(self);
         return Flatten<Self>(std::forward<Self>(self));

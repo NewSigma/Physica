@@ -14,6 +14,7 @@
 namespace Physica {
     template<class Derived> class LValueTensor;
     template<class> class Flatten;
+    template<class> class Conjugate;
     template<class T> class RealTensor;
     template<class T> class ImagTensor;
     template<class T> class SquaredNormTensor;
@@ -68,6 +69,7 @@ namespace Physica {
         [[nodiscard]] auto slice(this auto&&, IndexVar auto...) noexcept;
         [[nodiscard]] auto block(this auto&&, IndexVar auto...) noexcept;
         [[nodiscard]] auto block(this auto&&, IndexType from, IndexType count) noexcept;
+        [[nodiscard]] decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] auto flatten(this auto&&) noexcept;
         [[nodiscard]] auto ein(this auto&&, const std::same_as<Var> auto&... indices) noexcept;
 
@@ -153,5 +155,6 @@ namespace Physica {
 
 #include "Physica/Core/Math/Algebra/LinearAlgebra/IndexVar/Ein.h"
 #include "RValueTensorImpl/RValueTensorImpl.h"
+#include "RValueTensorImpl/Conjugate.h"
 #include "RValueTensorImpl/TensorConvert.h"
 #include "TensorExpr.h"
