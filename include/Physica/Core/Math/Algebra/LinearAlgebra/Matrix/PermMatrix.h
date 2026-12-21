@@ -15,7 +15,7 @@ namespace Physica {
     class PermMatrix : public RValueMatrix<PermMatrix<T>>, public PermMatrixBase {
         using This = PermMatrix;
         using Base = RValueMatrix<This>;
-        static_assert(!T::isComplex(), "[Error]: Permutation matrix is real");
+        static_assert(!T::isComplex() && !T::isDiffable(), "[Error]: Permutation matrix is real");
 
         using typename Base::Trv;
     public:
@@ -101,3 +101,5 @@ namespace Physica {
         using ScalarType = T;
     };
 }
+
+#include "PermMatrixImpl/GEMM.h"

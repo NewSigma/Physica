@@ -25,7 +25,8 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
-        void assign(Matrix auto& target) const;
+        template<ExecutePolicy P = Sequential>
+        void assign(Matrix auto&& target) const;
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
@@ -39,11 +40,12 @@ namespace Physica {
     };
 
     template<Matrix M, Scalar U>
-    void MatrixExpr<ExprID::Add, M, U>::assign(Matrix auto& target) const {
+    template<ExecutePolicy P>
+    void MatrixExpr<ExprID::Add, M, U>::assign(Matrix auto&& target) const {
         if constexpr (MatrixMajor::isSameMajor<M, decltype(target)>())
-            (getLHS().flatten() + getRHS()).assign(target.flatten());
+            (getLHS().flatten() + getRHS()).template assign<P>(target.flatten());
         else
-            Base::assign(target);
+            Base::template assign<P>(target);
     }
 
     template<Matrix M, Scalar U>

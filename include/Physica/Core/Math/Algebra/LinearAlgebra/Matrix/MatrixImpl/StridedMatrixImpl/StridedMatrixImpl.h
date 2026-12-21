@@ -11,6 +11,14 @@
 
 namespace Physica {
     template<class Derived>
+    void StridedMatrix<Derived>::operator*=(const Matrix auto& m) {
+        if constexpr (instanceof<decltype(m), PermMatrix>)
+            (Base::getDerived() * m).assign_inplace();
+        else
+            Base::operator*=(m);
+    }
+
+    template<class Derived>
     constexpr StridedMatrix<Derived>::StridedMatrix() {
         static_assert(Derived::isRowMatrix() || Derived::isColMatrix(), "[Error]: StridedMatrix requires a known major");
     }

@@ -32,7 +32,8 @@ namespace Physica {
 
         [[nodiscard]] auto operator*(this auto&& self, Vector auto&& v) noexcept;
         /* Operations */
-        void assign(Matrix auto& target) const;
+        template<ExecutePolicy P = Sequential>
+        void assign(Matrix auto&& target) const;
         [[nodiscard]] T calc(size_t, size_t) const { noImpl("MatrixExp::calc() is low performance and should be avoided"); }
 
         [[nodiscard]] Tr calcTraceMu() const;
@@ -59,7 +60,8 @@ namespace Physica {
     }
 
     template<Matrix M>
-    void MatrixExp<M>::assign(Matrix auto& target) const {
+    template<ExecutePolicy P>
+    void MatrixExp<M>::assign(Matrix auto&& target) const {
         const Tr traceMu = calcTraceMu();
         const auto params = ((*this) * UnitVector<T>(0, getOrder())).template calcParam<Sequential>(traceMu);
         for (size_t i = 0; i < getOrder(); ++i) {

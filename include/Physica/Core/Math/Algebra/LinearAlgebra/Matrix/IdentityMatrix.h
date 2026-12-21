@@ -30,6 +30,7 @@ namespace Physica {
         [[nodiscard]] auto&& operator*(Vector auto&& v) const noexcept;
         [[nodiscard]] auto&& operator*(Matrix auto&& m) const noexcept;
         /* Operations */
+        template<ExecutePolicy P = Sequential>
         void assign(Matrix auto&& target) const;
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
@@ -74,6 +75,7 @@ namespace Physica {
     }
 
     template<Scalar T, size_t Order>
+    template<ExecutePolicy P>
     void IdentityMatrix<T, Order>::assign(Matrix auto&& target) const {
         target.zeros();
         for (size_t i = 0; i < getOrder(); ++i)

@@ -9,6 +9,8 @@
 #include "LValueMatrix.h"
 
 namespace Physica {
+    template<Scalar T> class PermMatrix;
+
     template<class Derived>
     class StridedMatrix : public LValueMatrix<Derived> {
         using Base = LValueMatrix<Derived>;
@@ -21,6 +23,8 @@ namespace Physica {
         This& operator=(const This& obj) = delete;
         This& operator=(This&& obj) noexcept = delete;
         using Base::operator=;
+        using Base::operator*=;
+        void operator*=(const Matrix auto& m);
 
         [[nodiscard]] bool operator==(this const auto& self, const Matrix auto& other) noexcept;
         /* Operations */

@@ -33,8 +33,8 @@ namespace Physica {
         template<Vector V>
         [[nodiscard]] __host__ __device__ V&& operator*(V&& v) const noexcept;
         /* Operations */
-        template<Matrix M>
-        void assign(M&& target) const;
+        template<ExecutePolicy P = Sequential>
+        void assign(Matrix auto&& target) const;
 
         [[nodiscard]] __device__ T calc(size_t row, size_t col) const;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
@@ -56,8 +56,8 @@ namespace Physica {
     device_obj<IdentityMatrix<T, Order>>::device_obj(const Matrix auto& m) : device_obj(m.getOrder()) {}
 
     template<Scalar T, size_t Order>
-    template<Matrix M>
-    void device_obj<IdentityMatrix<T, Order>>::assign(M&& target) const {
+    template<ExecutePolicy P>
+    void device_obj<IdentityMatrix<T, Order>>::assign(Matrix auto&& target) const {
         target.zeros();
         auto setones = [target_ = asStruct(target)] __device__() mutable {
             auto& target = target_.getDerived();
