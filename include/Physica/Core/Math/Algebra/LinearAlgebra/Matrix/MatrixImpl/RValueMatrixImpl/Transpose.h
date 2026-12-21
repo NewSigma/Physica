@@ -37,8 +37,10 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
-        [[nodiscard]] constexpr T calc(size_t row, size_t col) const;
+        template<ExecutePolicy P = Sequential>
+        void assign(Matrix auto&& target) const;
 
+        [[nodiscard]] constexpr T calc(size_t row, size_t col) const;
         void reverse(const Matrix auto& grad) const noexcept;
         using Base::reverse;
 
@@ -55,11 +57,22 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSymm() noexcept;
         [[nodiscard]] __host__ __device__ consteval static bool isStaticHermite() noexcept;
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSquare() noexcept;
+        [[nodiscard]] __host__ __device__ consteval static bool isFastAssign() noexcept;
         [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static size_t getColAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static size_t getMinorStrideAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static int getMajor() noexcept;
     };
+
+    template<Matrix M>
+    template<ExecutePolicy P>
+    void Transpose<M>::assign(Matrix auto&& target) const {
+        using Target = std::remove_cvref_t<decltype(target)>;
+        if constexpr (std::remove_cvref_t<M>::isFastAssign() && Target::isCompact())
+            mat.template assign<P>(target.transpose());
+        else
+            Base::template assign<P>(target);
+    }
 
     template<Matrix M>
     constexpr auto Transpose<M>::calc(size_t row, size_t col) const -> T {
@@ -116,6 +129,11 @@ namespace Physica {
     template<Matrix M>
     __host__ __device__ consteval bool Transpose<M>::isStaticSquare() noexcept {
         return std::remove_cvref_t<M>::isStaticSquare();
+    }
+
+    template<Matrix M>
+    __host__ __device__ consteval bool Transpose<M>::isFastAssign() noexcept {
+        return std::remove_cvref_t<M>::isFastAssign();
     }
 
     template<Matrix M>

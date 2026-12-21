@@ -111,11 +111,14 @@ namespace Physica {
                 if (numShift == 0)
                     continue;
 
+                auto& lu = lus[spin, freq];
+                MatrixND<T> buffer = lu.inv();
+                auto& inv = lu.getMatrixLU();
+                inv = std::move(buffer);
                 const size_t blockSize = numSite * numSite;
-                const MatrixND<T> diagInv = lus[spin, freq].inv();
                 auto&& firstLower = band.slice(spin, freq + 1, numUpper - 1, var(), var()).values();
                 auto&& firstMult = mult.slice(spin, freq, 0, var(), var()).values();
-                bgemm(gemms[spin], firstLower, diagInv, firstMult, numShift, std::ptrdiff_t((2 * maxBoson - 2) * blockSize), 0, std::ptrdiff_t(blockSize), T(1), T(0));
+                bgemm(gemms[spin], firstLower, inv, firstMult, numShift, std::ptrdiff_t((2 * maxBoson - 2) * blockSize), 0, std::ptrdiff_t(blockSize), T(1), T(0));
 
                 for (size_t rowDelta = 1; rowDelta <= numShift; ++rowDelta) {
                     const size_t row = freq + rowDelta;
@@ -249,15 +252,17 @@ namespace Physica {
         const size_t numFreq2 = getNumFreq2();
         const size_t numSite = cache.numSite;
         MatrixND<T> accum(numSite);
-        for (size_t freq = numFreq2; freq-- > 0;) {
-            const MatrixND<T> diagInv = lus[spin, freq].inv();
+        for (size_t freq = numFreq2; freq > 0;) {
+            freq -= 1;
+
             auto&& diagGrad = band.slice(spin, freq, numUpper, var(), var()).grads();
             const size_t maxShift = std::min(numUpper, numFreq2 - 1 - freq);
             if (maxShift == 0) {
-                diagGrad = diagInv.transpose();
+                diagGrad = lus[spin, freq].inv().transpose();
                 continue;
             }
 
+            const MatrixND<T>& inv = lus[spin, freq].getMatrixLU();
             accum.zeros();
             for (size_t rowDelta = maxShift; rowDelta > 0; --rowDelta) {
                 const size_t row = freq + rowDelta;
@@ -268,10 +273,10 @@ namespace Physica {
                     (multiplier * upper).reverse(-schurGrad);
                 }
                 auto&& lowerGrad = band.slice(spin, row, numUpper - rowDelta, var(), var()).grads();
-                lowerGrad = multiplier.grads() * diagInv.transpose();
+                lowerGrad = multiplier.grads() * inv.transpose();
                 accum += multiplier.values().transpose() * lowerGrad;
             }
-            diagGrad = diagInv.transpose() - accum;
+            diagGrad = inv.transpose() - accum;
         }
         reversed[spin] = true;
     }

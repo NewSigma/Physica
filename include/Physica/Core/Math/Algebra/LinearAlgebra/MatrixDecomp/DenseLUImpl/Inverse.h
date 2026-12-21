@@ -29,7 +29,8 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] T calc(size_t, size_t) const { noImpl(); }
 
-        void assign(Matrix auto& target) const;
+        template<ExecutePolicy P = Sequential>
+        void assign(Matrix auto&& target) const;
         void assign_base(Matrix auto& target) const;
         void assign_mkl(Matrix auto& target) const;
         /* Getters */
@@ -45,7 +46,8 @@ namespace Physica {
     Inverse<DenseLU<T, Pivot>>::Inverse(const LU& lu) : lu(lu) {}
 
     template<Scalar T, bool Pivot>
-    void Inverse<DenseLU<T, Pivot>>::assign(Matrix auto& target) const {
+    template<ExecutePolicy P>
+    void Inverse<DenseLU<T, Pivot>>::assign(Matrix auto&& target) const {
         target.assert_assign(*this);
         constexpr bool UseMKL = HasMKL() && Internal::EnableLAPACK<typename LU::WorkingMatrix, decltype(target)>::value && target.getMinorStrideAtCompile() == 1;
         if constexpr (UseMKL && Pivot)

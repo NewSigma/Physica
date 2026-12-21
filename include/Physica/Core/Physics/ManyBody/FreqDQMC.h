@@ -87,7 +87,7 @@ namespace Physica {
         [[nodiscard]] Trv getBetaU() const noexcept;
         /* Static members */
         [[nodiscard]] static ActionMatrix<T> makeAction(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson);
-        [[nodiscard]] static Solver selectSolver(const ActionMatrix<T>& action_);
+        [[nodiscard]] static Solver selectSolver(const ActionMatrix<T>& action);
         [[nodiscard]] static VectorND<Trv> makeDefaultMass(const Matrix auto& auxField);
         /* Friends */
         friend class device_obj<This>;
@@ -289,12 +289,10 @@ namespace Physica {
     }
 
     template<Scalar T>
-    auto FreqDQMC<T>::selectSolver(const ActionMatrix<T>& action_) -> Solver {
-        const int maxBoson = action_.getMaxBoson();
-        const int numFreq = action_.getNumFreq();
-        if (1 < maxBoson && 2 * maxBoson <= numFreq) // Based on benchmark
-            return BandedSolver<T>(action_);
-        return FullSolver<T>(action_);
+    auto FreqDQMC<T>::selectSolver(const ActionMatrix<T>& action) -> Solver {
+        if (2 * action.getMaxBoson() <= action.getNumFreq()) // Based on benchmark
+            return BandedSolver<T>(action);
+        return FullSolver<T>(action);
     }
 
     template<Scalar T>

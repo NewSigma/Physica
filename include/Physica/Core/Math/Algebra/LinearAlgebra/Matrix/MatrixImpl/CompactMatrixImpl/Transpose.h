@@ -47,6 +47,7 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSymm() noexcept;
         [[nodiscard]] __host__ __device__ consteval static bool isStaticHermite() noexcept;
         [[nodiscard]] __host__ __device__ consteval static bool isStaticSquare() noexcept;
+        [[nodiscard]] __host__ __device__ consteval static bool isFastAssign() noexcept;
         [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static size_t getColAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static int getMajor() noexcept;
@@ -140,6 +141,11 @@ namespace Physica {
     template<Matrix M> requires(std::remove_cvref_t<M>::isCompact())
     __host__ __device__ consteval bool Transpose<M>::isStaticSquare() noexcept {
         return std::remove_cvref_t<M>::isStaticSquare();
+    }
+
+    template<Matrix M> requires(std::remove_cvref_t<M>::isCompact())
+    __host__ __device__ consteval bool Transpose<M>::isFastAssign() noexcept {
+        return std::remove_cvref_t<M>::isFastAssign();
     }
 
     template<Vector V> requires(std::remove_cvref_t<V>::isCompact())

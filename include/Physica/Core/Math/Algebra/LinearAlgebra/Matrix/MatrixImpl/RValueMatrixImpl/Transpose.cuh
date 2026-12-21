@@ -35,6 +35,9 @@ namespace Physica {
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         /* Operations */
+        using Base::assign;
+        void assign(Matrix auto&& target) const;
+
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
 
@@ -49,6 +52,15 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ constexpr size_t getCol() const noexcept { return transpose().getRow(); }
         [[nodiscard]] __host__ __device__ constexpr size_t getOrder() const noexcept { return transpose().getOrder(); }
     };
+
+    template<Matrix M>
+    void device_obj<Transpose<M>>::assign(Matrix auto&& target) const {
+        using Target = std::remove_cvref_t<decltype(target)>;
+        if constexpr (std::remove_cvref_t<M>::isFastAssign() && Target::isCompact())
+            transpose().assign(target.transpose());
+        else
+            Base::assign(target);
+    }
 
     template<Matrix M>
     __device__ auto device_obj<Transpose<M>>::calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const -> T {

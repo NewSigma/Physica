@@ -87,7 +87,7 @@ namespace Physica {
         /* Getters */
         [[nodiscard]] Trv getBetaU() const noexcept;
         /* Static members */
-        [[nodiscard]] static Solver selectSolver(const device_obj<ActionMatrix<T>>& action_);
+        [[nodiscard]] static Solver selectSolver(const device_obj<ActionMatrix<T>>& action);
     };
 
     template<Scalar T>
@@ -297,12 +297,10 @@ namespace Physica {
     }
 
     template<Scalar T>
-    auto device_obj<FreqDQMC<T>>::selectSolver(const device_obj<ActionMatrix<T>>& action_) -> Solver {
-        const int maxBoson = action_.getMaxBoson();
-        const int numFreq = action_.getNumFreq();
-        if (1 < maxBoson && 2 * maxBoson <= numFreq) // Based on benchmark
-            return device_obj<BandedSolver<T>>(action_);
-        return device_obj<FullSolver<T>>(action_);
+    auto device_obj<FreqDQMC<T>>::selectSolver(const device_obj<ActionMatrix<T>>& action) -> Solver {
+        if (2 * action.getMaxBoson() <= action.getNumFreq()) // Based on benchmark
+            return device_obj<BandedSolver<T>>(action);
+        return device_obj<FullSolver<T>>(action);
     }
 
     template<Scalar T>

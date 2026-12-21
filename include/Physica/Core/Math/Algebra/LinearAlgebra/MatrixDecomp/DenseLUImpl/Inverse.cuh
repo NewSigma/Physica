@@ -31,7 +31,8 @@ namespace Physica {
         using Base::calc;
         [[nodiscard]] T calc(size_t, size_t, instanceof_x<ThreadBlock> auto) const { noImpl(); }
 
-        void assign(Matrix auto& target) const;
+        template<ExecutePolicy P = Sequential>
+        void assign(Matrix auto&& target) const;
         /* Getters */
         [[nodiscard]] const LU& getDenseLU() const noexcept { return lu; }
         [[nodiscard]] constexpr size_t getOrder() const noexcept { return lu.getOrder(); }
@@ -41,7 +42,8 @@ namespace Physica {
     device_obj<Inverse<DenseLU<T, Pivot>>>::device_obj(const LU& lu) : lu(lu) {}
 
     template<Scalar T, bool Pivot>
-    void device_obj<Inverse<DenseLU<T, Pivot>>>::assign(Matrix auto& target) const {
+    template<ExecutePolicy P>
+    void device_obj<Inverse<DenseLU<T, Pivot>>>::assign(Matrix auto&& target) const {
         target.assert_assign(*this);
         if constexpr (Pivot) {
             target.zeros();
