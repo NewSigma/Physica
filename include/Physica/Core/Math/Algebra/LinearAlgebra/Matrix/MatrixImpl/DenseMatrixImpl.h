@@ -79,16 +79,6 @@ namespace Physica {
     }
 
     template<Scalar T, int Major, size_t Row, size_t Col, class Allocator>
-    void DenseMatrix<T, Major, Row, Col, Allocator>::swap_row(this auto& self, size_t r1, size_t r2) noexcept {
-        self.storage.swap_row(r1, r2);
-    }
-
-    template<Scalar T, int Major, size_t Row, size_t Col, class Allocator>
-    void DenseMatrix<T, Major, Row, Col, Allocator>::swap_col(this auto& self, size_t c1, size_t c2) noexcept {
-        self.storage.swap_col(c1, c2);
-    }
-
-    template<Scalar T, int Major, size_t Row, size_t Col, class Allocator>
     void DenseMatrix<T, Major, Row, Col, Allocator>::swap(This& __restrict obj) noexcept {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
         storage.swap(obj.storage);

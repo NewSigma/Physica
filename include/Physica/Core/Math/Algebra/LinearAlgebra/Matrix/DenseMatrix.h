@@ -65,8 +65,6 @@ namespace Physica {
         using Base::read;
         constexpr void zeros(this auto&) noexcept;
         void junk(this auto&) noexcept;
-        void swap_row(this auto&, size_t r1, size_t r2) noexcept;
-        void swap_col(this auto&, size_t c1, size_t c2) noexcept;
         void swap(This& __restrict obj) noexcept;
         /* Getters */
         [[nodiscard]] constexpr auto data_handle(this auto&&) noexcept;

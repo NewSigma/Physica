@@ -151,50 +151,6 @@ namespace Physica {
     }
 
     template<class T, int Major, size_t Row, size_t Col, class Allocator>
-    void Array2D<T, Major, Row, Col, Allocator>::swap_row(size_t r1, size_t r2) noexcept {
-        assert(r1 < getRow() && r2 < getRow());
-        assert(r1 != r2);
-        if constexpr (isColMajor) {
-            const size_t row = getRow();
-            const size_t col = getCol();
-            for (size_t i = 0, temp = 0; i < col; ++i, temp += row)
-                arr[temp + r1].swap(arr[temp + r2]);
-        }
-        else {
-            const size_t col = getCol();
-            const size_t offset1 = r1 * col;
-            const size_t offset2 = r2 * col;
-            if constexpr (std::is_trivially_copyable_v<T>)
-                memswap(arr.data() + offset1, arr.data() + offset2, col);
-            else
-                for (size_t i = 0; i < col; ++i)
-                    arr[offset1 + i].swap(arr[offset2 + i]);
-        }
-    }
-
-    template<class T, int Major, size_t Row, size_t Col, class Allocator>
-    void Array2D<T, Major, Row, Col, Allocator>::swap_col(size_t c1, size_t c2) noexcept {
-        assert(c1 < getCol() && c2 < getCol());
-        assert(c1 != c2);
-        if constexpr (isColMajor) {
-            const size_t row = getRow();
-            const size_t offset1 = c1 * row;
-            const size_t offset2 = c2 * row;
-            if constexpr (std::is_trivially_copyable_v<T>)
-                memswap(arr.data() + offset1, arr.data() + offset2, row);
-            else
-                for (size_t i = 0; i < row; ++i)
-                    arr[offset1 + i].swap(arr[offset2 + i]);
-        }
-        else {
-            const size_t row = getRow();
-            const size_t col = getCol();
-            for (size_t i = 0, temp = 0; i < row; ++i, temp += col)
-                arr[temp + c1].swap(arr[temp + c2]);
-        }
-    }
-
-    template<class T, int Major, size_t Row, size_t Col, class Allocator>
     __host__ __device__ constexpr auto* Array2D<T, Major, Row, Col, Allocator>::data(this auto&& self) noexcept {
         return self.arr.data();
     }

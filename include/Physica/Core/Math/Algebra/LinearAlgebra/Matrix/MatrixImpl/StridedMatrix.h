@@ -61,6 +61,8 @@ namespace Physica {
         [[nodiscard]] auto block(this auto&&, size_t fromRow, size_t rowCount, size_t fromCol, size_t colCount) noexcept;
 
         void zeros() noexcept;
+        void swap_row(size_t r1, size_t r2) noexcept;
+        void swap_col(size_t c1, size_t c2) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getRowStride() const noexcept;
         [[nodiscard]] constexpr size_t getColStride() const noexcept;

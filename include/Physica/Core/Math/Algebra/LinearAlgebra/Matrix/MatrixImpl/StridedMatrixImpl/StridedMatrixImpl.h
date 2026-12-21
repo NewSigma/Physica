@@ -6,8 +6,10 @@
  */
 #pragma once
 
-#include "../StridedMatrix.h"
+#include <type_traits>
+#include "Physica/Core/Utils/Builtin.h"
 #include "Physica/Core/Utils/Memory.h"
+#include "../StridedMatrix.h"
 
 namespace Physica {
     template<class Derived>
@@ -195,6 +197,52 @@ namespace Physica {
         }
         else
             Base::zeros();
+    }
+
+    template<class Derived>
+    void StridedMatrix<Derived>::swap_row(size_t r1, size_t r2) noexcept {
+        auto& self = Base::getDerived();
+        assert(r1 < self.getRow() && r2 < self.getRow());
+        assert(r1 != r2);
+        const size_t col = self.getCol();
+        if (self.getColStride() == 1) {
+            if constexpr (!Derived::isDiffable() && std::is_trivially_copyable_v<T>) {
+                assert(self.getRowStride() >= col && "[Error]: Rows must not overlap");
+                auto* data = self.data_handle();
+                memswap(data + r1 * self.getRowStride(), data + r2 * self.getRowStride(), col);
+            }
+            else {
+                for (size_t c = 0; c < col; ++c)
+                    self[r1, c].swap(self[r2, c]);
+            }
+        }
+        else {
+            for (size_t c = 0; c < col; ++c)
+                self[r1, c].swap(self[r2, c]);
+        }
+    }
+
+    template<class Derived>
+    void StridedMatrix<Derived>::swap_col(size_t c1, size_t c2) noexcept {
+        auto& self = Base::getDerived();
+        assert(c1 < self.getCol() && c2 < self.getCol());
+        assert(c1 != c2);
+        const size_t row = self.getRow();
+        if (self.getRowStride() == 1) {
+            if constexpr (!Derived::isDiffable() && std::is_trivially_copyable_v<T>) {
+                assert(self.getColStride() >= row && "[Error]: Columns must not overlap");
+                auto* data = self.data_handle();
+                memswap(data + c1 * self.getColStride(), data + c2 * self.getColStride(), row);
+            }
+            else {
+                for (size_t r = 0; r < row; ++r)
+                    self[r, c1].swap(self[r, c2]);
+            }
+        }
+        else {
+            for (size_t r = 0; r < row; ++r)
+                self[r, c1].swap(self[r, c2]);
+        }
     }
 
     template<class Derived>

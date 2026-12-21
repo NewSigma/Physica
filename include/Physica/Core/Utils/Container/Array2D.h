@@ -79,8 +79,6 @@ namespace Physica {
     #endif
 
         void swap(This& __restrict obj) noexcept;
-        void swap_row(size_t r1, size_t r2) noexcept;
-        void swap_col(size_t c1, size_t c2) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr auto&& asArray(this auto&& self) noexcept { return self.arr; }
         [[nodiscard, gnu::returns_nonnull]] __host__ __device__ constexpr auto* data(this auto&&) noexcept;
