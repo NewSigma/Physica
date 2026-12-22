@@ -7,7 +7,7 @@
 #pragma once
 
 #include <type_traits>
-#include "Physica/CRTP.h"
+#include "Physica/Core/Utils/CRTP.h"
 
 namespace Physica {
     template<class Derived>

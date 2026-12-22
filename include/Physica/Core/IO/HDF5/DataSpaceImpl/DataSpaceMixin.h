@@ -8,7 +8,7 @@
 
 #include <array>
 #include <cassert>
-#include "Physica/CRTP.h"
+#include "Physica/Core/Utils/CRTP.h"
 #include <H5Spublic.h>
 
 namespace Physica {

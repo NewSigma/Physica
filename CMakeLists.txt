@@ -108,10 +108,7 @@ include(CMakePackageConfigHelpers)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/3rdparty/vectorclass DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(FILES
             ${Physica_GENERATED_INCLUDE_DIR}/Physica/Config.h
-            include/Physica/CRCoro.h
-            include/Physica/CRTP.h
             include/Physica/Macro.h
-            include/Physica/PlainStruct.h
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Physica)
 
 configure_package_config_file(

@@ -88,7 +88,7 @@ namespace Physica {
     public:
         DiffCoro() = default;
         DiffCoro(const This&) = delete;
-        DiffCoro(This&& other) noexcept : handle(other.handle) { other.handle = nullptr; }
+        DiffCoro(This&& other) noexcept : handle(std::exchange(other.handle, nullptr)) {}
         [[gnu::nodebug]] ~DiffCoro() {
             if (handle) {
                 assert(!handle.done() && "[Error]: Unexpected resume, this is a bug");

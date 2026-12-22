@@ -6,7 +6,7 @@
  */
 #pragma once
 
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 #include "Physica/Core/Exception/CUDA/CUDA.cuh"
 #include "Physica/Core/Utils/NoImpl.h"
 #include "Physica/Core/Utils/Allocator/DeviceAllocator.cuh"

@@ -12,7 +12,7 @@
 #endif
 #include "Physica/Core/Parallel/Parallel.h"
 #include "ArrayImpl/ArrayMixin.h"
-#include "Physica/CRCoro.h"
+#include "Physica/Core/Utils/CRCoro.h"
 #include "Physica/Core/Utils/Allocator/HostAllocator.h"
 #include "Physica/Core/Utils/CUDA/device_obj.h"
 

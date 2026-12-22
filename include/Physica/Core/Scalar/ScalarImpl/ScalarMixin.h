@@ -10,7 +10,7 @@
 #include <cmath>
 #include <type_traits>
 #include <numbers>
-#include "Physica/CRTP.h"
+#include "Physica/Core/Utils/CRTP.h"
 #include "Physica/Core/Scalar/Scalar.h"
 
 namespace Physica {

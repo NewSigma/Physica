@@ -7,7 +7,7 @@
 #pragma once
 
 #include <array>
-#include "Macro.h"
+#include "Physica/Macro.h"
 
 namespace Physica {
     /**

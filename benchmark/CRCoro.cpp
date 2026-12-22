@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2025 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
-#include "Physica/CRCoro.h"
+#include "Physica/Core/Utils/CRCoro.h"
 #include "Benchmark.h"
 
 namespace {

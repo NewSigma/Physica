@@ -7,7 +7,7 @@
 #pragma once
 
 #include "Physica/Core/Parallel/ThreadBlock.cuh"
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 #include "GEVM.h"
 
 namespace Physica {

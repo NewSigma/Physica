@@ -7,7 +7,7 @@
 #pragma once
 
 #include "../RValueMatrix.cuh"
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 #include "Flatten.cuh" // IWYU pragma: export
 
 namespace Physica {

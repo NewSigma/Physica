@@ -8,7 +8,7 @@
 
 #include <unordered_map>
 #include "Physica/Core/Utils/Container/Array.h"
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 #include "State/FermiState.h"
 #include "ReprBasis.h"
 

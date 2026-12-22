@@ -8,7 +8,7 @@
 
 #include "../RValueVector.cuh"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DenseVector.h"
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 
 namespace Physica {
     template<class Derived, Scalar ScalarT>

@@ -6,7 +6,7 @@
  */
 #pragma once
 
-#include "Physica/CRTP.h"
+#include "Physica/Core/Utils/CRTP.h"
 #include "Physica/Core/Scalar/Complex.h" // IWYU pragma: export
 #include "Physica/Core/Math/Algebra/LinearAlgebra/IndexVar/IndexVar.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/Matrix.h"

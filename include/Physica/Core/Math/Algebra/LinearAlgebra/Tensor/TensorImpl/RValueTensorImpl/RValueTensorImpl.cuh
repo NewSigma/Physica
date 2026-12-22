@@ -7,7 +7,7 @@
 #pragma once
 
 #include "../RValueTensor.cuh"
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 
 namespace Physica {
     template<class Derived, Scalar ScalarT>

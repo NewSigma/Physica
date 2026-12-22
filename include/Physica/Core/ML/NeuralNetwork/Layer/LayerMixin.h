@@ -7,7 +7,7 @@
 #pragma once
 
 #include <concepts>
-#include "Physica/CRTP.h"
+#include "Physica/Core/Utils/CRTP.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DenseMatrix.h"
 
 namespace Physica {

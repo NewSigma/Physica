@@ -8,7 +8,7 @@
 
 #include <unordered_map>
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DenseVector.h"
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 #include "LatticeModel.h"
 
 namespace Physica {

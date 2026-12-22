@@ -7,7 +7,7 @@
 #pragma once
 
 #include "RMatrixBlock.h"
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 
 namespace Physica {
     template<Matrix M, size_t Row, size_t Col> requires(Row == 1 || Col == 1)

@@ -8,7 +8,7 @@
 
 #include <cstdlib>
 #include <utility>
-#include "CRTP.h"
+#include "Physica/Core/Utils/CRTP.h"
 #include "Physica/Core/Utils/Builtin.h"
 #include "Physica/Core/Utils/BuiltinNewDelete.h"
 #include "Physica/Core/Utils/Suspend.h"

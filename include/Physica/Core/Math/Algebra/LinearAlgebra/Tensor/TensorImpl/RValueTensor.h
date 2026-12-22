@@ -6,7 +6,7 @@
  */
 #pragma once
 
-#include "Physica/CRTP.h"
+#include "Physica/Core/Utils/CRTP.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Tensor/Tensor.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/IndexVar/Index.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/IndexVar/IndexVar.h"

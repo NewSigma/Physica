@@ -6,7 +6,7 @@
  */
 #pragma once
 
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 #include "TensorExpr.h"
 
 namespace Physica {

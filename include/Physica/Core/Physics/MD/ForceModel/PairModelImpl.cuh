@@ -8,7 +8,7 @@
 
 #include "Physica/Core/Physics/SolidState/PeriodIndex3D.h"
 #include "Physica/Core/Parallel/Executor/CUDAExecutor.cuh"
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 #include "PairModel.cuh"
 
 namespace Physica {

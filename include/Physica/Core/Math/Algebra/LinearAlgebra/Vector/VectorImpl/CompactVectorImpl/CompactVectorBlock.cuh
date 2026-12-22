@@ -7,7 +7,7 @@
 #pragma once
 
 #include "../CompactVector.cuh"
-#include "Physica/PlainStruct.h"
+#include "Physica/Core/Utils/PlainStruct.h"
 
 namespace Physica {
     template<Vector V, size_t Length>

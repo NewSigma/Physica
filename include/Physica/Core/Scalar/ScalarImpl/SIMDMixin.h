@@ -8,7 +8,7 @@
 
 #include <memory>
 #include <utility>
-#include "Physica/CRTP.h"
+#include "Physica/Core/Utils/CRTP.h"
 #include "Physica/Core/Math/Algebra/Canonicalization.h"
 
 namespace Physica {
