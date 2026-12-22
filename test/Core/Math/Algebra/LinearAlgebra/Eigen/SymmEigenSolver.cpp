@@ -1,10 +1,11 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2025 Weibo He
+ * SPDX-FileCopyrightText: 2022-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #include "Physica/Core/Math/Algebra/Backend.h"
+#include "Physica/Core/Math/Algebra/LinearAlgebra/Eigen/ForwardSymmEigenSolver.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Eigen/SymmEigenSolver.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DiffDenseMatrix.h"
 #include "Physica/Core/Math/Random/Random.h"
