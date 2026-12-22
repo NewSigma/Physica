@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <ranges>
 #include <type_traits>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 #include "Physica/Core/Utils/PrimitiveType.h"
 #include "Physica/Core/Parallel/MPI/Request.h"
 

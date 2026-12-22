@@ -12,7 +12,7 @@
 #include <memory>
 #include <utility>
 #include <limits>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 #include "Physica/Core/Utils/Builtin.h"
 #include "Physica/Core/Utils/BuiltinNewDelete.h"
 

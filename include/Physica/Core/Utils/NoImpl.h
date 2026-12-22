@@ -6,7 +6,7 @@
  */
 #pragma once
 
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 #include <source_location>
 
 namespace Physica {

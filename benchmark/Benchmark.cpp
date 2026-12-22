@@ -8,7 +8,7 @@
 #include <fstream>
 #include <print>
 #include "Physica/Core/Version.h"
-#include "Physica/Config.h"
+#include "Physica/Core/Config.h"
 #include "Utils/Timer.h"
 #include "Benchmark.h"
 

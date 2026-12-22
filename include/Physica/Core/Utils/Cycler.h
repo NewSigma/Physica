@@ -14,7 +14,7 @@
 #else
     #include <x86intrin.h>
 #endif
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 #include "Physica/Core/Utils/NoImpl.h"
 
 namespace Physica {

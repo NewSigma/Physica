@@ -7,7 +7,7 @@
 #pragma once
 
 #include <stdexcept>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     class PHYSICA_API BadConvergenceException : public std::runtime_error {

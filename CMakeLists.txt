@@ -106,10 +106,7 @@ endif()
 ##############################################Package###############################################
 include(CMakePackageConfigHelpers)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/3rdparty/vectorclass DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-install(FILES
-            ${Physica_GENERATED_INCLUDE_DIR}/Physica/Config.h
-            include/Physica/Macro.h
-        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Physica)
+install(FILES ${Physica_GENERATED_INCLUDE_DIR}/Physica/Core/Config.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Physica/Core)
 
 configure_package_config_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/cmake/Modules/PhysicaConfig.cmake.in"

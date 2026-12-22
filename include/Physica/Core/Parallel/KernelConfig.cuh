@@ -7,7 +7,7 @@
 #pragma once
 
 #include <format>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     class KernelConfig {

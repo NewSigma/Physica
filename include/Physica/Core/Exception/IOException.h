@@ -8,7 +8,7 @@
 
 #include <stdexcept>
 #include <string>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     class PHYSICA_API IOException : public std::runtime_error {

@@ -10,7 +10,7 @@
 #include <bit>
 #include <cassert>
 #include <cstring>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 #include "Physica/Core/Parallel/DistributedImpl/SHMEM.h"
 #include "Physica/Core/Utils/Builtin.h"
 

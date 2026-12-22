@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <source_location>
 #include <utility>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 #include "Physica/Core/Math/Random/Random.h"
 
 namespace Physica {

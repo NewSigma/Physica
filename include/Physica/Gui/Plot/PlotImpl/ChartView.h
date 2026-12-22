@@ -9,7 +9,7 @@
 #include <QGraphicsView>
 #include <QChart>
 #include <QRubberBand>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     class PHYSICA_API ChartView : public QGraphicsView {

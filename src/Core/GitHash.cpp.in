@@ -9,7 +9,7 @@
  *
  * \file Volatile configuration pollutes ccache; this is a separate TU to hold them
  */
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     PHYSICA_API extern const char* const GitHash = "@GIT_HASH@";

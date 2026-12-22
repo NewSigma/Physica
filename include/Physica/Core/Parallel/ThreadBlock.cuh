@@ -11,7 +11,7 @@
 #include <utility>
 #include "Physica/Core/Scalar/Scalar.h"
 #include "Physica/Core/Utils/Empty.h"
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     /**

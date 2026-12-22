@@ -8,7 +8,7 @@
 
 #include <cstddef>
 #include <new>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     /**

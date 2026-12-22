@@ -7,7 +7,7 @@
 #pragma once
 
 #include <cstddef>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     PHYSICA_API void memcpy2D(void* dst, size_t dstride, const void* src, size_t sstride, size_t length, size_t numRow) noexcept;

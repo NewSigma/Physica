@@ -14,7 +14,7 @@
 #include <cstring>
 #include <limits>
 #include <memory>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     /**

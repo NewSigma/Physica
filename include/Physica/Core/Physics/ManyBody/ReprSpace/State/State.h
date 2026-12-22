@@ -7,7 +7,7 @@
 #pragma once
 
 #include <cstddef>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     template<class Derived>

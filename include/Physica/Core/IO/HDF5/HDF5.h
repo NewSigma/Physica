@@ -6,7 +6,7 @@
  */
 #pragma once
 
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 #ifdef PHYSICA_HDF5
     #include <hdf5.h>

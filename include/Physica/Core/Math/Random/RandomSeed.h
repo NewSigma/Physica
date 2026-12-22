@@ -8,7 +8,7 @@
 
 #include <cstdint>
 #include <exception>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 #if defined(PHYSICA_X64) || defined(__i386__) || defined(_M_IX86)
     #include <immintrin.h>
 #endif

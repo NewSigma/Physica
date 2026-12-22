@@ -6,7 +6,7 @@
  */
 #pragma once
 
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 struct CUstream_st;
 using cudaStream_t = CUstream_st*;

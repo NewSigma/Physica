@@ -28,5 +28,5 @@ if(${PHYSICA_CUDA})
 endif()
 
 message(STATUS)
-file(MAKE_DIRECTORY ${Physica_GENERATED_INCLUDE_DIR}/Physica)
-configure_file(Config.h.in ${Physica_GENERATED_INCLUDE_DIR}/Physica/Config.h)
+file(MAKE_DIRECTORY ${Physica_GENERATED_INCLUDE_DIR}/Physica/Core)
+configure_file(Config.h.in ${Physica_GENERATED_INCLUDE_DIR}/Physica/Core/Config.h)

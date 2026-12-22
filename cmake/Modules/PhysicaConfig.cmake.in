@@ -20,7 +20,7 @@ if(@PHYSICA_CUDA@)
     set(CMAKE_CUDA_ARCHITECTURES @CMAKE_CUDA_ARCHITECTURES@)
 endif()
 
-if(NOT EXISTS "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@/Physica/Config.h")
+if(NOT EXISTS "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@/Physica/Core/Config.h")
     set(Physica_FOUND FALSE)
     set(Physica_NOT_FOUND_MESSAGE "Config.h not found")
     return()

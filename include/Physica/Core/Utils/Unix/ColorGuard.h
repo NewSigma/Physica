@@ -7,7 +7,7 @@
 #pragma once
 
 #include <ostream>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     /**

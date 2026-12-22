@@ -12,7 +12,7 @@
 #include "Physica/Core/Utils/Builtin.h"
 #include "Physica/Core/Utils/BuiltinNewDelete.h"
 #include "Physica/Core/Utils/Suspend.h"
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     /**

@@ -24,7 +24,7 @@
 #ifdef PHYSICA_MIMALLOC
     #include <mimalloc.h>
 #endif
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 #include "Physica/Core/Version.h"
 
 namespace Physica {

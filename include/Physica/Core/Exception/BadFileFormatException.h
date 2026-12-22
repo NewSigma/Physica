@@ -7,7 +7,7 @@
 #pragma once
 
 #include "IOException.h"
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     class PHYSICA_API BadFileFormatException : public IOException {

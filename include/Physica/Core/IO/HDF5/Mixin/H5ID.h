@@ -9,7 +9,7 @@
 #include <cassert>
 #include <utility>
 #include <H5Ipublic.h>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     /**

@@ -8,7 +8,7 @@
 
 #include <mutex>
 #include <condition_variable>
-#include "Physica/Macro.h"
+#include "Physica/Core/Macro.h"
 
 namespace Physica {
     class PHYSICA_API StreamFuture {
