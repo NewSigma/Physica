@@ -20,7 +20,7 @@ namespace {
         M V = obj.getMatrixV();
         M B = obj.getMatrixB();
 
-        M A = (U * B).compute() * V.transpose();
+        M A = U * B * V.transpose();
         expect(matrixNear(A, source, tolerance));
     }
 }

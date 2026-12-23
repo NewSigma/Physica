@@ -70,9 +70,9 @@ namespace Physica {
         constexpr bool isHermite = source.isStaticHermite();
         constexpr bool isRealSymm = !T::isComplex() && source.isStaticSymm();
         if constexpr (isHermite || isRealSymm)
-            transGrads = basis.hermite() * GradMatrix(source.grads() * basis);
+            transGrads = basis.hermite() * source.grads() * basis;
         else
-            transGrads = GradMatrix(basis.inv()) * GradMatrix(source.grads() * basis);
+            transGrads = basis.inv() * source.grads() * basis;
 
         eigenvalues.values() = std::move(solver.getEigenvalues());
         eigenvalues.grads() = transGrads.diag();

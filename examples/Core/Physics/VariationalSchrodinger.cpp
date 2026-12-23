@@ -26,7 +26,7 @@ namespace {
             MatrixType cholesky = Cholesky(overlap);
             MatrixType inv_cholesky = cholesky.inv();
             MatrixType hamilton = getHamiltonMatrix();
-            MatrixType hamilton_mod = (inv_cholesky * hamilton).compute() * inv_cholesky.transpose();
+            MatrixType hamilton_mod = inv_cholesky * hamilton * inv_cholesky.transpose();
             EigenSolver<T> solver(hamilton_mod, true);
             const auto& eigenvalues = solver.getEigenvalues();
             std::cout << "\tNumerical\tAnalytical\n";
@@ -140,7 +140,7 @@ namespace {
             MatrixType cholesky = Cholesky(overlap);
             MatrixType inv_cholesky = cholesky.inv();
             MatrixType hamilton = getHamiltonMatrix();
-            MatrixType hamilton_mod = (inv_cholesky * hamilton).compute() * inv_cholesky.transpose();
+            MatrixType hamilton_mod = inv_cholesky * hamilton * inv_cholesky.transpose();
             EigenSolver<T> solver(hamilton_mod, true);
             const auto& eigenvalues = solver.getEigenvalues();
             size_t groundStateIndex = eigenvalues.reals().argmin();
@@ -231,7 +231,7 @@ namespace {
             bool stop = false;
             while (!stop) {
                 MatrixType hamilton = getHamiltonMatrix(trial_solution);
-                MatrixType hamilton_mod = (inv_cholesky * hamilton).compute() * inv_cholesky.transpose();
+                MatrixType hamilton_mod = inv_cholesky * hamilton * inv_cholesky.transpose();
                 EigenSolver<T> solver(hamilton_mod, true);
 
                 real_eigenvalues = solver.getEigenvalues().reals();

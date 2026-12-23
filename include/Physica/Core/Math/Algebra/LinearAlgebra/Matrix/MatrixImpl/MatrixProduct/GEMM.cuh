@@ -44,7 +44,6 @@ namespace Physica {
 
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t, size_t, instanceof_x<ThreadBlock> auto) const { noImpl("GEMM.calc() is low performance and should be avoided"); }
-        [[nodiscard]] auto compute() const;
 
         void reverse(const Matrix auto& grad) const noexcept;
 
@@ -97,12 +96,6 @@ namespace Physica {
     template<Matrix M1, Matrix M2>
     void device_obj<GEMM<M1, M2>>::assign_cublas(Matrix auto& target) const {
         assign_impl_cublas(target, Tv(1), Tv(0));
-    }
-
-    template<Matrix M1, Matrix M2>
-    auto device_obj<GEMM<M1, M2>>::compute() const {
-        using RetTy = decltype(std::declval<host_obj>().compute())::device_obj_type;
-        return RetTy(*this);
     }
 
     template<Matrix M1, Matrix M2>

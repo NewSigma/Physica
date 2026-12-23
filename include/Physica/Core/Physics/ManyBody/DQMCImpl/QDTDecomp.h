@@ -75,9 +75,7 @@ namespace Physica {
      */
     template<Scalar T>
     auto QDTDecomp<T>::operator*(const This& other) const -> This {
-        MatrixND<T> buffer = getMatrixT() * other.getMatrixQ();
-        buffer = getMatrixD() * buffer;
-        buffer = buffer * other.getMatrixD();
+        MatrixND<T> buffer = getMatrixD() * getMatrixT() * other.getMatrixQ() * other.getMatrixD();
 
         auto result = This(buffer);
         buffer = getMatrixQ() * result.getMatrixQ();

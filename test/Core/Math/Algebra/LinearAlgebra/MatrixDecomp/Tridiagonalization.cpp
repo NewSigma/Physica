@@ -22,7 +22,7 @@ namespace {
         Tridiagonalization<ScalarType> tri(source);
         GeneralMatrix T = tri.getMatrixT();
         GeneralMatrix Q = tri.getMatrixQ();
-        GeneralMatrix A = (Q * T).compute() * Q.hermite();
+        GeneralMatrix A = Q * T * Q.hermite();
         expect(matrixNear(A, source, tolerance));
     }
 }

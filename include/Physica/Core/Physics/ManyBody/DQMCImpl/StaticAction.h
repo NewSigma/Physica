@@ -80,8 +80,7 @@ namespace Physica {
     auto StaticAction<T>::calcGreen() const -> MatrixND<Tr> {
         const auto& eigs = solver.getEigenvalues();
         const auto& vecs = solver.getEigenvectors();
-        const MatrixND<Tr> temp = vecs * DiagMatrix<Tr>(Tr(0.5) * tanh(eigs * Tr(0.5)));
-        return temp * vecs.transpose() + IdentityMatrix<T>(getNumSite()) * Tr(0.5);
+        return vecs * DiagMatrix<Tr>(Tr(0.5) * tanh(eigs * Tr(0.5))) * vecs.transpose() + IdentityMatrix<T>(getNumSite()) * Tr(0.5);
     }
 
     template<Scalar T>

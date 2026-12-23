@@ -114,8 +114,7 @@ namespace Physica {
         qr.getWorking().diag() += Tr(std::numeric_limits<T>::min()); // Handle potential underflow
 
         detQs[spin] = qdt.calcDetQ();
-        buffer = qdt.getMatrixQ() * qr.getMatrixQ();
-        green = qr.getMatrixR().inv() * buffer.hermite();
+        green = qr.getMatrixR().inv() * qr.getMatrixQ().hermite() * qdt.getMatrixQ().hermite();
     }
     /**
      * Must be called after calcGreens() for the same configuration to reuse its QR decompositions.

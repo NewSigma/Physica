@@ -33,7 +33,7 @@ namespace {
         expect(isHessenbergMatrix(H));
 
         M Q = hess.getMatrixQ();
-        M A = (Q * H).compute() * Q.hermite();
+        M A = Q * H * Q.hermite();
         expect(matrixNear(A, source, tolerance));
     }
 }

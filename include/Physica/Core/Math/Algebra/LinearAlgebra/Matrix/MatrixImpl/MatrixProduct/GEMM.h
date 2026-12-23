@@ -9,8 +9,6 @@
 #include "../RValueMatrix.h"
 
 namespace Physica {
-    template<Scalar T, int Major, size_t Row, size_t Col, class Allocator>
-    class DenseMatrix;
     template<Matrix... Ms>
     class ChainedGEMM;
 
@@ -56,7 +54,6 @@ namespace Physica {
         void assign_add_micro(Matrix auto& target) const noexcept;
         template<ExecutePolicy P = Sequential>
         void assign_scale_add(Matrix auto&& target, Tv alpha, Tv beta) const noexcept;
-        [[nodiscard]] auto compute() const;
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
@@ -179,15 +176,6 @@ namespace Physica {
             assign_add<P>(target);
         else
             (alpha * (*this)).template assign_add_base<P>(target);
-    }
-
-    template<Matrix M1, Matrix M2>
-    auto GEMM<M1, M2>::compute() const {
-        constexpr int Major1 = MatrixMajor::isRowMatrix<M1>() ? MatrixMajor::Col : MatrixMajor::Row;
-        constexpr int Major2 = MatrixMajor::isSameMajor<M1, M2>() ? Major1 : MatrixMajor::BothMajor;
-        constexpr int Major = Major2 == MatrixMajor::BothMajor ? MatrixMajor::Col : Major2;
-        using RtnTy = DenseMatrix<T, Major, Base::getRowAtCompile(), Base::getColAtCompile(), HostAllocator<T>>;
-        return RtnTy(*this);
     }
 
     template<Matrix M1, Matrix M2>

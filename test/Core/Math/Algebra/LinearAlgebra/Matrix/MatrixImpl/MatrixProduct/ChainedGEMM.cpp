@@ -46,7 +46,11 @@ namespace {
         auto expr = a0 * a1 * a2 * a3 * a4 * a5;
         const MatrixND<T> result = expr;
         static_assert(instanceof<decltype(expr), ChainedGEMM>);
-        const MatrixND<T> answer = (a0 * (a1 * a2).compute()).compute() * ((a3 * a4).compute() * a5).compute();
+        const MatrixND<T> mul12 = a1 * a2;
+        const MatrixND<T> mul012 = a0 * mul12;
+        const MatrixND<T> mul34 = a3 * a4;
+        const MatrixND<T> mul345 = mul34 * a5;
+        const MatrixND<T> answer = mul012 * mul345;
         expect<RandomSource>(matrixNear(result, answer, 1E-12));
     }
 }

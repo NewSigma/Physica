@@ -47,7 +47,7 @@ namespace {
         Schur<typename M::ScalarType> schur(mat, true);
         expect(isUpperQuasiTriangle(schur.getMatrixT()));
 
-        M A = (schur.getMatrixU() * schur.getMatrixT()).compute() * schur.getMatrixU().transpose();
+        M A = schur.getMatrixU() * schur.getMatrixT() * schur.getMatrixU().transpose();
         expect((A - mat).norm1() <= mat.norm1() * precision);
     }
 
@@ -57,7 +57,7 @@ namespace {
         Schur<typename M::ScalarType> schur(mat, true);
         expect(isUpperTriangle(schur.getMatrixT()));
 
-        M A = (schur.getMatrixU() * schur.getMatrixT()).compute() * schur.getMatrixU().hermite();
+        M A = schur.getMatrixU() * schur.getMatrixT() * schur.getMatrixU().hermite();
         expect((A - mat).norm1() <= mat.norm1() * precision);
     }
 }

@@ -128,7 +128,7 @@ namespace Physica {
 
     template<Scalar T>
     T QuadraticProgramming<T>::value() const {
-        return (x.copyToRowMatrix() * objectiveMatG).compute().row(0) * x * T(0.5) + objectiveVecC * x;
+        return x * (objectiveMatG * x) * T(0.5) + objectiveVecC * x;
     }
 
     template<Scalar T>

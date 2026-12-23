@@ -143,7 +143,7 @@ namespace Physica {
             else
                 fock = fockMatrices.back();
 
-            const MatrixND<T> modifiedFock = (inv_cholesky * fock).compute() * inv_cholesky.transpose();
+            const MatrixND<T> modifiedFock = inv_cholesky * fock * inv_cholesky.transpose();
             eigenSolver.compute(modifiedFock);
             eigenSolver.sort();
 
@@ -260,10 +260,10 @@ namespace Physica {
                                          const MatrixND<T>& inv_cholesky,
                                          DIISMatrix& DIISMat) {
         /* Insert next error matrix */ {
-            const MatrixND<T> term1 = (fockMatrices.back() * electronDensity).compute() * overlap;
-            const MatrixND<T> term2 = (overlap * electronDensity).compute() * fockMatrices.back();
+            const MatrixND<T> term1 = fockMatrices.back() * electronDensity * overlap;
+            const MatrixND<T> term2 = overlap * electronDensity * fockMatrices.back();
             const MatrixND<T> temp = term1 - term2;
-            errorMatrices[0] = (inv_cholesky * temp).compute() * inv_cholesky.transpose();
+            errorMatrices[0] = inv_cholesky * temp * inv_cholesky.transpose();
             for (size_t i = 0; i < errorMatrices.getLength() - 1; ++i)
                 errorMatrices[i].swap(errorMatrices[i + 1]);
         }
