@@ -45,6 +45,11 @@ namespace Physica {
     [[nodiscard]] SIMD<Complex<T>, Size> square(const SIMD<Complex<T>, Size> x) noexcept {
         return x * x;
     }
+
+    template<Scalar T, int Size>
+    [[nodiscard]] SIMD<Complex<T>, Size> reciprocal(const SIMD<Complex<T>, Size> x) noexcept {
+        return SIMD<T, Size>(T(1)) / x;
+    }
     /**
      * Mirroring the scalar path
      *

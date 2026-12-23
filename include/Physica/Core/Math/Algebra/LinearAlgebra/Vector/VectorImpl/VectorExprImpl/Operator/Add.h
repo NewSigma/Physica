@@ -48,9 +48,9 @@ namespace Physica {
     auto VectorExpr<ExprID::Add, V, U>::operator()(std::random_access_iterator auto lhs, const Scalar auto& rhs) noexcept -> CoDiff<T> {
         if constexpr (lowerToFMA()) {
             if constexpr (Scalar<decltype(lhs.getRHS())>)
-                return fma(*(lhs.getLHS()), lhs.getRHS(), rhs);
+                return fma(*lhs.getLHS(), lhs.getRHS(), rhs);
             else
-                return fma(*(lhs.getLHS()), *(lhs.getRHS()), rhs);
+                return fma(*lhs.getLHS(), *lhs.getRHS(), rhs);
         }
         else
             return *lhs + rhs;
@@ -166,9 +166,9 @@ namespace Physica {
     auto VectorExpr<ExprID::Add, V1, V2>::operator()(std::random_access_iterator auto lhs, std::random_access_iterator auto rhs) noexcept -> CoDiff<T> {
         if constexpr (lowerToFMA()) {
             if constexpr (Scalar<decltype(lhs.getRHS())>)
-                return fma(*(lhs.getLHS()), lhs.getRHS(), *rhs);
+                return fma(*lhs.getLHS(), lhs.getRHS(), *rhs);
             else
-                return fma(*(lhs.getLHS()), *(lhs.getRHS()), *rhs);
+                return fma(*lhs.getLHS(), *lhs.getRHS(), *rhs);
         }
         else
             return *lhs + *rhs;

@@ -40,6 +40,9 @@ namespace Physica {
 
     template<Matrix M>
     [[nodiscard, gnu::always_inline]] inline auto abs_elem(M&& m) noexcept requires(!DeviceObj<M>) {
-        return MatrixExpr<ExprID::Abs, M&&>(std::forward<M>(m));
+        if constexpr (instanceof<M, GEVM> && !std::remove_cvref_t<M>::isDiffable())
+            return abs(std::forward<M>(m).getLHS()) * abs(std::forward<M>(m).getRHS().flatten()).transpose();
+        else
+            return MatrixExpr<ExprID::Abs, M&&>(std::forward<M>(m));
     }
 }

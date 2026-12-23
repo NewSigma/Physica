@@ -55,6 +55,9 @@ namespace Physica {
 
     template<Matrix M>
     [[nodiscard, gnu::always_inline]] inline auto square_elem(M&& m) noexcept requires(!DeviceObj<M>) {
-        return MatrixExpr<ExprID::Square, M&&>(std::forward<M>(m));
+        if constexpr (instanceof<M, GEVM> && !std::remove_cvref_t<M>::isDiffable())
+            return square(std::forward<M>(m).getLHS()) * square(std::forward<M>(m).getRHS().flatten()).transpose();
+        else
+            return MatrixExpr<ExprID::Square, M&&>(std::forward<M>(m));
     }
 }

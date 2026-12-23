@@ -38,6 +38,9 @@ namespace Physica {
 
     template<Matrix M>
     [[nodiscard, gnu::always_inline]] inline auto reciprocal_elem(M&& m) noexcept requires(!DeviceObj<M>) {
-        return MatrixExpr<ExprID::Reciprocal, M&&>(std::forward<M>(m));
+        if constexpr (instanceof<M, GEVM> && !std::remove_cvref_t<M>::isDiffable())
+            return reciprocal(std::forward<M>(m).getLHS()) * reciprocal(std::forward<M>(m).getRHS().flatten()).transpose();
+        else
+            return MatrixExpr<ExprID::Reciprocal, M&&>(std::forward<M>(m));
     }
 }

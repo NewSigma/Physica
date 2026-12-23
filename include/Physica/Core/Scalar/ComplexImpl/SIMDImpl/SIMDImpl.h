@@ -232,6 +232,11 @@ namespace Physica {
     }
 
     template<Scalar T, Scalar U, int Size>
+    __host__ __device__ auto operator+(const SIMD<T, Size> x, const SIMD<Complex<U>, Size> y) noexcept requires(!T::isComplex() && !T::isDiffable()) {
+        return y + x;
+    }
+
+    template<Scalar T, Scalar U, int Size>
     __host__ __device__ auto operator/(const SIMD<T, Size> x, const SIMD<Complex<U>, Size> y) noexcept requires(!T::isComplex() && !T::isDiffable()) {
         return y.conjugate() * x / SIMD<Complex<U>, Size>::asComplex(y.squaredNorm()).real();
     }
