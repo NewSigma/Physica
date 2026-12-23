@@ -20,6 +20,7 @@ namespace Physica {
             , public std::conditional<Mode == DiffMode::Forward, CRCoro<DenseMatrix<Diff<T, Mode, Order>, Major, Row, Col>>, Empty>::type {
         using This = DenseMatrix<Diff<T, Mode, Order>, Major, Row, Col>;
         using Base = CompactMatrix<This>;
+        constexpr static bool IsStaticShape = Row == Dynamic || Col == Dynamic;
     public:
         using typename Base::ScalarType;
         using device_obj_type = device_obj<This>;

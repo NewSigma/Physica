@@ -48,7 +48,7 @@ namespace Physica {
         self.v.resize(std::move(shape));
         if constexpr (isForwardDiff())
             self.g.resize(self.v);
-        else
+        else if constexpr (!ValueTensor::isStaticShape())
             assert(self.g.empty() && "[Error]: Reject resize-after-reverse");
     }
 
@@ -117,7 +117,7 @@ namespace Physica {
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
     template<int GradOrder>
     auto&& DenseTensor<Diff<T, Mode, Order>, Dims...>::grads(this auto&& self) noexcept {
-        if constexpr (isReverseDiff()) {
+        if constexpr (isReverseDiff() && !ValueTensor::isStaticShape()) {
             if (self.g.empty()) {
                 auto& g1 = const_cast<GradTensorType&>(self.g);
                 g1.resize(self.v);

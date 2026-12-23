@@ -61,6 +61,7 @@ namespace Physica {
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
         void reverse(const Matrix auto& grad) const noexcept;
+        using Base::reverse;
 
         [[nodiscard]] T trace() const noexcept;
 

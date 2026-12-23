@@ -123,7 +123,7 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
-        void reverse(const Matrix auto& grad) const noexcept;
+        void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
@@ -165,7 +165,7 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2>
-    void MatrixExpr<ExprID::Add, M1, M2>::reverse(const Matrix auto& grad) const noexcept {
+    void MatrixExpr<ExprID::Add, M1, M2>::reverse(const auto& grad) const noexcept {
         static_assert(Base::isReverseDiff());
         const auto& lhs = getLHS();
         const auto& rhs = getRHS();

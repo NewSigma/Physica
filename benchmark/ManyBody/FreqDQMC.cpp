@@ -50,6 +50,7 @@ namespace {
 
         auto dqmc = FreqDQMC<Tc>(params, FreqDensity, MaxBoson);
         dqmc.step_random<RandomSource>();
+        dqmc.getHMC().setTimeStep(StepSize);
         for (auto _ : state) {
             PHYSICA_BENCH(dqmc.step<RandomSource>(););
             benchmark::DoNotOptimize(dqmc);
@@ -71,6 +72,7 @@ namespace {
 
         auto dqmc = FreqDQMC<Tc>(params, FreqDensity, maxBoson);
         dqmc.step_random<RandomSource>();
+        dqmc.getHMC().setTimeStep(StepSize);
         for (auto _ : state) {
             PHYSICA_BENCH(dqmc.step<RandomSource>(););
             benchmark::DoNotOptimize(dqmc);
@@ -92,6 +94,7 @@ namespace {
 
         auto dqmc = FreqDQMC<Tc>(params, FreqDensity, MaxBoson);
         dqmc.step_random<RandomSource>();
+        dqmc.getHMC().setTimeStep(StepSize);
         for (auto _ : state) {
             PHYSICA_BENCH(dqmc.step<RandomSource>(););
             benchmark::DoNotOptimize(dqmc);

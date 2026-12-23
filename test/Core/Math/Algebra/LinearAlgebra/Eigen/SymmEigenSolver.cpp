@@ -48,6 +48,26 @@ namespace {
         if constexpr (HasMKL() && !Diffable<M>)
             eigenTestImpl<M, Backend::MKL>(m, prec);
     }
+
+    void reverse() {
+        using T = float64;
+        using dfloat = Diff<T, DiffMode::Reverse, 1>;
+        constexpr size_t N = 3;
+        using Matrix3D = DenseMatrix<T, MatrixMajor::Col, N, N>;
+
+        const Matrix3D data{
+            {-0.590316, -2.195140, -2.374630},
+            {-1.250060, -0.297493,  1.403490},
+            { 0.517063, -0.956614, -0.920775},
+        };
+        auto input = DenseMatrix<dfloat, MatrixMajor::Col, N, N>(data + data.transpose());
+        auto solver = SymmEigenSolver<dfloat, N>(N);
+        {
+            auto _ = solver.compute(input);
+            solver.getEigenvalues().reverse(T(1));
+        }
+        expect(matrixNear(input.grads(), Matrix3D::identity(N), 1E-12));
+    }
 }
 
 int main() {
@@ -85,4 +105,5 @@ int main() {
         const auto mat = MatrixType::random_uniform<RandomSource>(8);
         eigenTest(mat, 1E-12);
     }
+    reverse();
 }

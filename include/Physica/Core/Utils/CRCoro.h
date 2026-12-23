@@ -28,7 +28,7 @@ namespace Physica {
     template<class T>
     class PHYSICA_EMPTY_BASES CRCoro : public CRTP<CRCoro<T>>, public BuiltinNewDelete<CRCoro<T>> {
         static_assert(std::is_object<T>::value, "[Error]: Must save the return by value");
-        using This = CRCoro<T>;
+        using This = CRCoro;
         using Base = CRTP<This>;
     public:
         using promise_type = T;
@@ -68,6 +68,31 @@ namespace Physica {
         /* Operators */
         This& operator=(const This&) = default;
         This& operator=(This&&) noexcept = default;
+    };
+
+    template<>
+    class PHYSICA_EMPTY_BASES CRCoro<void> : public BuiltinNewDelete<CRCoro<void>> {
+        using This = CRCoro;
+    public:
+        using promise_type = CRCoro<void>;
+    public:
+        CRCoro() = default;
+        CRCoro(const This&) = default;
+        CRCoro(This&&) noexcept = default;
+        ~CRCoro() = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
+        using BuiltinNewDelete<CRCoro<void>>::operator new;
+        using BuiltinNewDelete<CRCoro<void>>::operator delete;
+        /* Operations */
+        static auto get_return_object() noexcept { return CRCoro<void>{}; }
+        static CRCoro<void> get_return_object_on_allocation_failure() noexcept { unreachable("Expect coro frame is small"); }
+        static auto initial_suspend() noexcept { return suspend_never{}; }
+        void await_transform(auto&&) noexcept = delete; // TODO: CXX26 = delete("[Error]: CRCoro never suspends");
+        static auto final_suspend() noexcept { return suspend_never{}; }
+        void return_void() noexcept {}
+        [[noreturn]] static void unhandled_exception() { throw; }
     };
 }
 

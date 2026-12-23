@@ -75,7 +75,7 @@ namespace Physica {
         self.v.resize(size);
         if constexpr (isForwardDiff())
             self.g.resize(size);
-        else
+        else if constexpr (Length == Dynamic)
             assert(self.g.empty() && "[Error]: Reject resize-after-reverse");
     }
 
@@ -135,7 +135,7 @@ namespace Physica {
     template<Scalar T, DiffMode Mode, int Order, size_t Length, class Allocator>
     template<int GradOrder>
     auto&& DenseVector<Diff<T, Mode, Order>, Length, Allocator>::grads(this auto&& self) noexcept {
-        if constexpr (isReverseDiff()) {
+        if constexpr (isReverseDiff() && Length == Dynamic) {
             if (self.g.empty()) {
                 auto& g1 = const_cast<GradVector&>(self.g);
                 g1.resize(self.v);
