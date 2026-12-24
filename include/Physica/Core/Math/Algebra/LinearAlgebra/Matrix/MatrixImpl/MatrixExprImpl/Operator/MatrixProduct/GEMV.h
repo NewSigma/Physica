@@ -37,6 +37,8 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> calc(size_t index) const;
 
+        void reverse(const Vector auto& grad) const noexcept;
+
         [[nodiscard]] auto values(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept { return expr.getRow(); }
@@ -120,6 +122,16 @@ namespace Physica {
     template<Matrix M, Vector V> requires(instanceof_x<M, MatrixExpr>)
     auto GEMV<M, V>::calc(size_t index) const -> CoDiff<T> {
         return expr.row(index) * vec;
+    }
+
+    template<Matrix M, Vector V> requires(instanceof_x<M, MatrixExpr>)
+    void GEMV<M, V>::reverse(const Vector auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const auto& g = grad.values();
+        if constexpr (ReverseDiff<M>)
+            expr.reverse(g * vec.values().transpose());
+        if constexpr (ReverseDiff<V>)
+            vec.reverse(expr.values().transpose() * g);
     }
 
     template<Matrix M, Vector V> requires(instanceof_x<M, MatrixExpr>)

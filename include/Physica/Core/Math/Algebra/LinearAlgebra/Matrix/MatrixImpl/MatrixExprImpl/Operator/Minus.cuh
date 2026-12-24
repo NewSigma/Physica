@@ -32,7 +32,7 @@ namespace Physica {
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
 
         using Base::reverse;
-        void reverse(const Matrix auto& grad) const noexcept;
+        void reverse(const auto& grad) const noexcept;
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
     };
@@ -69,7 +69,7 @@ namespace Physica {
     }
 
     template<Matrix M>
-    void device_obj<MatrixExpr<ExprID::Minus, M>>::reverse(const Matrix auto& grad) const noexcept {
+    void device_obj<MatrixExpr<ExprID::Minus, M>>::reverse(const auto& grad) const noexcept {
         static_assert(isReverseDiff());
         Base::getExpr().reverse(-grad);
     }

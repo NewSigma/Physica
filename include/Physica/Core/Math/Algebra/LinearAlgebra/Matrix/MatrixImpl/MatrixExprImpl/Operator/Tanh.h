@@ -19,19 +19,30 @@ namespace Physica {
     public:
         using Base::Base;
         /* Operations */
-        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const { return tanh(Base::getExpr().calc(row, col)); }
-
-        void reverse(const Matrix auto& grad) const noexcept;
+        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
+        void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
         [[nodiscard]] auto values(this auto&&) noexcept;
     };
 
     template<Matrix M>
-    void MatrixExpr<ExprID::Tanh, M>::reverse(const Matrix auto& grad) const noexcept {
+    auto MatrixExpr<ExprID::Tanh, M>::calc(size_t row, size_t col) const -> CoDiff<T> {
+        return tanh(Base::getExpr().calc(row, col));
+    }
+
+    template<Matrix M>
+    void MatrixExpr<ExprID::Tanh, M>::reverse(const auto& grad) const noexcept {
         static_assert(Base::isReverseDiff());
+        using Grad = decltype(grad);
         const auto& expr = Base::getExpr();
-        expr.reverse(hadamard((Tv(1) - square_elem(tanh_elem(expr.values()))), grad));
+        const auto factor = Tv(1) - square_elem(tanh_elem(expr.values()));
+        if constexpr (Scalar<Grad>)
+            expr.reverse(factor * grad);
+        else {
+            static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+            expr.reverse(hadamard(factor, grad));
+        }
     }
 
     template<Matrix M>

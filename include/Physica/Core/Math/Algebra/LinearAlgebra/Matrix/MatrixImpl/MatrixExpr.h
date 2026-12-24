@@ -128,8 +128,10 @@ namespace Physica {
             assert(getLHS().getRow() == getRHS().getRow());
             assert(getLHS().getCol() == getRHS().getCol());
         }
+        else if constexpr (Vector<LHS>)
+            assert(getLHS().getLength() == getRHS().getRow());
         else if constexpr (Vector<RHS>)
-            assert(getLHS().getCol() == getRHS().getLength());
+            assert(getLHS().getRow() == getRHS().getLength());
     }
 
     template<ExprID ID, class LHS, class RHS>
@@ -237,9 +239,9 @@ namespace Physica {
     consteval bool BinaryMatrixExpr<ID, LHS, RHS>::isStaticSquare() noexcept {
         using LHS1 = std::remove_cvref_t<LHS>;
         using RHS1 = std::remove_cvref_t<RHS>;
-        if constexpr (Scalar<LHS>)
+        if constexpr (Scalar<LHS> || Vector<LHS>)
             return RHS1::isStaticSquare();
-        else if constexpr (Scalar<RHS>)
+        else if constexpr (Scalar<RHS> || Vector<RHS>)
             return LHS1::isStaticSquare();
         else
             return LHS1::isStaticSquare() || RHS1::isStaticSquare();
@@ -257,9 +259,9 @@ namespace Physica {
 
     template<ExprID ID, class LHS, class RHS>
     __host__ __device__ consteval size_t BinaryMatrixExpr<ID, LHS, RHS>::getRowAtCompile() noexcept {
-        if constexpr (Scalar<LHS>)
+        if constexpr (Scalar<LHS> || Vector<LHS>)
             return std::remove_cvref_t<RHS>::getRowAtCompile();
-        else if constexpr (Scalar<RHS>)
+        else if constexpr (Scalar<RHS> || Vector<RHS>)
             return std::remove_cvref_t<LHS>::getRowAtCompile();
         else
             return std::max(std::remove_cvref_t<LHS>::getRowAtCompile(), std::remove_cvref_t<RHS>::getRowAtCompile());
@@ -267,9 +269,9 @@ namespace Physica {
 
     template<ExprID ID, class LHS, class RHS>
     __host__ __device__ consteval size_t BinaryMatrixExpr<ID, LHS, RHS>::getColAtCompile() noexcept {
-        if constexpr (Scalar<LHS>)
+        if constexpr (Scalar<LHS> || Vector<LHS>)
             return std::remove_cvref_t<RHS>::getColAtCompile();
-        else if constexpr (Scalar<RHS>)
+        else if constexpr (Scalar<RHS> || Vector<RHS>)
             return std::remove_cvref_t<LHS>::getColAtCompile();
         else
             return std::max(std::remove_cvref_t<LHS>::getColAtCompile(), std::remove_cvref_t<RHS>::getColAtCompile());

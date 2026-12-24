@@ -34,6 +34,9 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
+        void reverse(const auto& grad) const noexcept;
+        using Base::reverse;
+
         [[nodiscard]] auto values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
@@ -65,6 +68,22 @@ namespace Physica {
     template<Matrix M, Scalar U> requires(instanceof<M, GEVM>)
     auto MatrixExpr<ExprID::Mul, M, U>::calc(size_t row, size_t col) const -> CoDiff<T> {
         return getLHS().calc(row, col) * getRHS();
+    }
+
+    template<Matrix M, Scalar U> requires(instanceof<M, GEVM>)
+    void MatrixExpr<ExprID::Mul, M, U>::reverse(const auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        using Grad = decltype(grad);
+        if constexpr (Diffable<M>)
+            getLHS().reverse(grad * getRHS().value());
+        if constexpr (Diffable<U>) {
+            if constexpr (Scalar<Grad>)
+                getRHS().reverse(grad * getLHS().values().sum());
+            else {
+                static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                getRHS().reverse(hadamard(getLHS().values(), grad).sum());
+            }
+        }
     }
 
     template<Matrix M, Scalar U> requires(instanceof<M, GEVM>)

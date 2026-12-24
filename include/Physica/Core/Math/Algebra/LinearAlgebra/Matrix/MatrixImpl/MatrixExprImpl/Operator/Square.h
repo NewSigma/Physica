@@ -29,7 +29,7 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
-        void reverse(const Matrix auto& grad) const noexcept;
+        void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
         [[nodiscard]] auto values(this auto&&) noexcept;
@@ -41,10 +41,16 @@ namespace Physica {
     }
 
     template<Matrix M>
-    void MatrixExpr<ExprID::Square, M>::reverse(const Matrix auto& grad) const noexcept {
+    void MatrixExpr<ExprID::Square, M>::reverse(const auto& grad) const noexcept {
         static_assert(isReverseDiff());
+        using Grad = decltype(grad);
         const auto& expr = Base::getExpr();
-        expr.reverse(Tv(2) * hadamard(expr.values(), grad));
+        if constexpr (Scalar<Grad>)
+            expr.reverse(Tv(2) * expr.values() * grad);
+        else {
+            static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+            expr.reverse(Tv(2) * hadamard(expr.values(), grad));
+        }
     }
 
     template<Matrix M>

@@ -23,6 +23,10 @@ namespace Physica {
         /* Operations */
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
+
+        using Base::reverse;
+        void reverse(const auto& grad) const noexcept;
+
         [[nodiscard]] auto values(this auto&& self) noexcept;
     };
 
@@ -32,6 +36,19 @@ namespace Physica {
             return Base::calc_value(row, col, block);
         else
             return sin(Base::getExpr().calc(row, col, block));
+    }
+
+    template<Matrix M>
+    void device_obj<MatrixExpr<ExprID::Sin, M>>::reverse(const auto& grad) const noexcept {
+        static_assert(isReverseDiff());
+        using Grad = decltype(grad);
+        const auto& expr = Base::getExpr();
+        if constexpr (Scalar<Grad>)
+            expr.reverse(cos_elem(expr.values()) * grad);
+        else {
+            static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+            expr.reverse(hadamard(cos_elem(expr.values()), grad));
+        }
     }
 
     template<Matrix M>

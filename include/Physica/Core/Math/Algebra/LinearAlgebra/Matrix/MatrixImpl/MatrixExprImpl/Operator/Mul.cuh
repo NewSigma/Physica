@@ -36,6 +36,9 @@ namespace Physica {
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto) const;
 
+        using Base::reverse;
+        void reverse(const auto& grad) const noexcept;
+
         [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
@@ -85,6 +88,22 @@ namespace Physica {
     }
 
     template<Matrix M, Scalar U>
+    void device_obj<MatrixExpr<ExprID::Mul, M, U>>::reverse(const auto& grad) const noexcept {
+        static_assert(isReverseDiff());
+        using Grad = decltype(grad);
+        if constexpr (ReverseDiff<M>)
+            getLHS().reverse(grad * getRHS().value());
+        if constexpr (ReverseDiff<U>) {
+            if constexpr (Scalar<Grad>)
+                getRHS().reverse(grad * getLHS().values().sum_cols().sum());
+            else {
+                static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                getRHS().reverse(hadamard(getLHS().values(), grad).sum_cols().sum());
+            }
+        }
+    }
+
+    template<Matrix M, Scalar U>
     __host__ __device__ auto device_obj<MatrixExpr<ExprID::Mul, M, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().value();
@@ -99,13 +118,20 @@ namespace Physica {
     protected:
         using typename Base::T;
         using typename Base::Tv;
+        using typename Base::Trv;
     public:
         using Base::Base;
         /* Operations */
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
 
+        using Base::reverse;
+        void reverse(const auto& grad) const noexcept;
+
         [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
+        /* Getters */
+        using Base::getLHS;
+        using Base::getRHS;
     };
 
     template<Matrix M, Vector V>
@@ -114,6 +140,30 @@ namespace Physica {
             return Base::calc_value(row, col, block);
         else
             return Base::getLHS().calc(row, col, block) * Base::getRHS().calc(row, block);
+    }
+
+    template<Matrix M, Vector V>
+    void device_obj<MatrixExpr<ExprID::Mul, M, V>>::reverse(const auto& grad) const noexcept {
+        static_assert(isReverseDiff());
+        using Grad = decltype(grad);
+        const auto& lhs = getLHS();
+        const auto& rhs = getRHS();
+        if constexpr (ReverseDiff<M>) {
+            if constexpr (Scalar<Grad>)
+                lhs.reverse(rhs.values() * grad);
+            else {
+                static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                lhs.reverse(hadamard(rhs.values(), grad));
+            }
+        }
+        if constexpr (ReverseDiff<V>) {
+            if constexpr (Scalar<Grad>)
+                rhs.reverse(grad * lhs.values().sum_cols());
+            else {
+                static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                rhs.reverse(hadamard(lhs.values(), grad).sum_cols());
+            }
+        }
     }
 
     template<Matrix M, Vector V>
@@ -200,7 +250,7 @@ namespace Physica {
 
     template<Matrix M, Vector V>
     [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto hadamard(M&& m, V&& x) noexcept requires(DeviceObj<M> && DeviceObj<V>) {
-        return device_obj<MatrixExpr<ExprID::Mul, remove_device_obj_t<M&&>, V&&>>(std::forward<M>(m), std::forward<V>(x));
+        return device_obj<MatrixExpr<ExprID::Mul, remove_device_obj_t<M&&>, remove_device_obj_t<V&&>>>(std::forward<M>(m), std::forward<V>(x));
     }
 
     template<Matrix M, Vector V>
@@ -210,8 +260,12 @@ namespace Physica {
 
     template<Matrix M1, Matrix M2>
     [[nodiscard, gnu::always_inline]] inline auto hadamard(M1&& m1, M2&& m2) noexcept requires(DeviceObj<M1> && DeviceObj<M2>) {
-        if constexpr (!canonicalized(m1, m2))
-            return hadamard(std::forward<M2>(m2), std::forward<M1>(m1));
+        if constexpr (Internal::canonicalizable(m1) && Internal::canonicalizable(m2)) {
+            if constexpr (!canonicalized(m1, m2))
+                return hadamard(std::forward<M2>(m2), std::forward<M1>(m1));
+            else
+                return device_obj<MatrixExpr<ExprID::Mul, remove_device_obj_t<M1&&>, remove_device_obj_t<M2&&>>>(std::forward<M1>(m1), std::forward<M2>(m2));
+        }
         else
             return device_obj<MatrixExpr<ExprID::Mul, remove_device_obj_t<M1&&>, remove_device_obj_t<M2&&>>>(std::forward<M1>(m1), std::forward<M2>(m2));
     }

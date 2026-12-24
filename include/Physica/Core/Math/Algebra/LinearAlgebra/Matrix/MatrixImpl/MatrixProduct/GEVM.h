@@ -44,7 +44,7 @@ namespace Physica {
         void assign_add(Matrix auto& target) const;
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
-        void reverse(const Matrix auto& grad) const noexcept;
+        void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
         [[nodiscard]] auto row(this auto&&, size_t r) noexcept;
@@ -119,12 +119,22 @@ namespace Physica {
     }
 
     template<Vector V, Matrix M>
-    void GEVM<V, M>::reverse(const Matrix auto& grad) const noexcept {
+    void GEVM<V, M>::reverse(const auto& grad) const noexcept {
         static_assert(Base::isReverseDiff());
-        if constexpr (Diffable<V>)
-            vec.reverse(grad * mat.values().transpose());
-        if constexpr (Diffable<M>)
-            mat.reverse(grad.transpose() * vec.values());
+        using Grad = decltype(grad);
+        if constexpr (Scalar<Grad>) {
+            if constexpr (Diffable<V>)
+                vec.reverse(grad * mat.values().sum());
+            if constexpr (Diffable<M>)
+                mat.reverse(grad * vec.values().sum());
+        }
+        else {
+            static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+            if constexpr (Diffable<V>)
+                vec.reverse(grad * mat.values().transpose());
+            if constexpr (Diffable<M>)
+                mat.flatten().reverse(grad.transpose() * vec.values());
+        }
     }
 
     template<Vector V, Matrix M>

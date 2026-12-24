@@ -13,6 +13,8 @@ namespace Physica {
     class device_obj<MatrixExpr<ExprID::Sqrt, M>>
             : public device_obj<UnaryMatrixExpr<ExprID::Sqrt, M>> {
         using Base = device_obj<UnaryMatrixExpr<ExprID::Sqrt, M>>;
+    public:
+        using Base::isReverseDiff;
     protected:
         using typename Base::T;
         using typename Base::Tv;
@@ -21,6 +23,10 @@ namespace Physica {
         /* Operations */
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
+
+        using Base::reverse;
+        void reverse(const auto& grad) const noexcept;
+
         [[nodiscard]] auto values(this auto&& self) noexcept;
     };
 
@@ -30,6 +36,20 @@ namespace Physica {
             return Base::calc_value(row, col, block);
         else
             return sqrt(Base::getExpr().calc(row, col, block));
+    }
+
+    template<Matrix M>
+    void device_obj<MatrixExpr<ExprID::Sqrt, M>>::reverse(const auto& grad) const noexcept {
+        static_assert(isReverseDiff());
+        using Grad = decltype(grad);
+        const auto& expr = Base::getExpr();
+        const auto factor = divide_elem(Tv(0.5), sqrt_elem(expr.values()));
+        if constexpr (Scalar<Grad>)
+            expr.reverse(factor * grad);
+        else {
+            static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+            expr.reverse(hadamard(factor, grad));
+        }
     }
 
     template<Matrix M>

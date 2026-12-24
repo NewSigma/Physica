@@ -25,25 +25,22 @@ namespace Physica {
     template<Vector V>
     device_obj<DenseMatrix>::device_obj(const V& vec) requires(!ReverseDiff<V>)  : device_obj(vec.getLength(), 1) {
         if constexpr (!Diffable<V>) {
-            auto col = v.col(0);
-            vec.assign(col);
+            v.col(0).assign(vec);
             g.zeros();
         }
-        else {
-            auto col = this->col(0);
-            vec.assign(col);
-        }
+        else
+            this->col(0).assign(vec);
     }
 
     template<tparams>
     template<Matrix M>
     device_obj<DenseMatrix>::device_obj(const M& mat) requires(!ReverseDiff<M>) : device_obj(mat.getRow(), mat.getCol()) {
         if constexpr (!Diffable<M>) {
-            mat.assign(v);
+            v.assign(mat);
             g.zeros();
         }
         else
-            mat.assign(*this);
+            *this = mat;
     }
 
     template<tparams>

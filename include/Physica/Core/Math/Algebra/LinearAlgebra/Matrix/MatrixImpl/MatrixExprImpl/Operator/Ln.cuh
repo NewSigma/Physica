@@ -24,7 +24,8 @@ namespace Physica {
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
 
-        void reverse(const Vector auto& grad) const noexcept;
+        void reverse(const auto& grad) const noexcept;
+        using Base::reverse;
 
         [[nodiscard]] auto values(this auto&&) noexcept;
     };
@@ -38,10 +39,12 @@ namespace Physica {
     }
 
     template<Matrix M>
-    void device_obj<MatrixExpr<ExprID::Ln, M>>::reverse(const Vector auto& grad) const noexcept {
+    void device_obj<MatrixExpr<ExprID::Ln, M>>::reverse(const auto& grad) const noexcept {
         static_assert(isReverseDiff());
+        using Grad = decltype(grad);
+        static_assert(Scalar<Grad> || Matrix<Grad> || Vector<Grad>, "[Error]: Unexpected type");
         const auto& expr = Base::getExpr();
-        expr.reverse(divide(grad, expr.values()));
+        expr.reverse(divide_elem(grad, expr.values()));
     }
 
     template<Matrix M>

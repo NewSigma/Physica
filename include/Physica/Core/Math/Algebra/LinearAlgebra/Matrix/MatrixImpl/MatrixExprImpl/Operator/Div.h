@@ -18,20 +18,62 @@ namespace Physica {
     protected:
         using typename Base::Tv;
     public:
-        MatrixExpr(T lhs, U rhs) : Base(std::forward<T>(lhs), std::forward<U>(rhs)) {
-            if constexpr (Matrix<T>)
-                assert(!Base::getRHS().isSubNormal() && "[Error]: Division overflow");
-        }
+        MatrixExpr(T lhs, U rhs);
         /* Operations */
-        [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const {
-            if constexpr (Matrix<T>)
-                return Base::getLHS().calc(row, col) / Base::getRHS();
-            else
-                return Base::getLHS() / Base::getRHS().calc(row, col);
-        }
+        [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const;
+
+        void reverse(const auto& grad) const noexcept;
+        using Base::reverse;
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
+        /* Getters */
+        using Base::getLHS;
+        using Base::getRHS;
     };
+
+    template<class T, class U> requires(Scalar<T> || Scalar<U>)
+    MatrixExpr<ExprID::Div, T, U>::MatrixExpr(T lhs, U rhs) : Base(std::forward<T>(lhs), std::forward<U>(rhs)) {
+        if constexpr (Matrix<T>)
+            assert(!Base::getRHS().isSubNormal() && "[Error]: Division overflow");
+    }
+
+    template<class T, class U> requires(Scalar<T> || Scalar<U>)
+    auto MatrixExpr<ExprID::Div, T, U>::calc(size_t row, size_t col) const -> CoDiff<ScalarType> {
+        if constexpr (Matrix<T>)
+            return Base::getLHS().calc(row, col) / Base::getRHS();
+        else
+            return Base::getLHS() / Base::getRHS().calc(row, col);
+    }
+
+    template<class T, class U> requires(Scalar<T> || Scalar<U>)
+    void MatrixExpr<ExprID::Div, T, U>::reverse(const auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        using Grad = decltype(grad);
+        const auto& lhs = getLHS();
+        const auto& rhs = getRHS();
+        if constexpr (Matrix<T>) {
+            if constexpr (Diffable<T>) {
+                if constexpr (Scalar<Grad>)
+                    lhs.reverse(grad / rhs.value());
+                else {
+                    static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                    lhs.reverse(divide_elem(grad, rhs.value()));
+                }
+            }
+            if constexpr (Diffable<U>) {
+                if constexpr (Scalar<Grad>)
+                    rhs.reverse(-grad * lhs.values().sum() / square(rhs.value()));
+                else
+                    rhs.reverse(-hadamard(grad, lhs.values()).sum() / square(rhs.value()));
+            }
+        }
+        else {
+            if constexpr (Diffable<T>)
+                lhs.reverse(divide_elem(grad, rhs.values()).sum());
+            if constexpr (Diffable<U>)
+                rhs.reverse(divide_elem(-grad * lhs.value(), square_elem(rhs.values())));
+        }
+    }
 
     template<class T, class U> requires(Scalar<T> || Scalar<U>)
     auto MatrixExpr<ExprID::Div, T, U>::values(this auto&& self) noexcept {
@@ -53,15 +95,56 @@ namespace Physica {
     public:
         using Base::Base;
         /* Operations */
-        [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const {
-            if constexpr (Matrix<T>)
-                return Base::getLHS().calc(row, col) / Base::getRHS().calc(row);
-            else
-                return Base::getLHS().calc(row) / Base::getRHS().calc(row, col);
-        }
+        [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const;
+
+        void reverse(const auto& grad) const noexcept;
+        using Base::reverse;
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
+        /* Getters */
+        using Base::getLHS;
+        using Base::getRHS;
     };
+
+    template<class T, class U> requires(Vector<T> || Vector<U>)
+    auto MatrixExpr<ExprID::Div, T, U>::calc(size_t row, size_t col) const -> CoDiff<ScalarType> {
+        if constexpr (Matrix<T>)
+            return Base::getLHS().calc(row, col) / Base::getRHS().calc(row);
+        else
+            return Base::getLHS().calc(row) / Base::getRHS().calc(row, col);
+    }
+
+    template<class T, class U> requires(Vector<T> || Vector<U>)
+    void MatrixExpr<ExprID::Div, T, U>::reverse(const auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        using Grad = decltype(grad);
+        const auto& lhs = getLHS();
+        const auto& rhs = getRHS();
+        if constexpr (Matrix<T>) {
+            if constexpr (Diffable<T>)
+                lhs.reverse(divide_elem(grad, rhs.values()));
+            if constexpr (Diffable<U>) {
+                if constexpr (Scalar<Grad>)
+                    rhs.reverse(divide(-grad * lhs.values().sum_cols(), square(rhs.values())));
+                else {
+                    static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                    rhs.reverse(divide(-hadamard(grad, lhs.values()).sum_cols(), square(rhs.values())));
+                }
+            }
+        }
+        else {
+            if constexpr (Diffable<T>)
+                lhs.reverse(divide_elem(grad, rhs.values()).sum_cols());
+            if constexpr (Diffable<U>) {
+                if constexpr (Scalar<Grad>)
+                    rhs.reverse(divide_elem(-grad * divide_elem(lhs.values(), rhs.values()), rhs.values()));
+                else {
+                    static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                    rhs.reverse(divide_elem(-hadamard(grad, divide_elem(lhs.values(), rhs.values())), rhs.values()));
+                }
+            }
+        }
+    }
 
     template<class T, class U> requires(Vector<T> || Vector<U>)
     auto MatrixExpr<ExprID::Div, T, U>::values(this auto&& self) noexcept {
@@ -82,7 +165,7 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const;
 
-        void reverse(const Matrix auto& grad) const noexcept;
+        void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
@@ -98,14 +181,21 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2>
-    void MatrixExpr<ExprID::Div, M1, M2>::reverse(const Matrix auto& grad) const noexcept {
+    void MatrixExpr<ExprID::Div, M1, M2>::reverse(const auto& grad) const noexcept {
         static_assert(Base::isReverseDiff());
+        using Grad = decltype(grad);
         const auto& lhs = getLHS();
         const auto& rhs = getRHS();
         if constexpr (Diffable<M1>)
             lhs.reverse(divide_elem(grad, rhs.values()));
-        if constexpr (Diffable<M2>)
-            rhs.reverse(divide_elem(-hadamard(grad, lhs.values()), square_elem(rhs.values())));
+        if constexpr (Diffable<M2>) {
+            if constexpr (Scalar<Grad>)
+                rhs.reverse(divide_elem(-grad * lhs.values(), square_elem(rhs.values())));
+            else {
+                static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                rhs.reverse(divide_elem(-hadamard(grad, lhs.values()), square_elem(rhs.values())));
+            }
+        }
     }
 
     template<Matrix M1, Matrix M2>

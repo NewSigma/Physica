@@ -30,7 +30,7 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
-        void reverse(const Matrix auto& grad) const noexcept;
+        void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
@@ -59,14 +59,21 @@ namespace Physica {
     }
 
     template<Matrix M, Scalar U>
-    void MatrixExpr<ExprID::Add, M, U>::reverse(const Matrix auto& grad) const noexcept {
+    void MatrixExpr<ExprID::Add, M, U>::reverse(const auto& grad) const noexcept {
         static_assert(Base::isReverseDiff());
         const auto& lhs = getLHS();
         const auto& rhs = getRHS();
         if constexpr (Diffable<M>)
             lhs.reverse(grad);
-        if constexpr (Diffable<U>)
-            rhs.reverse(grad.sum());
+        if constexpr (Diffable<U>) {
+            using Grad = decltype(grad);
+            if constexpr (Scalar<Grad>)
+                rhs.reverse(grad * Trv(lhs.getRow() * lhs.getCol()));
+            else {
+                static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                rhs.reverse(grad.sum());
+            }
+        }
     }
 
     template<Matrix M, Scalar U>
@@ -82,17 +89,42 @@ namespace Physica {
     protected:
         using typename Base::T;
         using typename Base::Tv;
+        using typename Base::Trv;
     public:
         using Base::Base;
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
+        void reverse(const auto& grad) const noexcept;
+        using Base::reverse;
+
         [[nodiscard]] auto values(this auto&& self) noexcept;
+        /* Getters */
+        using Base::getLHS;
+        using Base::getRHS;
     };
 
     template<Matrix M, Vector V>
     auto MatrixExpr<ExprID::Add, M, V>::calc(size_t row, size_t col) const -> CoDiff<T> {
-        return Base::getLHS().calc(row, col) + Base::getRHS().calc(row);
+        return getLHS().calc(row, col) + getRHS().calc(row);
+    }
+
+    template<Matrix M, Vector V>
+    void MatrixExpr<ExprID::Add, M, V>::reverse(const auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const auto& lhs = getLHS();
+        const auto& rhs = getRHS();
+        if constexpr (Diffable<M>)
+            lhs.reverse(grad);
+        if constexpr (Diffable<V>) {
+            using Grad = decltype(grad);
+            if constexpr (Scalar<Grad>)
+                rhs.reverse(grad * Trv(lhs.getCol()));
+            else {
+                static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                rhs.reverse(grad.sum_cols());
+            }
+        }
     }
 
     template<Matrix M, Vector V>

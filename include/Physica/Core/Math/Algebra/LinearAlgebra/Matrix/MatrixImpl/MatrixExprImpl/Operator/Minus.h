@@ -31,7 +31,10 @@ namespace Physica {
         void assign_add(Matrix auto&& target) const;
         template<ExecutePolicy P = Sequential>
         void assign_add_base(Matrix auto&& target) const;
-        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const { return -Base::getExpr().calc(row, col); }
+
+        [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
+        void reverse(const auto& grad) const noexcept;
+        using Base::reverse;
 
         [[nodiscard]] auto values(this auto&&) noexcept;
         /* Static members */
@@ -67,6 +70,17 @@ namespace Physica {
     template<ExecutePolicy P>
     void MatrixExpr<ExprID::Minus, M>::assign_add_base(Matrix auto&& target) const {
         Base::template assign_add<P>(target);
+    }
+
+    template<Matrix M>
+    auto MatrixExpr<ExprID::Minus, M>::calc(size_t row, size_t col) const -> CoDiff<T> {
+        return -Base::getExpr().calc(row, col);
+    }
+
+    template<Matrix M>
+    void MatrixExpr<ExprID::Minus, M>::reverse(const auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        Base::getExpr().reverse(-grad);
     }
 
     template<Matrix M>

@@ -37,7 +37,7 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
-        void reverse(const Matrix auto& grad) const noexcept;
+        void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
         [[nodiscard]] T trace() const { return getLHS().trace() * getRHS(); }
@@ -99,12 +99,19 @@ namespace Physica {
     }
 
     template<Matrix M, Scalar U>
-    void MatrixExpr<ExprID::Mul, M, U>::reverse(const Matrix auto& grad) const noexcept {
+    void MatrixExpr<ExprID::Mul, M, U>::reverse(const auto& grad) const noexcept {
         static_assert(Base::isReverseDiff());
         if constexpr (Diffable<M>)
             getLHS().reverse(grad * getRHS().value());
-        if constexpr (Diffable<U>)
-            getRHS().reverse(hadamard(getLHS().values(), grad).sum());
+        if constexpr (Diffable<U>) {
+            using Grad = decltype(grad);
+            if constexpr (Scalar<Grad>)
+                getRHS().reverse(grad * getLHS().values().sum());
+            else {
+                static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                getRHS().reverse(hadamard(getLHS().values(), grad).sum());
+            }
+        }
     }
 
     template<Matrix M, Scalar U>

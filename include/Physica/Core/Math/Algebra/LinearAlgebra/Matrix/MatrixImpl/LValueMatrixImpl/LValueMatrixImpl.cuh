@@ -89,15 +89,20 @@ namespace Physica {
     }
 
     template<class Derived>
-    void device_obj<LValueMatrix<Derived>>::reverse(const Matrix auto& grad) const noexcept {
-        using M = std::remove_cvref_t<decltype(grad)>;
-        static_assert(std::same_as<typename ScalarType::GradType, typename M::ScalarType>, "[Error]: Inconsistent ScalarType");
+    void device_obj<LValueMatrix<Derived>>::reverse(const auto& grad) const noexcept {
+        using U = std::remove_cvref_t<decltype(grad)>;
+        static_assert(std::same_as<typename ScalarType::GradType, typename U::ScalarType>, "[Error]: Inconsistent ScalarType");
         static_assert(isReverseDiff());
-        [[maybe_unused]] size_t row = grad.getRow();
-        [[maybe_unused]] size_t col = grad.getCol();
-        assert(Base::getRow() == row);
-        assert(Base::getCol() == col);
-        grad.assign_add(Base::getConstCastDerived().grads());
+        if constexpr (Scalar<U>)
+            Base::getConstCastDerived().grads() += grad;
+        else {
+            static_assert(Matrix<U>, "[Error]: Unexpected type");
+            [[maybe_unused]] size_t row = grad.getRow();
+            [[maybe_unused]] size_t col = grad.getCol();
+            assert(Base::getRow() == row);
+            assert(Base::getCol() == col);
+            grad.assign_add(Base::getConstCastDerived().grads());
+        }
     }
 
     template<class Derived>
