@@ -99,10 +99,13 @@ namespace Physica {
 
     template<Matrix M1, Matrix M2>
     void MatrixExpr<ExprID::Div, M1, M2>::reverse(const Matrix auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
         const auto& lhs = getLHS();
         const auto& rhs = getRHS();
-        static_assert(Diffable<M1> && !Diffable<M2>, "[Error]: Not implemented");
-        lhs.reverse(divide_elem(grad, rhs.values()));
+        if constexpr (Diffable<M1>)
+            lhs.reverse(divide_elem(grad, rhs.values()));
+        if constexpr (Diffable<M2>)
+            rhs.reverse(divide_elem(-hadamard(grad, lhs.values()), square_elem(rhs.values())));
     }
 
     template<Matrix M1, Matrix M2>

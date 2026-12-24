@@ -71,7 +71,7 @@ namespace Physica {
 
     template<class T>
     struct remove_device_obj {
-        using type = Internal::remove_device_obj_helper<T, !std::is_reference_v<T> && !std::is_const_v<T>>::type;
+        using type = Internal::remove_device_obj_helper<T, !std::is_reference_v<T> && !std::is_const_v<T> && !is_codiff_v<T>>::type;
     };
 
     template<class T>

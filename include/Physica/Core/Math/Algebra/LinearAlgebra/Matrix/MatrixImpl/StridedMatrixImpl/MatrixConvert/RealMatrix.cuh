@@ -31,6 +31,10 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         __host__ __device__ void resize(size_t row, size_t col);
+
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
+        template<int GradOrder = 1>
+        [[nodiscard]] __host__ __device__ decltype(auto) grads(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ auto data_handle(this auto&& self) noexcept;
         [[nodiscard]] __host__ __device__ constexpr size_t getRow() const noexcept;
@@ -50,6 +54,21 @@ namespace Physica {
     __host__ __device__ void device_obj<RealMatrix<M>>::resize([[maybe_unused]] size_t row, [[maybe_unused]] size_t col) {
         assert(row == getRow());
         assert(col == getCol());
+    }
+
+    template<class M> requires(std::remove_cvref_t<M>::isStrided() && std::remove_cvref_t<M>::isComplex())
+    __host__ __device__ decltype(auto) device_obj<RealMatrix<M>>::values(this auto&& self) noexcept {
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values().reals();
+        else
+            return std::forward<decltype(self)>(self);
+    }
+
+    template<class M> requires(std::remove_cvref_t<M>::isStrided() && std::remove_cvref_t<M>::isComplex())
+    template<int GradOrder>
+    __host__ __device__ decltype(auto) device_obj<RealMatrix<M>>::grads(this auto&& self) noexcept {
+        static_assert(Base::isDiffable(), "[Error]: Cannot take grad of a non-differentiable real view");
+        return propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).template grads<GradOrder>().reals();
     }
 
     template<class M> requires(std::remove_cvref_t<M>::isStrided() && std::remove_cvref_t<M>::isComplex())

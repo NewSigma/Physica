@@ -5,6 +5,8 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DenseMatrix.h"
+#include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DiffDenseMatrix.h"
+#include "Physica/Core/Scalar/Diff.h"
 #include "Test.h"
 
 using namespace Physica;
@@ -53,10 +55,28 @@ namespace {
         const MatrixND<T> answer = mul012 * mul345;
         expect<RandomSource>(matrixNear(result, answer, 1E-12));
     }
+
+    void reverse() {
+        using Mat = DenseMatrix<T>;
+        using DMat = DenseMatrix<Diff<T, DiffMode::Reverse, 1>>;
+        const DMat a = DMat::random_uniform<RandomSource>(4, 4);
+        const Mat grad = Mat::random_uniform<RandomSource>(4, 4);
+
+        auto expr = a * a * a;
+        static_assert(instanceof<decltype(expr), ChainedGEMM>);
+        expr.reverse(grad);
+
+        const Mat v = a.values();
+        const Mat vt = v.transpose();
+        const Mat vt2 = vt * vt;
+        const Mat expected = grad * vt2 + vt * grad * vt + vt2 * grad;
+        expect<RandomSource>(matrixNear(a.grads(), expected, 1E-12));
+    }
 }
 
 int main() {
     simplify();
     simple();
+    reverse();
     return 0;
 }

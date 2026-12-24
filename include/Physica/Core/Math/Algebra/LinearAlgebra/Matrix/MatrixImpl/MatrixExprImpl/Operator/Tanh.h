@@ -21,8 +21,18 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const { return tanh(Base::getExpr().calc(row, col)); }
 
+        void reverse(const Matrix auto& grad) const noexcept;
+        using Base::reverse;
+
         [[nodiscard]] auto values(this auto&&) noexcept;
     };
+
+    template<Matrix M>
+    void MatrixExpr<ExprID::Tanh, M>::reverse(const Matrix auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const auto& expr = Base::getExpr();
+        expr.reverse(hadamard((Tv(1) - square_elem(tanh_elem(expr.values()))), grad));
+    }
 
     template<Matrix M>
     auto MatrixExpr<ExprID::Tanh, M>::values(this auto&& self) noexcept {

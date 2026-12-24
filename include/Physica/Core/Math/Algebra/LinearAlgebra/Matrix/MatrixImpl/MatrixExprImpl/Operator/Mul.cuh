@@ -137,7 +137,7 @@ namespace Physica {
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
 
-        void reverse(const Matrix auto& grad) const noexcept;
+        void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
         [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
@@ -155,20 +155,29 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2>
-    void device_obj<MatrixExpr<ExprID::Mul, M1, M2>>::reverse(const Matrix auto& grad) const noexcept {
+    void device_obj<MatrixExpr<ExprID::Mul, M1, M2>>::reverse(const auto& grad) const noexcept {
         static_assert(isReverseDiff());
         const auto& lhs = getLHS();
         const auto& rhs = getRHS();
-        if constexpr (Diffable<M1>)
-            lhs.reverse(hadamard(rhs.values(), grad));
-        if constexpr (Diffable<M2>)
-            rhs.reverse(hadamard(lhs.values(), grad));
+        if constexpr (Scalar<decltype(grad)>) {
+            if constexpr (Diffable<M1>)
+                lhs.reverse(rhs.values() * grad);
+            if constexpr (Diffable<M2>)
+                rhs.reverse(lhs.values() * grad);
+        }
+        else {
+            static_assert(Matrix<decltype(grad)>);
+            if constexpr (Diffable<M1>)
+                lhs.reverse(hadamard(rhs.values(), grad));
+            if constexpr (Diffable<M2>)
+                rhs.reverse(hadamard(lhs.values(), grad));
+        }
     }
 
     template<Matrix M1, Matrix M2>
     __host__ __device__ auto device_obj<MatrixExpr<ExprID::Mul, M1, M2>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        return hadamard(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
     }
 
     template<Matrix M, Scalar U>

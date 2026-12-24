@@ -37,6 +37,9 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
+        void reverse(const Matrix auto& grad) const noexcept;
+        using Base::reverse;
+
         [[nodiscard]] T trace() const { return getLHS().trace() * getRHS(); }
         [[nodiscard]] T sum() const { return getLHS().sum() * getRHS(); }
 
@@ -96,6 +99,15 @@ namespace Physica {
     }
 
     template<Matrix M, Scalar U>
+    void MatrixExpr<ExprID::Mul, M, U>::reverse(const Matrix auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        if constexpr (Diffable<M>)
+            getLHS().reverse(grad * getRHS().value());
+        if constexpr (Diffable<U>)
+            getRHS().reverse(hadamard(getLHS().values(), grad).sum());
+    }
+
+    template<Matrix M, Scalar U>
     auto MatrixExpr<ExprID::Mul, M, U>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().value();
@@ -135,7 +147,7 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
-        void reverse(const Matrix auto& grad) const noexcept;
+        void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
         [[nodiscard]] auto values(this auto&& self) noexcept;
@@ -161,20 +173,29 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2>
-    void MatrixExpr<ExprID::Mul, M1, M2>::reverse(const Matrix auto& grad) const noexcept {
+    void MatrixExpr<ExprID::Mul, M1, M2>::reverse(const auto& grad) const noexcept {
         static_assert(isReverseDiff());
         const auto& lhs = getLHS();
         const auto& rhs = getRHS();
-        if constexpr (Diffable<M1>)
-            lhs.reverse(hadamard(rhs.values(), grad));
-        if constexpr (Diffable<M2>)
-            rhs.reverse(hadamard(lhs.values(), grad));
+        if constexpr (Scalar<decltype(grad)>) {
+            if constexpr (Diffable<M1>)
+                lhs.reverse(rhs.values() * grad);
+            if constexpr (Diffable<M2>)
+                rhs.reverse(lhs.values() * grad);
+        }
+        else {
+            static_assert(Matrix<decltype(grad)>);
+            if constexpr (Diffable<M1>)
+                lhs.reverse(hadamard(rhs.values(), grad));
+            if constexpr (Diffable<M2>)
+                rhs.reverse(hadamard(lhs.values(), grad));
+        }
     }
 
     template<Matrix M1, Matrix M2>
     auto MatrixExpr<ExprID::Mul, M1, M2>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        return hadamard(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
     }
 
     template<Matrix M, Scalar U>

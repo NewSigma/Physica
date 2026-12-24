@@ -32,6 +32,7 @@ namespace Physica {
     private:
         template<class U>
         using MatrixType = DenseMatrix<U, MatrixMajor::Col, Dynamic, Dynamic, HostAllocator<U>>;
+        using MatrixArray = Array<MatrixType<Tv>, NumOperands>;
 
         std::tuple<decay_rvalue_t<Ms>...> operands;
     public:
@@ -56,6 +57,7 @@ namespace Physica {
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
 
+        using Base::reverse;
         void reverse(const Matrix auto& grad) const noexcept;
         [[nodiscard]] MatrixChainAnalyser makeAnalyser() const;
         /* Getters */
@@ -72,11 +74,16 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static size_t getColAtCompile() noexcept;
         [[nodiscard]] __host__ __device__ consteval static int getMajor() noexcept;
     private:
-        [[nodiscard]] auto multiply() const -> MatrixType<T>;
-        [[nodiscard]] auto multiply(const MatrixChainAnalyser& solver, const Array<MatrixType<T>, NumOperands>& leaves, size_t from, size_t to) const -> MatrixType<T>;
+        [[nodiscard]] auto multiply() const -> MatrixType<Tv>;
+        [[nodiscard]] auto multiply(const MatrixChainAnalyser& solver, const MatrixArray& leaves, size_t from, size_t to) const -> MatrixType<Tv>;
+        void reverseImpl(const MatrixChainAnalyser& solver, const MatrixArray& leaves, size_t from, size_t to, const MatrixType<Tv>& grad) const noexcept;
+        template<size_t I = 0>
+        void reverseOp(size_t index, const MatrixType<Tv>& grad) const noexcept;
 
         template<size_t I = 0>
         void check() const noexcept;
+        template<size_t... Is>
+        void fillDims(Array<size_t, NumOperands + 1>& dims, std::index_sequence<Is...>) const noexcept;
         /* Getters */
         [[nodiscard]] auto getDims() const noexcept;
         [[nodiscard]] auto materialize() const noexcept;
@@ -136,8 +143,11 @@ namespace Physica {
     }
 
     template<Matrix... Ms>
-    void ChainedGEMM<Ms...>::reverse(const Matrix auto&) const noexcept {
-        noImpl("[Error]: Reverse diff is not implemented for ChainedGEMM");
+    void ChainedGEMM<Ms...>::reverse(const Matrix auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const auto solver = makeAnalyser();
+        const auto leaves = materialize();
+        reverseImpl(solver, leaves, 0, NumOperands - 1, MatrixType<Tv>(grad));
     }
 
     template<Matrix... Ms>
@@ -174,19 +184,53 @@ namespace Physica {
     }
 
     template<Matrix... Ms>
-    auto ChainedGEMM<Ms...>::multiply() const -> MatrixType<T> {
+    auto ChainedGEMM<Ms...>::multiply() const -> MatrixType<Tv> {
         return multiply(makeAnalyser(), materialize(), 0, NumOperands - 1);
     }
 
     template<Matrix... Ms>
     auto ChainedGEMM<Ms...>::multiply(const MatrixChainAnalyser& solver,
-                                      const Array<MatrixType<T>, NumOperands>& leaves,
+                                      const MatrixArray& leaves,
                                       size_t from,
-                                      size_t to) const -> MatrixType<T> {
+                                      size_t to) const -> MatrixType<Tv> {
         if (from == to)
             return leaves[from];
         const size_t cut = solver.getPrice(from, to);
         return multiply(solver, leaves, from, cut) * multiply(solver, leaves, cut + 1, to);
+    }
+
+    template<Matrix... Ms>
+    void ChainedGEMM<Ms...>::reverseImpl(const MatrixChainAnalyser& solver,
+                                         const MatrixArray& leaves,
+                                         size_t from,
+                                         size_t to,
+                                         const MatrixType<Tv>& grad) const noexcept {
+        if (from == to) {
+            reverseOp(from, grad);
+            return;
+        }
+        const size_t cut = solver.getPrice(from, to);
+        reverseImpl(solver, leaves, cut + 1, to, multiply(solver, leaves, from, cut).transpose() * grad);
+        reverseImpl(solver, leaves, from, cut, grad * multiply(solver, leaves, cut + 1, to).transpose());
+    }
+
+    template<Matrix... Ms>
+    template<size_t I>
+    void ChainedGEMM<Ms...>::reverseOp(size_t index, const MatrixType<Tv>& grad) const noexcept {
+        assert(index < NumOperands && "[Error]: Invalid operand index");
+        if (index == I) {
+            if constexpr (ReverseDiff<decltype(get<I>())>) {
+                using Op = std::remove_cvref_t<decltype(get<I>())>;
+                if constexpr (!Op::isComplex() && T::isComplex())
+                    get<I>().reverse(grad.reals());
+                else
+                    get<I>().reverse(grad);
+            }
+        }
+        else if constexpr (I + 1 < NumOperands)
+            reverseOp<I + 1>(index, grad);
+        else
+            assert(false && "[Error]: Invalid operand index");
     }
 
     template<Matrix... Ms>
@@ -199,21 +243,27 @@ namespace Physica {
             check<I + 1>();
         }
     }
+    /**
+     * FIXME: It's a member function because of GCC 14 ICE; Prefer a lambda when appropriate.
+     */
+    template<Matrix... Ms>
+    template<size_t... Is>
+    void ChainedGEMM<Ms...>::fillDims(Array<size_t, NumOperands + 1>& dims, std::index_sequence<Is...>) const noexcept {
+        ((dims[Is + 1] = get<Is>().getCol()), ...);
+    }
 
     template<Matrix... Ms>
     auto ChainedGEMM<Ms...>::getDims() const noexcept {
         Array<size_t, NumOperands + 1> dims{};
         dims[0] = get<0>().getRow();
-        [&]<size_t... Is>(std::index_sequence<Is...>) {
-            ((dims[Is + 1] = get<Is>().getCol()), ...);
-        }(std::make_index_sequence<NumOperands>{});
+        fillDims(dims, std::make_index_sequence<NumOperands>{});
         return dims;
     }
 
     template<Matrix... Ms>
     auto ChainedGEMM<Ms...>::materialize() const noexcept {
         return std::apply([](const auto&... ops) {
-            return Array<MatrixType<T>, NumOperands>{MatrixType<T>(ops)...};
+            return MatrixArray{MatrixType<Tv>(ops.values())...};
         }, operands);
     }
 }

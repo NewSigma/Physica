@@ -36,6 +36,7 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] T calc(size_t row, size_t col) const;
         [[nodiscard]] Tv calc_value(size_t row, size_t col) const;
+        void reverse(const Matrix auto& grad) const noexcept;
 
         void resize(this auto&, size_t order);
 
@@ -105,6 +106,14 @@ namespace Physica {
     template<Scalar T, size_t Order>
     auto DiagMatrix<T, Order>::inv() const -> This {
         return This(reciprocal(diags));
+    }
+
+    template<Scalar T, size_t Order>
+    void DiagMatrix<T, Order>::reverse(const Matrix auto& grad) const noexcept {
+        static_assert(T::isReverseDiff());
+        static_assert(!Diffable<decltype(grad)>, "[Error]: The gradient of reverse diff must be a plain value");
+        assert(grad.getOrder() == getOrder());
+        diags.reverse(grad.diag());
     }
 
     template<Scalar T, size_t Order>
