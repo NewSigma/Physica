@@ -45,9 +45,6 @@ namespace {
 }
 
 BENCHMARK(axpy)->Name("axpy base")
-    ->Arg(2)
-    ->Arg(4)
-    ->Arg(8)
     ->Arg(16)
     ->Arg(64)
     ->Arg(256)
@@ -55,5 +52,10 @@ BENCHMARK(axpy)->Name("axpy base")
     ->Arg(16384);
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(axpy_compare<float64>)->Name("axpy")->UseManualTime()->Arg(2)->Arg(4)->Arg(8)->Arg(16)->Arg(64)->Arg(256)->Arg(1024)->Arg(16384);
+BENCHMARK(axpy_compare<float64>)->Name("axpy")->UseManualTime()
+    ->Arg(16)
+    ->Arg(64)
+    ->Arg(256)
+    ->Arg(1024)
+    ->Arg(16384);
 #endif

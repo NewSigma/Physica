@@ -50,9 +50,6 @@ namespace {
 }
 
 BENCHMARK(scal)->Name("scal base")
-    ->Arg(2)
-    ->Arg(4)
-    ->Arg(8)
     ->Arg(16)
     ->Arg(64)
     ->Arg(256)
@@ -60,5 +57,10 @@ BENCHMARK(scal)->Name("scal base")
     ->Arg(16384);
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(scal_compare<float64>)->Name("scal")->UseManualTime()->Arg(2)->Arg(4)->Arg(8)->Arg(16)->Arg(64)->Arg(256)->Arg(1024)->Arg(16384);
+BENCHMARK(scal_compare<float64>)->Name("scal")->UseManualTime()
+    ->Arg(16)
+    ->Arg(64)
+    ->Arg(256)
+    ->Arg(1024)
+    ->Arg(16384);
 #endif

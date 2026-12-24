@@ -46,7 +46,6 @@ namespace {
 }
 
 BENCHMARK(trans)->Name("trans base")
-    ->Arg(2)
     ->Arg(4)
     ->Arg(8)
     ->Arg(16)
@@ -54,5 +53,10 @@ BENCHMARK(trans)->Name("trans base")
     ->Arg(64);
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(trans_compare<float64>)->Name("trans")->UseManualTime()->Arg(2)->Arg(4)->Arg(8)->Arg(16)->Arg(32)->Arg(64);
+BENCHMARK(trans_compare<float64>)->Name("trans")->UseManualTime()
+    ->Arg(4)
+    ->Arg(8)
+    ->Arg(16)
+    ->Arg(32)
+    ->Arg(64);
 #endif

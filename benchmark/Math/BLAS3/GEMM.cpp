@@ -74,7 +74,6 @@ namespace {
 
 using enum MatrixMajor::Option;
 BENCHMARK(gemm<float64, Col, Col, Col>)->Name("GEMM CCC base")
-    ->Args({2, 2, 2})
     ->Args({4, 4, 4})
     ->Args({8, 8, 8})
     ->Args({16, 16, 16})
@@ -82,7 +81,6 @@ BENCHMARK(gemm<float64, Col, Col, Col>)->Name("GEMM CCC base")
     ->Args({256, 256, 256})
     ->Args({1024, 1024, 1024});
 BENCHMARK(gemm<float64, Col, Row, Col>)->Name("GEMM CRC base")
-    ->Args({2, 2, 2})
     ->Args({4, 4, 4})
     ->Args({8, 8, 8})
     ->Args({16, 16, 16})
@@ -90,7 +88,6 @@ BENCHMARK(gemm<float64, Col, Row, Col>)->Name("GEMM CRC base")
     ->Args({256, 256, 256})
     ->Args({1024, 1024, 1024});
 BENCHMARK(gemm<float64, Col, Col, Row>)->Name("GEMM CCR base")
-    ->Args({2, 2, 2})
     ->Args({4, 4, 4})
     ->Args({8, 8, 8})
     ->Args({16, 16, 16})
@@ -98,7 +95,6 @@ BENCHMARK(gemm<float64, Col, Col, Row>)->Name("GEMM CCR base")
     ->Args({256, 256, 256})
     ->Args({1024, 1024, 1024});
 BENCHMARK(gemm<float64, Col, Row, Row>)->Name("GEMM CRR base")
-    ->Args({2, 2, 2})
     ->Args({4, 4, 4})
     ->Args({8, 8, 8})
     ->Args({16, 16, 16})
@@ -109,8 +105,32 @@ BENCHMARK(gemm<float64, Col, Row, Row>)->Name("GEMM CRR base")
 BENCHMARK(gemm_trans)->Name("GEMM trans");
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(gemm_compare<float64, Col, Col, Col>)->Name("GEMM CCC")->UseManualTime()->Args({2, 2, 2})->Args({4, 4, 4})->Args({8, 8, 8})->Args({16, 16, 16})->Args({64, 64, 64})->Args({256, 256, 256})->Args({1024, 1024, 1024});
-BENCHMARK(gemm_compare<float64, Col, Row, Col>)->Name("GEMM CRC")->UseManualTime()->Args({2, 2, 2})->Args({4, 4, 4})->Args({8, 8, 8})->Args({16, 16, 16})->Args({64, 64, 64})->Args({256, 256, 256})->Args({1024, 1024, 1024});
-BENCHMARK(gemm_compare<float64, Col, Col, Row>)->Name("GEMM CCR")->UseManualTime()->Args({2, 2, 2})->Args({4, 4, 4})->Args({8, 8, 8})->Args({16, 16, 16})->Args({64, 64, 64})->Args({256, 256, 256})->Args({1024, 1024, 1024});
-BENCHMARK(gemm_compare<float64, Col, Row, Row>)->Name("GEMM CRR")->UseManualTime()->Args({2, 2, 2})->Args({4, 4, 4})->Args({8, 8, 8})->Args({16, 16, 16})->Args({64, 64, 64})->Args({256, 256, 256})->Args({1024, 1024, 1024});
+BENCHMARK(gemm_compare<float64, Col, Col, Col>)->Name("GEMM CCC")->UseManualTime()
+    ->Args({4, 4, 4})
+    ->Args({8, 8, 8})
+    ->Args({16, 16, 16})
+    ->Args({64, 64, 64})
+    ->Args({256, 256, 256})
+    ->Args({1024, 1024, 1024});
+BENCHMARK(gemm_compare<float64, Col, Row, Col>)->Name("GEMM CRC")->UseManualTime()
+    ->Args({4, 4, 4})
+    ->Args({8, 8, 8})
+    ->Args({16, 16, 16})
+    ->Args({64, 64, 64})
+    ->Args({256, 256, 256})
+    ->Args({1024, 1024, 1024});
+BENCHMARK(gemm_compare<float64, Col, Col, Row>)->Name("GEMM CCR")->UseManualTime()
+    ->Args({4, 4, 4})
+    ->Args({8, 8, 8})
+    ->Args({16, 16, 16})
+    ->Args({64, 64, 64})
+    ->Args({256, 256, 256})
+    ->Args({1024, 1024, 1024});
+BENCHMARK(gemm_compare<float64, Col, Row, Row>)->Name("GEMM CRR")->UseManualTime()
+    ->Args({4, 4, 4})
+    ->Args({8, 8, 8})
+    ->Args({16, 16, 16})
+    ->Args({64, 64, 64})
+    ->Args({256, 256, 256})
+    ->Args({1024, 1024, 1024});
 #endif

@@ -39,17 +39,21 @@ namespace {
 }
 
 BENCHMARK(exp<float32>)->Name("exp float32 base")
-    ->Arg(8)
     ->Arg(64)
     ->Arg(512)
     ->Arg(1024);
 BENCHMARK(exp<float64>)->Name("exp float64 base")
-    ->Arg(8)
     ->Arg(16)
     ->Arg(32)
     ->Arg(64);
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(exp_compare<float32>)->Name("exp float32")->UseManualTime()->Arg(8)->Arg(64)->Arg(512)->Arg(1024);
-BENCHMARK(exp_compare<float64>)->Name("exp float64")->UseManualTime()->Arg(8)->Arg(16)->Arg(32)->Arg(64);
+BENCHMARK(exp_compare<float32>)->Name("exp float32")->UseManualTime()
+    ->Arg(64)
+    ->Arg(512)
+    ->Arg(1024);
+BENCHMARK(exp_compare<float64>)->Name("exp float64")->UseManualTime()
+    ->Arg(16)
+    ->Arg(32)
+    ->Arg(64);
 #endif

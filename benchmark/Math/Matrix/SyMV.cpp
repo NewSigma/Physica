@@ -29,7 +29,6 @@ namespace {
 }
 
 BENCHMARK(kernel)->Name("SyMV")
-    ->Arg(2)
     ->Arg(4)
     ->Arg(8)
     ->Arg(16)

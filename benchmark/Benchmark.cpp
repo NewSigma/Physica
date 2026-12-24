@@ -16,9 +16,7 @@ using namespace benchmark;
 using namespace Physica;
 
 namespace {
-    constexpr std::array<std::size_t, 6> CacheSizes{
-        HostDevAttr::LineSizeL1D / 2,
-        HostDevAttr::LineSizeL1D,
+    constexpr std::array<std::size_t, 4> CacheSizes{
         HostDevAttr::CacheSizeL1D * 3 / 4,
         HostDevAttr::CacheSizeL2 * 3 / 4,
         HostDevAttr::CacheSizeL3 * 3 / 4,

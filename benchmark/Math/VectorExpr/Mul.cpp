@@ -45,10 +45,26 @@ namespace {
 #endif
 }
 
-BENCHMARK(mul<float32>)->Name("mul float32 base")->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
-BENCHMARK(mul<float64>)->Name("mul float64 base")->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
+BENCHMARK(mul<float32>)->Name("mul float32 base")
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
+BENCHMARK(mul<float64>)->Name("mul float64 base")
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(mul_compare<float32>)->Name("mul float32")->UseManualTime()->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
-BENCHMARK(mul_compare<float64>)->Name("mul float64")->UseManualTime()->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
+BENCHMARK(mul_compare<float32>)->Name("mul float32")->UseManualTime()
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
+BENCHMARK(mul_compare<float64>)->Name("mul float64")->UseManualTime()
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
 #endif

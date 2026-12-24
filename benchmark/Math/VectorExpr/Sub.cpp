@@ -28,4 +28,8 @@ namespace {
     }
 }
 
-BENCHMARK(sub<float64>)->Name("sub float64")->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
+BENCHMARK(sub<float64>)->Name("sub float64")
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);

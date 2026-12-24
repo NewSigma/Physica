@@ -41,9 +41,6 @@ namespace {
 }
 
 BENCHMARK(nrm2)->Name("nrm2 base")
-    ->Arg(2)
-    ->Arg(4)
-    ->Arg(8)
     ->Arg(16)
     ->Arg(64)
     ->Arg(256)
@@ -51,5 +48,10 @@ BENCHMARK(nrm2)->Name("nrm2 base")
     ->Arg(16384);
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(nrm2_compare<float64>)->Name("nrm2")->UseManualTime()->Arg(2)->Arg(4)->Arg(8)->Arg(16)->Arg(64)->Arg(256)->Arg(1024)->Arg(16384);
+BENCHMARK(nrm2_compare<float64>)->Name("nrm2")->UseManualTime()
+    ->Arg(16)
+    ->Arg(64)
+    ->Arg(256)
+    ->Arg(1024)
+    ->Arg(16384);
 #endif

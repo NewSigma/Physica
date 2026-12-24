@@ -43,10 +43,26 @@ namespace {
 #endif
 }
 
-BENCHMARK(square<float32>)->Name("square float32 base")->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
-BENCHMARK(square<float64>)->Name("square float64 base")->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
+BENCHMARK(square<float32>)->Name("square float32 base")
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
+BENCHMARK(square<float64>)->Name("square float64 base")
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(square_compare<float32>)->Name("square float32")->UseManualTime()->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
-BENCHMARK(square_compare<float64>)->Name("square float64")->UseManualTime()->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
+BENCHMARK(square_compare<float32>)->Name("square float32")->UseManualTime()
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
+BENCHMARK(square_compare<float64>)->Name("square float64")->UseManualTime()
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
 #endif

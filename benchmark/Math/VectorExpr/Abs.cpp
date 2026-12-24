@@ -43,10 +43,26 @@ namespace {
 #endif
 }
 
-BENCHMARK(abs<float32>)->Name("abs float32 base")->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
-BENCHMARK(abs<float64>)->Name("abs float64 base")->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
+BENCHMARK(abs<float32>)->Name("abs float32 base")
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
+BENCHMARK(abs<float64>)->Name("abs float64 base")
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(abs_compare<float32>)->Name("abs float32")->UseManualTime()->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
-BENCHMARK(abs_compare<float64>)->Name("abs float64")->UseManualTime()->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
+BENCHMARK(abs_compare<float32>)->Name("abs float32")->UseManualTime()
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
+BENCHMARK(abs_compare<float64>)->Name("abs float64")->UseManualTime()
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
 #endif

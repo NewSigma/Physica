@@ -60,33 +60,37 @@ namespace {
 }
 
 BENCHMARK(dot<float32>)->Name("dot base float32")
-    ->Arg(16)
     ->Arg(128)
     ->Arg(1024);
 
 BENCHMARK(dot<float64>)->Name("dot base float64")
-    ->Arg(16)
     ->Arg(128)
     ->Arg(1024);
 
 BENCHMARK(dot<cfloat32>)->Name("dot base cfloat32")
-    ->Arg(16)
     ->Arg(128)
     ->Arg(1024);
 
 BENCHMARK(dot<cfloat64>)->Name("dot base cfloat64")
-    ->Arg(16)
     ->Arg(128)
     ->Arg(1024);
 
 BENCHMARK(dot_complex_real)->Name("dot complex-real");
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(dot_compare<float32>)->Name("dot float32")->UseManualTime()->Arg(16)->Arg(128)->Arg(1024);
+BENCHMARK(dot_compare<float32>)->Name("dot float32")->UseManualTime()
+    ->Arg(128)
+    ->Arg(1024);
 
-BENCHMARK(dot_compare<float64>)->Name("dot float64")->UseManualTime()->Arg(16)->Arg(128)->Arg(1024);
+BENCHMARK(dot_compare<float64>)->Name("dot float64")->UseManualTime()
+    ->Arg(128)
+    ->Arg(1024);
 
-BENCHMARK(dot_compare<cfloat32>)->Name("dot cfloat32")->UseManualTime()->Arg(16)->Arg(128)->Arg(1024);
+BENCHMARK(dot_compare<cfloat32>)->Name("dot cfloat32")->UseManualTime()
+    ->Arg(128)
+    ->Arg(1024);
 
-BENCHMARK(dot_compare<cfloat64>)->Name("dot cfloat64")->UseManualTime()->Arg(16)->Arg(128)->Arg(1024);
+BENCHMARK(dot_compare<cfloat64>)->Name("dot cfloat64")->UseManualTime()
+    ->Arg(128)
+    ->Arg(1024);
 #endif

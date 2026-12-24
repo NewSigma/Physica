@@ -42,13 +42,15 @@ namespace {
 }
 
 BENCHMARK(copy)->Name("copy base")
-    ->Arg(4)
-    ->Arg(8)
     ->Arg(4UL * 1024UL / sizeof(float64))
     ->Arg(64UL * 1024UL / sizeof(float64))
     ->Arg(1024UL * 1024UL / sizeof(float64))
     ->Arg(16UL * 1024UL * 1024UL / sizeof(float64));
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(copy_compare<float64>)->Name("copy")->UseManualTime()->Arg(4)->Arg(8)->Arg(4UL * 1024UL / sizeof(float64))->Arg(64UL * 1024UL / sizeof(float64))->Arg(1024UL * 1024UL / sizeof(float64))->Arg(16UL * 1024UL * 1024UL / sizeof(float64));
+BENCHMARK(copy_compare<float64>)->Name("copy")->UseManualTime()
+    ->Arg(4UL * 1024UL / sizeof(float64))
+    ->Arg(64UL * 1024UL / sizeof(float64))
+    ->Arg(1024UL * 1024UL / sizeof(float64))
+    ->Arg(16UL * 1024UL * 1024UL / sizeof(float64));
 #endif

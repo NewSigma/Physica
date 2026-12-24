@@ -55,9 +55,21 @@ namespace {
 #endif
 }
 
-BENCHMARK(assign_match)->Name("Compact match")->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
-BENCHMARK(assign_mismatch)->Name("Compact mismatch base")->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
+BENCHMARK(assign_match)->Name("Compact match")
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
+BENCHMARK(assign_mismatch)->Name("Compact mismatch base")
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
 
 #ifndef PHYSICA_EmitLLVM
-BENCHMARK(assign_mismatch_compare<float64>)->Name("Compact mismatch")->UseManualTime()->Arg(0)->Arg(1)->Arg(2)->Arg(3)->Arg(4)->Arg(5);
+BENCHMARK(assign_mismatch_compare<float64>)->Name("Compact mismatch")->UseManualTime()
+    ->Arg(0)
+    ->Arg(1)
+    ->Arg(2)
+    ->Arg(3);
 #endif
