@@ -45,7 +45,7 @@ namespace Physica {
         [[nodiscard]] __device__ T calc(size_t row, size_t col) const;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto) const;
 
-        void reverse(const auto& grad) const noexcept;
+        __host__ __device__ void reverse(const auto& grad) const noexcept;
 
         [[nodiscard]] __host__ __device__ auto row(this auto&&, size_t r) noexcept;
         [[nodiscard]] __host__ __device__ auto col(this auto&&, size_t c) noexcept;

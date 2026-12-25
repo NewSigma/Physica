@@ -94,15 +94,22 @@ namespace Physica {
     template<class Derived>
     void LValueTensor<Derived>::reverse(const auto& grad) const noexcept {
         using U = std::remove_cvref_t<decltype(grad)>;
-        static_assert(std::same_as<typename T::GradType, typename U::ScalarType>, "[Error]: Inconsistent ScalarType");
         static_assert(isReverseDiff());
-        auto& self = Base::getConstCastDerived();
-        if constexpr (Scalar<U>)
-            self.grads() += grad;
+        if constexpr (!T::isComplex() && U::ScalarType::isComplex()) {
+            if constexpr (Scalar<U>)
+                reverse(grad.real());
+            else
+                reverse(grad.reals());
+        }
         else {
-            static_assert(Tensor<U>, "[Error]: Unexpected type");
-            Base::assert_assign(grad);
-            self.grads() += grad;
+            auto& self = Base::getConstCastDerived();
+            if constexpr (Scalar<U>)
+                self.grads() += grad;
+            else {
+                static_assert(Tensor<U>, "[Error]: Unexpected type");
+                Base::assert_assign(grad);
+                self.grads() += grad;
+            }
         }
     }
 

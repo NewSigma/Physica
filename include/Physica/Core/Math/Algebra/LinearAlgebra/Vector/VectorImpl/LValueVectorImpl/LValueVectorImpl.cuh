@@ -120,16 +120,21 @@ namespace Physica {
     __host__ __device__ void device_obj<LValueVector<Derived>>::reverse(const auto& grad) const noexcept {
         static_assert(isReverseDiff());
         using U = std::remove_cvref_t<decltype(grad)>;
-        static_assert(std::same_as<typename T::GradType, typename U::ScalarType>, "[Error]: Inconsistent ScalarType");
-        if constexpr (Scalar<U>) {
-            for (size_t i = 0; i < Base::getLength(); ++i)
-                (*this)[i].reverse(grad);
+        if constexpr (!T::isComplex() && U::ScalarType::isComplex()) {
+            if constexpr (Scalar<U>)
+                reverse(grad.real());
+            else
+                reverse(grad.reals());
         }
         else {
-            static_assert(Vector<U>, "[Error]: Unexpected type");
-            assert(Base::getLength() == grad.getLength());
-            for (size_t i = 0; i < Base::getLength(); ++i)
-                (*this)[i].reverse(grad.calc(i));
+            if constexpr (Scalar<U>)
+                Base::getConstCastDerived().grads() += grad;
+            else if constexpr (Vector<U>)
+                grad.assign_add(Base::getConstCastDerived().grads());
+            else {
+                static_assert(Matrix<U>, "[Error]: Unexpected type");
+                reverse(grad.sum_cols());
+            }
         }
     }
 

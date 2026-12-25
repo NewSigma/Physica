@@ -219,13 +219,8 @@ namespace Physica {
     void ChainedGEMM<Ms...>::reverseOp(size_t index, const MatrixType<Tv>& grad) const noexcept {
         assert(index < NumOperands && "[Error]: Invalid operand index");
         if (index == I) {
-            if constexpr (ReverseDiff<decltype(get<I>())>) {
-                using Op = std::remove_cvref_t<decltype(get<I>())>;
-                if constexpr (!Op::isComplex() && T::isComplex())
-                    get<I>().reverse(grad.reals());
-                else
-                    get<I>().reverse(grad);
-            }
+            if constexpr (ReverseDiff<decltype(get<I>())>)
+                get<I>().reverse(grad);
         }
         else if constexpr (I + 1 < NumOperands)
             reverseOp<I + 1>(index, grad);

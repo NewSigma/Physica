@@ -31,7 +31,7 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         __host__ __device__ void resize([[maybe_unused]] size_t length);
-        __host__ __device__ void reverse(const auto& grad) const noexcept;
+
         [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] __host__ __device__ auto grads(this auto&& self) noexcept;
@@ -43,12 +43,6 @@ namespace Physica {
     template<Tensor T> requires(std::remove_cvref_t<T>::isCompact())
     __host__ __device__ void device_obj<Flatten<T>>::resize([[maybe_unused]] size_t length) {
         assert(length == getLength());
-    }
-
-    template<Tensor T> requires(std::remove_cvref_t<T>::isCompact())
-    __host__ __device__ void device_obj<Flatten<T>>::reverse(const auto& grad) const noexcept {
-        static_assert(Base::isReverseDiff());
-        const_cast<This&>(*this).grads() += grad;
     }
 
     template<Tensor T> requires(std::remove_cvref_t<T>::isCompact())

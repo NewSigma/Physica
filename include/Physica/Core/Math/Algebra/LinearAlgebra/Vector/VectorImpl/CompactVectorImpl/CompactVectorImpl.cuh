@@ -10,27 +10,6 @@
 
 namespace Physica {
     template<class Derived>
-    void device_obj<CompactVector<Derived>>::reverse(const auto& grad) const noexcept {
-        using U = std::remove_cvref_t<decltype(grad)>;
-        static_assert(std::same_as<typename T::GradType, typename U::ScalarType>, "[Error]: Inconsistent ScalarType");
-        static_assert(isReverseDiff());
-        if constexpr (Scalar<U>)
-            Base::getConstCastDerived().grads() += grad;
-        else {
-            static_assert(DeviceObj<U>, "[Error]: Cannot pass host grad to device");
-            if constexpr (Vector<U>) {
-                assert(Base::getLength() == grad.getLength());
-                Base::getConstCastDerived().grads() += grad;
-            }
-            else {
-                static_assert(Matrix<U>, "[Error]: Unexpected type");
-                assert(Base::getLength() == grad.getRow());
-                reverse(grad.sum_cols());
-            }
-        }
-    }
-
-    template<class Derived>
     template<Vector V>
     void device_obj<CompactVector<Derived>>::toHost(CompactVector<V>& obj) const {
         toHostAsync(obj);

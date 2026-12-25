@@ -141,18 +141,22 @@ namespace Physica {
     template<class Derived>
     void LValueVector<Derived>::reverse(const auto& grad) const noexcept {
         using U = std::remove_cvref_t<decltype(grad)>;
-        static_assert(std::same_as<typename T::GradType, typename U::ScalarType>, "[Error]: Inconsistent ScalarType");
         static_assert(isReverseDiff());
-        if constexpr (Scalar<U>)
-            Base::getConstCastDerived().grads() += grad;
-        else if constexpr (Vector<U>) {
-            assert(Base::getLength() == grad.getLength());
-            grad.assign_add(Base::getConstCastDerived().grads());
+        if constexpr (!T::isComplex() && U::ScalarType::isComplex()) {
+            if constexpr (Scalar<U>)
+                reverse(grad.real());
+            else
+                reverse(grad.reals());
         }
         else {
-            static_assert(Matrix<U>, "[Error]: Unexpected type");
-            assert(Base::getLength() == grad.getRow());
-            reverse(grad.sum_cols());
+            if constexpr (Scalar<U>)
+                Base::getConstCastDerived().grads() += grad;
+            else if constexpr (Vector<U>)
+                grad.assign_add(Base::getConstCastDerived().grads());
+            else {
+                static_assert(Matrix<U>, "[Error]: Unexpected type");
+                reverse(grad.sum_cols());
+            }
         }
     }
 

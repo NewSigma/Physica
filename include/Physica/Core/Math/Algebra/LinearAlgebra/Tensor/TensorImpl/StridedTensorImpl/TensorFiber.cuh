@@ -34,8 +34,6 @@ namespace Physica {
         This& operator=(This&&) noexcept = delete;
         using Base::operator=;
         /* Operations */
-        __host__ __device__ void reverse(const auto& grad) const noexcept;
-
         using Base::resize;
         __host__ __device__ void resize([[maybe_unused]] size_t length);
         [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
@@ -68,12 +66,6 @@ namespace Physica {
     template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isStrided())
     __host__ __device__ device_obj<TensorFiber<X, Dim>>::device_obj(Ref tensor_, IndexType index_)
             : tensor(asStruct(tensor_)), index(std::move(index_)) {}
-
-    template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isStrided())
-    __host__ __device__ void device_obj<TensorFiber<X, Dim>>::reverse(const auto& grad) const noexcept {
-        static_assert(Base::isReverseDiff());
-        const_cast<This&>(*this).grads() += grad;
-    }
 
     template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isStrided())
     __host__ __device__ void device_obj<TensorFiber<X, Dim>>::resize([[maybe_unused]] size_t length) {

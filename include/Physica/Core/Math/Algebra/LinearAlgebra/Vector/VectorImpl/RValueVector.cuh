@@ -41,6 +41,7 @@ namespace Physica {
         __host__ __device__ void assign(this const auto& self, Vector auto&& target);
         __device__ void assign(this const auto&, Vector auto&& target, instanceof_x<ThreadBlock> auto block);
         __host__ __device__ void assign_add(Vector auto& target) const;
+        __device__ void assign_add(this const auto&, Vector auto& target, instanceof_x<ThreadBlock> auto block);
         __host__ __device__ void assign_add_base(Vector auto& target) const;
         __host__ __device__ void assert_assign(const Vector auto& source) const noexcept;
         [[nodiscard]] __host__ __device__ constexpr KernelConfig makeKernelConfig() const noexcept;

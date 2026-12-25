@@ -134,7 +134,16 @@ namespace Physica {
         }
 
         if constexpr (IsDevice())
-            Base::getDerived().assign_add(target, ThreadBlock<1>{});
+            assign_add(target, ThreadBlock<1>{});
+    }
+
+    template<class Derived, Scalar ScalarT>
+    __device__ void device_obj<RValueVector<Derived, ScalarT>>::assign_add(this const auto& self, Vector auto& target, instanceof_x<ThreadBlock> auto block) {
+        target.assert_assign(self.getDerived());
+        const size_t length = self.getLength();
+        for (size_t i = block.tid(); i < length; i += block.getNumThread())
+            target[i] += self.calc(i);
+        block.sync();
     }
 
     template<class Derived, Scalar ScalarT>

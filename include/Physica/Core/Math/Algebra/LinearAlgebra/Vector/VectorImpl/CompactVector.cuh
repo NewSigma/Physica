@@ -38,7 +38,6 @@ namespace Physica {
         [[nodiscard]] __device__ device_obj<SIMD<T, Size>> packet(size_t index, size_t count) const noexcept;
         __device__ void writePacket(Packet auto packet, size_t index) noexcept;
         __device__ void writePacket(Packet auto packet, size_t index, size_t count) noexcept;
-        void reverse(const auto& grad) const noexcept;
 
         template<Vector V> void toHost(CompactVector<V>& obj) const;
         template<Vector V> void toHostAsync(CompactVector<V>& obj) const;
