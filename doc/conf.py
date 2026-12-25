@@ -1,10 +1,10 @@
 # This file is part of Physica.
 #
-# SPDX-FileCopyrightText: 2024 Weibo He
+# SPDX-FileCopyrightText: 2024-2027 Weibo He
 # SPDX-License-Identifier: GFDL-1.3-no-invariants-or-later
 # Project information
 project = 'Physica'
-release = '2026'
+release = '2027'
 author = 'Weibo He'
 copyright = f'2021-{release}, {author}'
 

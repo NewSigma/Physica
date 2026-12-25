@@ -1,11 +1,11 @@
 # This file is part of Physica.
 #
-# SPDX-FileCopyrightText: 2020-2026 Weibo He
+# SPDX-FileCopyrightText: 2020-2027 Weibo He
 # SPDX-License-Identifier: MPL-2.0
 cmake_minimum_required(VERSION 3.29)
 
 project(Physica
-        VERSION 2026
+        VERSION 2027
         DESCRIPTION "Modern template library for computational physics"
         HOMEPAGE_URL https://gitee.com/newsigma/Physica
         LANGUAGES C CXX)
