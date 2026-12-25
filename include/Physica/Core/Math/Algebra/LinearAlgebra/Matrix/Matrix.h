@@ -20,6 +20,9 @@ namespace Physica {
             || std::derived_from<U, device_obj<RValueMatrix<typename remove_device_obj<U>::type, S>>>;
     }();
 
+    template<class T>
+    concept RowVector = Matrix<T> && std::remove_cvref_t<T>::getRowAtCompile() == 1;
+
     class MatrixMajor {
     public:
         enum Option : char {

@@ -109,9 +109,9 @@ namespace Physica {
     template<class T, class U> requires(Vector<T> || Vector<U>)
     auto MatrixExpr<ExprID::Div, T, U>::calc(size_t row, size_t col) const -> CoDiff<ScalarType> {
         if constexpr (Matrix<T>)
-            return Base::getLHS().calc(row, col) / Base::getRHS().calc(row);
+            return Base::getLHS().calc(RowVector<T> ? 0 : row, col) / Base::getRHS().calc(row);
         else
-            return Base::getLHS().calc(row) / Base::getRHS().calc(row, col);
+            return Base::getLHS().calc(row) / Base::getRHS().calc(RowVector<U> ? 0 : row, col);
     }
 
     template<class T, class U> requires(Vector<T> || Vector<U>)
@@ -121,8 +121,12 @@ namespace Physica {
         const auto& lhs = getLHS();
         const auto& rhs = getRHS();
         if constexpr (Matrix<T>) {
-            if constexpr (Diffable<T>)
-                lhs.reverse(divide_elem(grad, rhs.values()));
+            if constexpr (Diffable<T>) {
+                if constexpr (RowVector<T>)
+                    lhs.reverse(divide_elem(grad, rhs.values()).sum_rows().transpose());
+                else
+                    lhs.reverse(divide_elem(grad, rhs.values()));
+            }
             if constexpr (Diffable<U>) {
                 if constexpr (Scalar<Grad>)
                     rhs.reverse(divide(-grad * lhs.values().sum_cols(), square(rhs.values())));
@@ -136,8 +140,12 @@ namespace Physica {
             if constexpr (Diffable<T>)
                 lhs.reverse(divide_elem(grad, rhs.values()).sum_cols());
             if constexpr (Diffable<U>) {
-                if constexpr (Scalar<Grad>)
-                    rhs.reverse(divide_elem(-grad * divide_elem(lhs.values(), rhs.values()), rhs.values()));
+                if constexpr (Scalar<Grad>) {
+                    if constexpr (RowVector<U>)
+                        rhs.reverse(divide_elem(-grad * lhs.values().sum(), square(rhs.values())));
+                    else
+                        rhs.reverse(divide_elem(-grad * divide_elem(lhs.values(), rhs.values()), rhs.values()));
+                }
                 else {
                     static_assert(Matrix<Grad>, "[Error]: Unexpected type");
                     rhs.reverse(divide_elem(-hadamard(grad, divide_elem(lhs.values(), rhs.values())), rhs.values()));
@@ -176,8 +184,10 @@ namespace Physica {
 
     template<Matrix M1, Matrix M2>
     auto MatrixExpr<ExprID::Div, M1, M2>::calc(size_t row, size_t col) const -> CoDiff<ScalarType> {
-        assert(!getRHS().calc(row, col).isSubNormal() && "[Error]: Division overflow");
-        return getLHS().calc(row, col) / getRHS().calc(row, col);
+        const auto lhs = getLHS().calc(RowVector<M1> ? 0 : row, col);
+        const auto rhs = getRHS().calc(RowVector<M2> ? 0 : row, col);
+        assert(!rhs.isSubNormal() && "[Error]: Division overflow");
+        return lhs / rhs;
     }
 
     template<Matrix M1, Matrix M2>

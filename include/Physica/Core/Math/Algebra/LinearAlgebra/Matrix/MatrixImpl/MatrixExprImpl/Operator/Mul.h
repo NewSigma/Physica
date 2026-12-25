@@ -168,7 +168,8 @@ namespace Physica {
     void MatrixExpr<ExprID::Mul, M1, M2>::assign(Matrix auto&& target) const {
         constexpr bool SameMajor1 = MatrixMajor::isSameMajor<M1, decltype(target)>();
         constexpr bool SameMajor2 = MatrixMajor::isSameMajor<M2, decltype(target)>();
-        if constexpr (SameMajor1 && SameMajor2)
+        constexpr bool Broadcast = RowVector<M1> || RowVector<M2>;
+        if constexpr (SameMajor1 && SameMajor2 && !Broadcast)
             hadamard(getLHS().flatten(), getRHS().flatten()).template assign<P>(target.flatten());
         else
             Base::template assign<P>(target);
@@ -176,22 +177,23 @@ namespace Physica {
 
     template<Matrix M1, Matrix M2>
     auto MatrixExpr<ExprID::Mul, M1, M2>::calc(size_t row, size_t col) const -> CoDiff<T> {
-        return getLHS().calc(row, col) * getRHS().calc(row, col);
+        return getLHS().calc(RowVector<M1> ? 0 : row, col) * getRHS().calc(RowVector<M2> ? 0 : row, col);
     }
 
     template<Matrix M1, Matrix M2>
     void MatrixExpr<ExprID::Mul, M1, M2>::reverse(const auto& grad) const noexcept {
         static_assert(isReverseDiff());
+        using Grad = decltype(grad);
         const auto& lhs = getLHS();
         const auto& rhs = getRHS();
-        if constexpr (Scalar<decltype(grad)>) {
+        if constexpr (Scalar<Grad>) {
             if constexpr (Diffable<M1>)
                 lhs.reverse(rhs.values() * grad);
             if constexpr (Diffable<M2>)
                 rhs.reverse(lhs.values() * grad);
         }
         else {
-            static_assert(Matrix<decltype(grad)>);
+            static_assert(Matrix<Grad>);
             if constexpr (Diffable<M1>)
                 lhs.reverse(hadamard(rhs.values(), grad));
             if constexpr (Diffable<M2>)

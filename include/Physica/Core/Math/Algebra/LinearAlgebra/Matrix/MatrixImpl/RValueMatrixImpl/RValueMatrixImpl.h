@@ -394,13 +394,15 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    auto RValueMatrix<Derived, ScalarT>::sum_rows() const {
-        return MatrixSum<Derived, false>(Base::getDerived());
+    auto RValueMatrix<Derived, ScalarT>::sum_rows(this auto&& self) noexcept {
+        using Self = decltype(self);
+        return MatrixSum<Self, false>(std::forward<Self>(self));
     }
 
     template<class Derived, Scalar ScalarT>
-    auto RValueMatrix<Derived, ScalarT>::sum_cols() const {
-        return MatrixSum<Derived, true>(Base::getDerived());
+    auto RValueMatrix<Derived, ScalarT>::sum_cols(this auto&& self) noexcept {
+        using Self = decltype(self);
+        return MatrixSum<Self, true>(std::forward<Self>(self));
     }
 
     template<class Derived, Scalar ScalarT>

@@ -125,7 +125,9 @@ namespace Physica {
     template<ExprID ID, class LHS, class RHS>
     BinaryMatrixExpr<ID, LHS, RHS>::BinaryMatrixExpr(LHS lhs_, RHS rhs_) noexcept : lhs(std::forward<LHS>(lhs_)), rhs(std::forward<RHS>(rhs_)) {
         if constexpr (Matrix<LHS> && Matrix<RHS>) {
-            assert(getLHS().getRow() == getRHS().getRow());
+            constexpr bool Boardcast = RowVector<LHS> || RowVector<RHS>;
+            if constexpr (!Boardcast)
+                assert(getLHS().getRow() == getRHS().getRow());
             assert(getLHS().getCol() == getRHS().getCol());
         }
         else if constexpr (Vector<LHS>)
@@ -171,10 +173,28 @@ namespace Physica {
 
     template<ExprID ID, class LHS, class RHS>
     constexpr size_t BinaryMatrixExpr<ID, LHS, RHS>::getRow() const noexcept {
-        if constexpr (Matrix<LHS>)
-            return getLHS().getRow();
-        else
-            return getRHS().getRow();
+        if constexpr (RowVector<LHS>) {
+            if constexpr (Scalar<RHS>)
+                return getLHS().getRow();
+            else if constexpr (Vector<RHS>)
+                return getRHS().getLength();
+            else
+                return getRHS().getRow();
+        }
+        else if constexpr (RowVector<RHS>) {
+            if constexpr (Scalar<LHS>)
+                return getRHS().getRow();
+            else if constexpr (Vector<LHS>)
+                return getLHS().getLength();
+            else
+                return getLHS().getRow();
+        }
+        else {
+            if constexpr (Matrix<LHS>)
+                return getLHS().getRow();
+            else
+                return getRHS().getRow();
+        }
     }
 
     template<ExprID ID, class LHS, class RHS>
@@ -259,22 +279,42 @@ namespace Physica {
 
     template<ExprID ID, class LHS, class RHS>
     __host__ __device__ consteval size_t BinaryMatrixExpr<ID, LHS, RHS>::getRowAtCompile() noexcept {
-        if constexpr (Scalar<LHS> || Vector<LHS>)
-            return std::remove_cvref_t<RHS>::getRowAtCompile();
-        else if constexpr (Scalar<RHS> || Vector<RHS>)
-            return std::remove_cvref_t<LHS>::getRowAtCompile();
-        else
-            return std::max(std::remove_cvref_t<LHS>::getRowAtCompile(), std::remove_cvref_t<RHS>::getRowAtCompile());
+        if constexpr (RowVector<LHS>) {
+            if constexpr (Scalar<RHS>)
+                return std::remove_cvref_t<LHS>::getRowAtCompile();
+            else if constexpr (Vector<RHS>)
+                return std::remove_cvref_t<RHS>::getSizeAtCompile();
+            else
+                return std::remove_cvref_t<RHS>::getRowAtCompile();
+        }
+        else if constexpr (RowVector<RHS>) {
+            if constexpr (Scalar<LHS>)
+                return std::remove_cvref_t<RHS>::getRowAtCompile();
+            else if constexpr (Vector<LHS>)
+                return std::remove_cvref_t<LHS>::getSizeAtCompile();
+            else
+                return std::remove_cvref_t<LHS>::getRowAtCompile();
+        }
+        else {
+            if constexpr (Scalar<LHS> || Vector<LHS>)
+                return std::remove_cvref_t<RHS>::getRowAtCompile();
+            else if constexpr (Scalar<RHS> || Vector<RHS>)
+                return std::remove_cvref_t<LHS>::getRowAtCompile();
+            else
+                return std::max(std::remove_cvref_t<LHS>::getRowAtCompile(), std::remove_cvref_t<RHS>::getRowAtCompile());
+        }
     }
 
     template<ExprID ID, class LHS, class RHS>
     __host__ __device__ consteval size_t BinaryMatrixExpr<ID, LHS, RHS>::getColAtCompile() noexcept {
+        using LHS1 = std::remove_cvref_t<LHS>;
+        using RHS1 = std::remove_cvref_t<RHS>;
         if constexpr (Scalar<LHS> || Vector<LHS>)
-            return std::remove_cvref_t<RHS>::getColAtCompile();
+            return RHS1::getColAtCompile();
         else if constexpr (Scalar<RHS> || Vector<RHS>)
-            return std::remove_cvref_t<LHS>::getColAtCompile();
+            return LHS1::getColAtCompile();
         else
-            return std::max(std::remove_cvref_t<LHS>::getColAtCompile(), std::remove_cvref_t<RHS>::getColAtCompile());
+            return std::max(LHS1::getColAtCompile(), RHS1::getColAtCompile());
     }
 
     template<ExprID ID, class LHS, class RHS>
@@ -285,7 +325,7 @@ namespace Physica {
             return std::remove_cvref_t<LHS>::getMajor();
         else {
             constexpr static bool SameMajor = MatrixMajor::isSameMajor<LHS, RHS>();
-            return SameMajor ?  std::remove_cvref_t<LHS>::getMajor() : MatrixMajor::BothMajor;
+            return SameMajor ? std::remove_cvref_t<LHS>::getMajor() : MatrixMajor::BothMajor;
         }
     }
 }

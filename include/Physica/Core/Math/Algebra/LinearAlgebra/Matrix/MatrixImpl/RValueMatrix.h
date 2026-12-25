@@ -128,8 +128,8 @@ namespace Physica {
         [[nodiscard]] CoDiff<T> max() const;
         [[nodiscard]] CoDiff<T> min() const;
         [[nodiscard]] CoDiff<T> sum() const;
-        [[nodiscard]] auto sum_rows() const;
-        [[nodiscard]] auto sum_cols() const;
+        [[nodiscard]] auto sum_rows(this auto&&) noexcept;
+        [[nodiscard]] auto sum_cols(this auto&&) noexcept;
         [[nodiscard]] CoDiff<T> mean() const;
         [[nodiscard]] CoDiff<T> trace() const;
         [[nodiscard]] CoDiff<T> lnSumExp() const;

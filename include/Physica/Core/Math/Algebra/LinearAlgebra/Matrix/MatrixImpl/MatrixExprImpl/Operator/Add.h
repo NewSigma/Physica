@@ -106,7 +106,10 @@ namespace Physica {
 
     template<Matrix M, Vector V>
     auto MatrixExpr<ExprID::Add, M, V>::calc(size_t row, size_t col) const -> CoDiff<T> {
-        return getLHS().calc(row, col) + getRHS().calc(row);
+        if constexpr (RowVector<M>)
+            return getLHS().calc(0, col) + getRHS().calc(row);
+        else
+            return getLHS().calc(row, col) + getRHS().calc(row);
     }
 
     template<Matrix M, Vector V>
@@ -114,10 +117,19 @@ namespace Physica {
         static_assert(Base::isReverseDiff());
         const auto& lhs = getLHS();
         const auto& rhs = getRHS();
-        if constexpr (Diffable<M>)
-            lhs.reverse(grad);
+        using Grad = decltype(grad);
+        if constexpr (Diffable<M>) {
+            if constexpr (Scalar<Grad>)
+                lhs.reverse(grad);
+            else {
+                static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+                if constexpr (RowVector<M>)
+                    lhs.reverse(grad.sum_rows().transpose());
+                else
+                    lhs.reverse(grad);
+            }
+        }
         if constexpr (Diffable<V>) {
-            using Grad = decltype(grad);
             if constexpr (Scalar<Grad>)
                 rhs.reverse(grad * Trv(lhs.getCol()));
             else {
@@ -169,6 +181,12 @@ namespace Physica {
     template<Matrix M1, Matrix M2>
     template<ExecutePolicy P>
     void MatrixExpr<ExprID::Add, M1, M2>::assign(Matrix auto&& target) const {
+        constexpr bool Broadcast = RowVector<M1> || RowVector<M2>;
+        if constexpr (Broadcast) {
+            Base::template assign<P>(target);
+            return;
+        }
+
         constexpr bool FastAssign1 = std::remove_cvref_t<M1>::isFastAssign();
         constexpr bool FastAssign2 = std::remove_cvref_t<M2>::isFastAssign();
         if constexpr (FastAssign1 && !FastAssign2) {
@@ -193,7 +211,7 @@ namespace Physica {
 
     template<Matrix M1, Matrix M2>
     auto MatrixExpr<ExprID::Add, M1, M2>::calc(size_t row, size_t col) const -> CoDiff<T> {
-        return Base::getLHS().calc(row, col) + Base::getRHS().calc(row, col);
+        return getLHS().calc(RowVector<M1> ? 0 : row, col) + getRHS().calc(RowVector<M2> ? 0 : row, col);
     }
 
     template<Matrix M1, Matrix M2>

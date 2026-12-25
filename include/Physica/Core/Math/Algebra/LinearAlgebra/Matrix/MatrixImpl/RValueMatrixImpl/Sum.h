@@ -18,9 +18,9 @@ namespace Physica {
         using typename Base::Tv;
         using Base::isReverseDiff;
     private:
-        const M& mat;
+        decay_rvalue_t<M> mat;
     public:
-        MatrixSum(const M& mat_) : mat(mat_) {}
+        explicit MatrixSum(M mat_) : mat(std::forward<M>(mat_)) {}
         MatrixSum(const This&) = default;
         MatrixSum(This&&) noexcept = default;
         ~MatrixSum() = default;
@@ -67,7 +67,10 @@ namespace Physica {
 
     template<class M, bool ReduceCol>
     auto MatrixSum<M, ReduceCol>::values(this auto&& self) noexcept {
-        return MatrixSum<decltype(self.mat.values()), ReduceCol>(self.mat.values());
+        if constexpr (ReduceCol)
+            return propagate_rvalue_reference<decltype(self), M>(self.mat).values().sum_cols();
+        else
+            return propagate_rvalue_reference<decltype(self), M>(self.mat).values().sum_rows();
     }
 
     template<class M, bool ReduceCol>
@@ -80,7 +83,8 @@ namespace Physica {
 
     template<class M, bool ReduceCol>
     __host__ __device__ consteval size_t MatrixSum<M, ReduceCol>::getSizeAtCompile() noexcept {
-        return ReduceCol ? M::getRowAtCompile() : M::getColAtCompile();
+        using M1 = std::remove_cvref_t<M>;
+        return ReduceCol ? M1::getRowAtCompile() : M1::getColAtCompile();
     }
 }
 
@@ -88,6 +92,6 @@ namespace Physica {
     template<Matrix M, bool ReduceCol>
     class Traits<MatrixSum<M, ReduceCol>> {
     public:
-        using ScalarType = M::ScalarType;
+        using ScalarType = std::remove_cvref_t<M>::ScalarType;
     };
 }

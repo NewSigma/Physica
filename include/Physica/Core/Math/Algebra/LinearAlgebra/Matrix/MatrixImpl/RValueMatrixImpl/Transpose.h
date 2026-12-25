@@ -177,6 +177,9 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] constexpr T calc(size_t row, size_t col) const;
 
+        void reverse(const auto& grad) const noexcept;
+        using Base::reverse;
+
         [[nodiscard]] constexpr auto&& transpose(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) hermite(this auto&&) noexcept;
@@ -196,6 +199,18 @@ namespace Physica {
     constexpr auto Transpose<V>::calc([[maybe_unused]] size_t row, size_t col) const -> T {
         assert(row == 0);
         return vec.calc(col);
+    }
+
+    template<Vector V>
+    void Transpose<V>::reverse(const auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        using Grad = decltype(grad);
+        if constexpr (Scalar<Grad>)
+            vec.reverse(grad);
+        else {
+            static_assert(Matrix<Grad>);
+            vec.reverse(grad.flatten());
+        }
     }
 
     template<Vector V>

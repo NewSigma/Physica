@@ -34,6 +34,7 @@ namespace Physica {
         [[nodiscard]] CoDiff<T> calc(size_t index) const { return tanh(Base::getExpr().calc(index)); }
 
         using Base::reverse;
+        void reverse(const Vector auto& grad) const noexcept;
         void reverse(const Vector auto& y, const Vector auto& grad) const noexcept;
         [[nodiscard]] auto values(this auto&&) noexcept;
     };
@@ -53,6 +54,13 @@ namespace Physica {
     template<int Size>
     auto VectorExpr<ExprID::Tanh, V>::operator()(std::random_access_iterator auto input, size_t count) noexcept -> SIMD<T, Size> {
         return tanh(input.template load<Size>(count));
+    }
+
+    template<Vector V>
+    void VectorExpr<ExprID::Tanh, V>::reverse(const Vector auto& grad) const noexcept {
+        static_assert(isReverseDiff());
+        const auto& expr = Base::getExpr();
+        expr.reverse(hadamard(Tv(1) - square(tanh(expr.values())), grad));
     }
 
     template<Vector V>
