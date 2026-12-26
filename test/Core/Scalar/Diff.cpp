@@ -6,7 +6,7 @@
  */
 #include "Physica/Core/Scalar/Diff.h"
 #include "Physica/Core/Scalar/Complex.h"
-#include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DenseVector.h"
+#include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DiffDenseMatrix.h"
 #include "Test.h"
 
 using namespace Physica;
@@ -326,6 +326,29 @@ namespace {
         check([](const auto& v) { return abs(v); }, T(0));
         check([](const auto& v) { return relu(v); }, T(0));
     }
+
+    void inplace() noexcept {
+        // Test that inplace operation such as operator+= works
+        using dfloat = Diff<T, DiffMode::Reverse, 1>;
+        constexpr double Prec = 1E-8;
+        dfloat x(1);
+        T sign = -1;
+        T factor = 1;
+        CoDiff<dfloat> result{};
+        for (int i = 1; i <= 19; i += 2) {
+            if (i > 1)
+                factor *= T(i - 1) * T(i);
+            const T term = pow(x.value(), T(i)) / factor;
+            if (abs(term) < Prec)
+                break;
+            sign = -sign;
+            result += T(sign / factor) * pow(x, T(i));
+        }
+        result.reverse_final();
+
+        expect(scalarNear(result.value(), sin(x.value()), Prec));
+        expect(scalarNear(x.grad(), cos(x.value()), Prec));
+    }
 }
 
 static_assert(std::formattable<Diff<float64, DiffMode::Forward>, char>);
@@ -342,5 +365,6 @@ int main() {
     forwardReverseDiv();
     compare();
     discontinuous();
+    inplace();
     return 0;
 }

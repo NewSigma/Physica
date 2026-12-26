@@ -75,7 +75,7 @@ namespace Physica {
         self.v.resize(row, col);
         if constexpr (isForwardDiff())
             self.g.resize(row, col);
-        else if constexpr (IsStaticShape)
+        else if constexpr (!IsStaticShape)
             assert(self.g.empty() && "[Error]: Reject resize-after-reverse");
     }
 
@@ -156,7 +156,7 @@ namespace Physica {
     template<tparams>
     template<int GradOrder>
     auto&& DiffDenseMatrix::grads(this auto&& self) noexcept {
-        if constexpr (isReverseDiff() && IsStaticShape) {
+        if constexpr (isReverseDiff() && !IsStaticShape) {
             if (self.g.empty()) {
                 auto& g1 = const_cast<GradMatrix&>(self.g);
                 g1.resize(self.v);

@@ -27,8 +27,8 @@ namespace Physica {
     DiffCoro<T>::DiffCoro(This&& other) noexcept
             : Base(static_cast<T&&>(other))
             , handle(std::exchange(other.handle, nullptr)) {
-        assert(handle != nullptr);
-        handle.promise().listen(*this);
+        if (handle)
+            handle.promise().listen(*this);
     }
 
     template<class T>
@@ -40,6 +40,48 @@ namespace Physica {
     auto DiffCoro<T>::operator=(This&& obj) noexcept -> This& {
         swap(obj);
         return *this;
+    }
+
+    template<class T>
+    void DiffCoro<T>::operator+=(this auto& lhs, auto&& rhs) noexcept {
+        assert(((void*)&lhs != (void*)&rhs) && "[Error]: ");
+        using RHS = decltype(rhs);
+        if constexpr (Diffable<RHS>) {
+            lhs = [](This& lhs, auto&& rhs) static -> This {
+                auto expr = std::move(lhs) + std::forward<RHS>(rhs);
+                if constexpr (Scalar<T>) {
+                    auto& result = co_yield expr.value();
+                    expr.reverse(result.grad());
+                }
+                else {
+                    auto& result = co_yield expr.values();
+                    expr.reverse(result.grads());
+                }
+            }(lhs, std::forward<RHS>(rhs));
+        }
+        else
+            Base::operator+=(std::forward<RHS>(rhs));
+    }
+
+    template<class T>
+    void DiffCoro<T>::operator-=(this auto& lhs, auto&& rhs) noexcept {
+        assert(((void*)&lhs != (void*)&rhs) && "[Error]: ");
+        using RHS = decltype(rhs);
+        if constexpr (Diffable<RHS>) {
+            lhs = [](This& lhs, auto&& rhs) static -> This {
+                auto expr = std::move(lhs) - std::forward<RHS>(rhs);
+                if constexpr (Scalar<T>) {
+                    auto& result = co_yield expr.value();
+                    expr.reverse(result.grad());
+                }
+                else {
+                    auto& result = co_yield expr.values();
+                    expr.reverse(result.grads());
+                }
+            }(lhs, std::forward<RHS>(rhs));
+        }
+        else
+            Base::operator-=(std::forward<RHS>(rhs));
     }
 
     template<class T>

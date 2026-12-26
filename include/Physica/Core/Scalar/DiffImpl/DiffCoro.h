@@ -36,6 +36,8 @@ namespace Physica {
         /* Operators */
         This& operator=(const This&) = delete;
         This& operator=(This&& obj) noexcept;
+        void operator+=(this auto& lhs, auto&& rhs) noexcept;
+        void operator-=(this auto& lhs, auto&& rhs) noexcept;
         using Base::operator=;
         /* Operations */
         void reverse_final(auto&&... args) noexcept;

@@ -189,30 +189,19 @@ namespace Physica {
         const size_t atom2 = dof2 / 3U;
         if (atom1 == atom2) [[unlikely]] {
             const size_t dir2 = dof2 % 3U;
-            if constexpr (ReverseDiff<T>) {
-                Tv result = 0;
-                const Array<CoDiff<T>> fcs = Array<CoDiff<T>>::generate([&](size_t i) -> CoDiff<T> {
-                    if (i == atom2)
-                        return {};
-                    auto fc = forceConstImpl(cell, dof1, Dim * i + dir2);
-                    result += fc.value();
-                    return fc;
-                }, cell.getNumParticle());
+            CoDiff<T> result{};
+            for (size_t i = 0; i < cell.getNumParticle(); ++i) {
+                if (i == atom2)
+                    continue;
+                result += forceConstImpl(cell, dof1, Dim * i + dir2);
+            }
 
-                auto& r = co_yield result;
-                for (size_t i = fcs.getLength(); i-- > 0;)
-                    fcs[i].reverse(r.grad());
+            if constexpr (ReverseDiff<T>) {
+                auto& r = co_yield result.value();
+                result.reverse(r.grad());
             }
-            else {
-                T result = 0;
-                for (size_t i = 0; i < cell.getNumParticle(); ++i) {
-                    if (i == atom2)
-                        continue;
-                    const size_t dof_i = Dim * i + dir2;
-                    result += forceConstImpl(cell, dof1, dof_i);
-                }
+            else
                 co_return std::move(result);
-            }
         }
 
         const auto result = -forceConstImpl(cell, dof1, dof2);
