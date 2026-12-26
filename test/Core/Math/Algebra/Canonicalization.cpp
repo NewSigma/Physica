@@ -6,6 +6,7 @@
  */
 #include "Physica/Core/Math/Algebra/Canonicalization.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Vector/DenseVector.h"
+#include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DenseMatrix.h"
 #include "Test.h"
 
 using namespace Physica;
@@ -57,4 +58,12 @@ int main() {
         auto complex_vec = VectorND<cfloat64>();
         std::ignore = hadamard(expr, complex_vec);
     });
+
+    syntax_only([]() {
+        // Test that canonicalization of row vector are proper
+        using Mat1x3 = DenseMatrix<float64, MatrixMajor::Col, 1, 3>;
+        using Mat3x3 = DenseMatrix<float64, MatrixMajor::Col, 3, 3>;
+        static_assert(canonicalized<Mat3x3, Mat1x3>() && !canonicalized<Mat1x3, Mat3x3>());
+    });
+    return 0;
 }

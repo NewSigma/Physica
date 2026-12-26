@@ -37,7 +37,9 @@ namespace Physica {
                 return 5;
             return 0;
         }
-
+        /**
+         * A heuristic scoring convention
+         */
         template<class T>
         consteval int64_t canonical_score() noexcept {
             using U = std::remove_cvref_t<remove_device_obj_t<std::remove_cvref_t<T>>>;
@@ -46,6 +48,10 @@ namespace Physica {
                 result -= int64_t(U::isSparse());
             result += int64_t(U::isComplex());
             result += int64_t(U::isDiffable()) * 2;
+            // Handle row vector
+            if constexpr (Matrix<U>)
+                result += int64_t(U::getRowAtCompile());
+            // Expressions are more interesting
             result += int64_t(instanceof_x<U, VectorExpr>) * 10;
             result += int64_t(instanceof_x<U, MatrixExpr>) * 10;
             result += int64_t(instanceof_x<U, TensorExpr>) * 10;
