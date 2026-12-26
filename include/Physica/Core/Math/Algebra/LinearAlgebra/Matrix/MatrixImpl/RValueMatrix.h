@@ -127,11 +127,11 @@ namespace Physica {
         [[nodiscard]] Index2D argmin() const noexcept;
         [[nodiscard]] CoDiff<T> max() const;
         [[nodiscard]] CoDiff<T> min() const;
-        [[nodiscard]] CoDiff<T> sum() const;
+        [[nodiscard]] CoDiff<T> sum(this auto&& self);
         [[nodiscard]] auto sum_rows(this auto&&) noexcept;
         [[nodiscard]] auto sum_cols(this auto&&) noexcept;
         [[nodiscard]] CoDiff<T> mean() const;
-        [[nodiscard]] CoDiff<T> trace() const;
+        [[nodiscard]] CoDiff<T> trace(this auto&& self);
         [[nodiscard]] CoDiff<T> lnSumExp() const;
         [[nodiscard]] CoDiff<T> det() const;
         [[nodiscard]] CoDiff<Tr> lnAbsDet() const;

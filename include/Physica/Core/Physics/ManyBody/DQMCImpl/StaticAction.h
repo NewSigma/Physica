@@ -42,6 +42,8 @@ namespace Physica {
         [[nodiscard]] int getNumSite() const noexcept { return hopping.getRow(); }
         [[nodiscard]] auto&& getEigenvalues(this auto&& self) noexcept { return self.solver.getEigenvalues(); }
         [[nodiscard]] auto&& getEigenvectors(this auto&& self) noexcept { return self.solver.getEigenvectors(); }
+        [[nodiscard]] const MatrixND<Tr>& getHopping() const noexcept { return hopping; }
+        [[nodiscard]] Tr getBetaMu() const noexcept { return betaMu; }
         /* Setters */
         void setBetaMu(Tr betaMu_) noexcept { betaMu = betaMu_; }
     };

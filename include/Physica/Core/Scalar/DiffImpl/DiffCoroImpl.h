@@ -11,6 +11,8 @@
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/Matrix.h"
 
 namespace Physica {
+    template<class T>
+    DiffCoro<T>::DiffCoro(T obj) noexcept : Base(std::move(obj)), handle(nullptr) {}
     /**
      * Lazily compute expression and construct compute graph from the result
      */
@@ -44,7 +46,7 @@ namespace Physica {
 
     template<class T>
     void DiffCoro<T>::operator+=(this auto& lhs, auto&& rhs) noexcept {
-        assert(((void*)&lhs != (void*)&rhs) && "[Error]: ");
+        assert(((void*)&lhs != (void*)&rhs) && "[Error]: Not supported");
         using RHS = decltype(rhs);
         if constexpr (Diffable<RHS>) {
             lhs = [](This& lhs, auto&& rhs) static -> This {
@@ -60,12 +62,12 @@ namespace Physica {
             }(lhs, std::forward<RHS>(rhs));
         }
         else
-            Base::operator+=(std::forward<RHS>(rhs));
+            lhs.Base::operator+=(std::forward<RHS>(rhs));
     }
 
     template<class T>
     void DiffCoro<T>::operator-=(this auto& lhs, auto&& rhs) noexcept {
-        assert(((void*)&lhs != (void*)&rhs) && "[Error]: ");
+        assert(((void*)&lhs != (void*)&rhs) && "[Error]: Not supported");
         using RHS = decltype(rhs);
         if constexpr (Diffable<RHS>) {
             lhs = [](This& lhs, auto&& rhs) static -> This {
@@ -81,7 +83,7 @@ namespace Physica {
             }(lhs, std::forward<RHS>(rhs));
         }
         else
-            Base::operator-=(std::forward<RHS>(rhs));
+            lhs.Base::operator-=(std::forward<RHS>(rhs));
     }
 
     template<class T>

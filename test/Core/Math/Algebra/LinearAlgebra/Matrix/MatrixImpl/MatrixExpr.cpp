@@ -68,6 +68,16 @@ namespace {
             for (size_t j = 0; j < result.getCol(); ++j)
                 expect(result[i, j] == (mat1.calc(j, i) + mat2.calc(j, i)).conjugate());
     }
+
+    void boardcast() {
+        // Regression test for getOrder() of a broadcast expression
+        using T = float64;
+        const VectorND<T> vec{1, 2, 3};
+        const auto expr = vec - vec.transpose();
+        expect(expr.getRow() == 3);
+        expect(expr.getCol() == 3);
+        expect(expr.getOrder() == 3);
+    }
 }
 
 int main() {
@@ -76,5 +86,6 @@ int main() {
     lifetimeCXX23();
     simplify();
     hermite();
+    boardcast();
     return 0;
 }

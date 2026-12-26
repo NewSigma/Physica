@@ -383,14 +383,14 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    auto RValueMatrix<Derived, ScalarT>::sum() const -> CoDiff<T> {
-        const auto& x = Base::getDerived();
+    auto RValueMatrix<Derived, ScalarT>::sum(this auto&& self) -> CoDiff<T> {
         if constexpr (isReverseDiff()) {
+            decltype(auto) x = decay_rvalue(std::forward<decltype(self)>(self));
             auto& result = co_yield x.values().sum();
             x.reverse(result.grad());
         }
         else
-            co_return x.flatten().sum();
+            co_return self.flatten().sum();
     }
 
     template<class Derived, Scalar ScalarT>
@@ -407,19 +407,19 @@ namespace Physica {
 
     template<class Derived, Scalar ScalarT>
     auto RValueMatrix<Derived, ScalarT>::mean() const -> CoDiff<T> {
-        return sum() / Trv(getSize());
+        return Base::getDerived().sum() / Trv(getSize());
     }
 
     template<class Derived, Scalar ScalarT>
-    auto RValueMatrix<Derived, ScalarT>::trace() const -> CoDiff<T> {
-        assert(isSquare());
-        const auto& x = Base::getDerived();
+    auto RValueMatrix<Derived, ScalarT>::trace(this auto&& self) -> CoDiff<T> {
+        assert(self.isSquare());
         if constexpr (isReverseDiff()) {
+            decltype(auto) x = decay_rvalue(std::forward<decltype(self)>(self));
             auto& result = co_yield x.values().trace();
             x.diag().reverse(result.grad());
         }
         else
-            co_return x.values().diag().sum();
+            co_return self.values().diag().sum();
     }
 
     template<class Derived, Scalar ScalarT>
