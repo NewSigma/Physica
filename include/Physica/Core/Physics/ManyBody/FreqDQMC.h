@@ -24,6 +24,8 @@ namespace Physica {
         using Cell = MDCell<Tr, 1>;
         using GreenPair = ImagKinetic<Tr>::GreenPair;
         using Solver = std::variant<BandedSolver<T>, FullSolver<T>>;
+    public:
+        constexpr static int DefaultNumWarmup = HamiltonMC<Tr>::DefaultNumWarmup;
     private:
         ActionMatrix<T> action;
         MatsubaraTail<Tr> corrector;
@@ -45,6 +47,8 @@ namespace Physica {
         /* Operations */
         template<RNG R>
         void step_random();
+        template<RNG R, ExecutePolicy P = Sequential>
+        auto warmup(int numWarmup = DefaultNumWarmup);
         template<RNG R, ExecutePolicy P = Sequential>
         Trv step();
         template<RNG R, ExecutePolicy P = Sequential>
@@ -110,6 +114,14 @@ namespace Physica {
         VectorND<Tr> init(getAuxField().getSize() * 2);
         init.read(getAuxField());
         hmc.setInitPosition(std::move(init));
+    }
+
+    template<Scalar T>
+    template<RNG R, ExecutePolicy P>
+    auto FreqDQMC<T>::warmup(int numWarmup) {
+        return hmc.template warmup<R, P>(*this, numWarmup, [this]() {
+            hmc.template step_radial<R>(*this);
+        });
     }
 
     template<Scalar T>

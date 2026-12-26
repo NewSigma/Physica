@@ -6,9 +6,11 @@
  */
 #pragma once
 
+#include <concepts>
 #include <stack>
 #include "Physica/Core/Physics/MD/KineticModel/OpenModel.h"
 #include "Physica/Core/Physics/MD/RPMD.h"
+#include "Physica/Core/Utils/Empty.h"
 
 namespace Physica {
     /**
@@ -24,8 +26,9 @@ namespace Physica {
         using KineticModel = OpenModel<T, 1, 1>;
         using Tr = T::RealType;
         using Trv = Tr::ValueType;
+    public:
         constexpr static int DefaultNumWarmup = 1000;
-
+    private:
         struct Proposal {
             VectorND<T> sample;
             Trv potential;
@@ -59,8 +62,8 @@ namespace Physica {
         This& operator=(const This&) = default;
         This& operator=(This&&) noexcept = default;
         /* Operations */
-        template<RNG R, ExecutePolicy P = Sequential>
-        VectorND<Trv> warmup(auto&& forceModel, int numWarmup = DefaultNumWarmup);
+        template<RNG R, ExecutePolicy P = Sequential, std::invocable<> PostStepFn = Empty>
+        VectorND<Trv> warmup(auto&& forceModel, int numWarmup = DefaultNumWarmup, PostStepFn poststep = {});
         template<RNG R, ExecutePolicy P = Sequential>
         Trv step(auto&& forceModel);
         template<RNG R, ExecutePolicy P = Sequential>
@@ -78,14 +81,14 @@ namespace Physica {
         void setTimeStep(Trv step) noexcept;
     private:
         template<RNG R, ExecutePolicy P>
-        Trv step_impl(auto&& forceModel);
-        template<RNG R, ExecutePolicy P>
         void initTimeStep(auto& forceModel);
+        template<RNG R, ExecutePolicy P>
+        Trv step_impl(auto&& forceModel);
+
         template<RNG R, ExecutePolicy P>
         [[nodiscard]] Proposal visit(int height, auto& forceModel);
         template<RNG R, ExecutePolicy P>
         [[nodiscard]] Proposal visit_impl(int height, bool forward, auto& forceModel);
-
         template<ExecutePolicy P>
         [[nodiscard]] Proposal visitLeaf(bool forward, auto& forceModel);
         /* Static members */
@@ -113,8 +116,8 @@ namespace Physica {
      * Algo. 6 of [1]
      */
     template<Scalar T>
-    template<RNG R, ExecutePolicy P>
-    auto HamiltonMC<T>::warmup(auto&& forceModel, int numWarmup) -> VectorND<Trv> {
+    template<RNG R, ExecutePolicy P, std::invocable<> PostStepFn>
+    auto HamiltonMC<T>::warmup(auto&& forceModel, int numWarmup, PostStepFn poststep) -> VectorND<Trv> {
         initTimeStep<R, P>(forceModel);
 
         VectorND<Trv> lnTimeSteps(numWarmup);
@@ -126,6 +129,8 @@ namespace Physica {
             constexpr Trv Kappa = 0.75;
             constexpr int Shift = 10;
             Trv acceptR = step_impl<R, P>(forceModel);
+            poststep();
+
             Trv factor = reciprocal(Trv(i + Shift));
             weightAcceptR = fma(factor, targetR - acceptR, (Trv(1) - factor) * weightAcceptR);
 
@@ -144,8 +149,7 @@ namespace Physica {
     template<Scalar T>
     template<RNG R, ExecutePolicy P>
     auto HamiltonMC<T>::step(auto&& forceModel) -> Trv {
-        if (!timeStep.isFinite()) [[unlikely]]
-            warmup<R, P>(forceModel);
+        assert(timeStep.isFinite() && "[Error]: Must warmup the NUTS sampler before sampling");
         return step_impl<R, P>(forceModel);
     }
     /**
@@ -314,7 +318,8 @@ namespace Physica {
             .acceptR = diff.isPositive() ? Trv(1) : exp(prevE - curE),
             .numAccept = curE < upperE,
             .numVisited = 1,
-            .stop = (curE >= upperE + maxDelta) || (static_cast<int>(nodes.size()) >= maxTreeDepth)};
+            .stop = (curE >= upperE + maxDelta) || (static_cast<int>(nodes.size()) >= maxTreeDepth),
+        };
     }
 
     template<Scalar T>

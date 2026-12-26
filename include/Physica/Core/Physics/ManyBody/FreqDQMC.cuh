@@ -22,6 +22,8 @@ namespace Physica {
         using Cell = MDCell<Tr, 1>;
         using Solver = std::variant<device_obj<BandedSolver<T>>, device_obj<FullSolver<T>>>;
         static_assert(T::Prec == Float32, "[Info]: Suggest FP32");
+    public:
+        constexpr static int DefaultNumWarmup = host_obj::DefaultNumWarmup;
     private:
         HubbardParams<Tr> params;
         device_obj<ActionMatrix<T>> action;
@@ -47,6 +49,8 @@ namespace Physica {
         /* Operations */
         template<RNG R>
         void step_random();
+        template<RNG R, ExecutePolicy P = Sequential>
+        auto warmup(int numWarmup = DefaultNumWarmup);
         template<RNG R, ExecutePolicy P = Sequential>
         Trv step();
         template<RNG R, ExecutePolicy P = Sequential>
@@ -101,6 +105,14 @@ namespace Physica {
             , greensH(2, params.getNumSite())
             , auxH(maxBoson, params.getNumSite()) {
         forceBuffer.resize(getAuxField());
+    }
+
+    template<Scalar T>
+    template<RNG R, ExecutePolicy P>
+    auto device_obj<FreqDQMC<T>>::warmup(int numWarmup) {
+        return hmc.template warmup<R, P>(*this, numWarmup, [this]() {
+            hmc.template step_radial<R>(*this);
+        });
     }
 
     template<Scalar T>

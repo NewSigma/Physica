@@ -21,6 +21,7 @@ namespace Physica {
         /* Operators */
         constexpr This& operator=(const This&) = default;
         constexpr This& operator=(This&&) noexcept = default;
+        constexpr void operator()(auto&&...) noexcept {}
         /* Operations */
         constexpr void swap(This&) noexcept {}
     };

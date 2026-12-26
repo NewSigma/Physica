@@ -61,7 +61,7 @@ namespace {
         auto verify = [&](int maxBoson) {
             auto dqmc = FreqDQMC<Tc>(params, FreqDensity, maxBoson);
             dqmc.step_random<RandomSource>();
-            dqmc.step_for<RandomSource>(NumWarmup);
+            std::ignore = dqmc.warmup<RandomSource>(NumWarmup);
 
             ScalarSampler<T> density(params, NumSample), doubleOccupy(params, NumSample);
             for (int i = 0; i < NumSample; ++i) {

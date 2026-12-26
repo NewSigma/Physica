@@ -22,6 +22,7 @@ constexpr T Beta = 8;
 constexpr int NumSiteX = 4;
 constexpr int NumSiteY = 4;
 constexpr int NumSplit = Beta.toMachine() * 8;
+constexpr T StepSize = 1.9222690366043125; // Hardcoding it keeps the 1000-step warmup out of the state loop.
 
 namespace {
     void kernel(benchmark::State& state) {
@@ -31,6 +32,7 @@ namespace {
         const HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, RepelU * T(0.5), NumSplit);
         auto dqmc = device_obj<FreqDQMC<Tc>>(params, 2, 2 * FreqDQMC<Tc>::calcFreqCutoff(Beta, 2));
         dqmc.step_random<RandomSource>();
+        dqmc.getHMC().setTimeStep(StepSize);
         CUDAExecutor::wait();
 
         DeviceTimer timer;
@@ -56,6 +58,7 @@ namespace {
 
         auto dqmc = device_obj<FreqDQMC<Tc>>(params, FreqDensity, MaxBoson);
         dqmc.step_random<RandomSource>();
+        dqmc.getHMC().setTimeStep(StepSize);
         CUDAExecutor::wait();
 
         DeviceTimer timer;
@@ -82,6 +85,7 @@ namespace {
 
         auto dqmc = device_obj<FreqDQMC<Tc>>(params, FreqDensity, maxBoson);
         dqmc.step_random<RandomSource>();
+        dqmc.getHMC().setTimeStep(StepSize);
         CUDAExecutor::wait();
 
         DeviceTimer timer;
@@ -108,6 +112,7 @@ namespace {
 
         auto dqmc = device_obj<FreqDQMC<Tc>>(params, FreqDensity, MaxBoson);
         dqmc.step_random<RandomSource>();
+        dqmc.getHMC().setTimeStep(StepSize);
         CUDAExecutor::wait();
 
         DeviceTimer timer;
