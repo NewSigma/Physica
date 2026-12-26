@@ -106,6 +106,12 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, size_t Length, class Allocator>
+    void DenseVector<Diff<T, Mode, Order>, Length, Allocator>::zeros(this auto& self) noexcept {
+        self.values().zeros();
+        self.zero_grad();
+    }
+
+    template<Scalar T, DiffMode Mode, int Order, size_t Length, class Allocator>
     void DenseVector<Diff<T, Mode, Order>, Length, Allocator>::junk(this auto& self) {
         self.v.junk();
         if constexpr (isForwardDiff())
@@ -152,6 +158,13 @@ namespace Physica {
     template<Scalar T, DiffMode Mode, int Order, size_t Length, class Allocator>
     __host__ __device__ consteval size_t DenseVector<Diff<T, Mode, Order>, Length, Allocator>::getSizeAtCompile() noexcept {
         return Length;
+    }
+
+    template<Scalar T, DiffMode Mode, int Order, size_t Length, class Allocator>
+    auto DenseVector<Diff<T, Mode, Order>, Length, Allocator>::zeros(size_t len) -> This {
+        This result(len);
+        result.zeros();
+        return result;
     }
 
     template<Scalar T, DiffMode Mode, int Order, size_t Length, class Allocator>

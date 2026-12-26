@@ -63,6 +63,7 @@ namespace Physica {
         void random_any(this auto&, auto& distribution);
 
         void zero_grad(this auto&);
+        void zeros(this auto&) noexcept;
         void junk(this auto&);
         void swap(This& __restrict obj) noexcept;
         /* Getters */
@@ -76,6 +77,8 @@ namespace Physica {
         template<int GradOrder = 1>
         [[nodiscard]] __host__ __device__ auto&& grads(this auto&&) noexcept;
         /* Static members */
+        [[nodiscard]] static This zeros(size_t order) { return zeros(order, order); }
+        [[nodiscard]] static This zeros(size_t row, size_t col);
         template<RNG R>
         [[nodiscard]] static This random_uniform(size_t row, size_t col);
         template<RNG R>

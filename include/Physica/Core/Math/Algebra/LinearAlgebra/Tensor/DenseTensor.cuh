@@ -61,6 +61,8 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ auto&& asArray(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ constexpr size_t getSize() const noexcept;
         /* Static members */
+        [[nodiscard]] static This zeros(IndexType shape);
+        [[nodiscard]] static This zeros(std::integral auto... dims) requires(sizeof...(dims) > 0);
         template<RNG R>
         [[nodiscard]] static This random_uniform(IndexType shape);
         template<RNG R>

@@ -99,6 +99,12 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order>
+    void device_obj<DenseVector<Diff<T, Mode, Order>>>::zeros(this auto& self) noexcept {
+        self.values().zeros();
+        self.zero_grad();
+    }
+
+    template<Scalar T, DiffMode Mode, int Order>
     void device_obj<DenseVector<Diff<T, Mode, Order>>>::junk(this auto& self) {
         self.v.junk();
         self.g.junk();
@@ -131,6 +137,13 @@ namespace Physica {
             return forward_like<decltype(self)>(self.g);
         else
             return forward_like<decltype(self)>(self.g.template grads<GradOrder - 1>());
+    }
+
+    template<Scalar T, DiffMode Mode, int Order>
+    auto device_obj<DenseVector<Diff<T, Mode, Order>>>::zeros(size_t len) -> This {
+        This result(len);
+        result.zeros();
+        return result;
     }
 
     template<Scalar T, DiffMode Mode, int Order>

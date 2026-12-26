@@ -73,6 +73,7 @@ namespace Physica {
         void random_any(this auto&, auto& distribution);
 
         void zero_grad(this auto&);
+        void zeros(this auto&) noexcept;
         void junk(this auto&);
         void swap(This& __restrict obj) noexcept;
         void swap_row(this auto&, size_t r1, size_t r2) noexcept;
@@ -91,6 +92,8 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static size_t getRowAtCompile() noexcept { return Row; }
         [[nodiscard]] __host__ __device__ consteval static size_t getColAtCompile() noexcept { return Col; }
         [[nodiscard]] __host__ __device__ consteval static int getMajor() noexcept { return Major; }
+        [[nodiscard]] static This zeros(size_t order) { return zeros(order, order); }
+        [[nodiscard]] static This zeros(size_t row, size_t col);
         [[nodiscard]] static This junk(size_t order) { return junk(order, order); }
         [[nodiscard]] static This junk(size_t row, size_t col);
         [[nodiscard]] static This identity(size_t order);

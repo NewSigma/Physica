@@ -106,6 +106,12 @@ namespace Physica {
     }
 
     template<tparams>
+    void device_obj<DenseMatrix>::zeros(this auto& self) noexcept {
+        self.values().zeros();
+        self.zero_grad();
+    }
+
+    template<tparams>
     void device_obj<DenseMatrix>::junk(this auto& self) {
         self.v.junk();
         self.g.junk();
@@ -138,6 +144,13 @@ namespace Physica {
             return forward_like<decltype(self)>(self.g);
         else
             return forward_like<decltype(self)>(self.g.template grads<GradOrder - 1>());
+    }
+
+    template<tparams>
+    auto device_obj<DenseMatrix>::zeros(size_t row, size_t col) -> This {
+        This result(row, col);
+        result.zeros();
+        return result;
     }
 
     template<tparams>

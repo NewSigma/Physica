@@ -70,6 +70,8 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ constexpr size_t getOrder() const noexcept { return storage.getOrder(); }
         [[nodiscard]] __host__ __device__ auto&& asArray(this auto&&) noexcept;
         /* Static members */
+        [[nodiscard]] static This zeros(size_t order) { return zeros(order, order); }
+        [[nodiscard]] static This zeros(size_t row, size_t col);
         [[nodiscard]] static device_obj identity(size_t order);
         template<RNG R>
         [[nodiscard]] static This random_uniform(size_t row, size_t col);

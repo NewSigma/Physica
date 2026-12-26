@@ -95,6 +95,19 @@ namespace Physica {
     }
 
     template<Scalar T, int... Dims>
+    auto device_obj<DenseTensor<T, Dims...>>::zeros(IndexType shape) -> This {
+        This result(std::move(shape));
+        result.zeros();
+        return result;
+    }
+
+    template<Scalar T, int... Dims>
+    auto device_obj<DenseTensor<T, Dims...>>::zeros(std::integral auto... dims) -> This requires(sizeof...(dims) > 0) {
+        static_assert(sizeof...(dims) == host_obj::NDim, "[Error]: NDim is not consistent");
+        return zeros(IndexType({static_cast<size_t>(dims)...}));
+    }
+
+    template<Scalar T, int... Dims>
     template<RNG R>
     auto device_obj<DenseTensor<T, Dims...>>::random_uniform(IndexType shape) -> This {
         return host_obj::template random_uniform<R>(std::move(shape)).toDevice();

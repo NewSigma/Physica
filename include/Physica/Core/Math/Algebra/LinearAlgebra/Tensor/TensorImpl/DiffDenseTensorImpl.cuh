@@ -94,6 +94,12 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
+    void device_obj<DenseTensor<Diff<T, Mode, Order>, Dims...>>::zeros(this auto& self) noexcept {
+        self.values().zeros();
+        self.zero_grad();
+    }
+
+    template<Scalar T, DiffMode Mode, int Order, int... Dims>
     void device_obj<DenseTensor<Diff<T, Mode, Order>, Dims...>>::junk(this auto& self) {
         self.v.junk();
         self.g.junk();
@@ -126,6 +132,20 @@ namespace Physica {
             return forward_like<decltype(self)>(self.g);
         else
             return forward_like<decltype(self)>(self.g.template grads<GradOrder - 1>());
+    }
+
+    template<Scalar T, DiffMode Mode, int Order, int... Dims>
+    auto device_obj<DenseTensor<Diff<T, Mode, Order>, Dims...>>::zeros(IndexType shape) -> This {
+        This result(std::move(shape));
+        result.zeros();
+        return result;
+    }
+
+    template<Scalar T, DiffMode Mode, int Order, int... Dims>
+    auto device_obj<DenseTensor<Diff<T, Mode, Order>, Dims...>>::zeros(std::integral auto... dims) -> This
+            requires(sizeof...(dims) > 0) {
+        static_assert(sizeof...(dims) == This::ndim(), "[Error]: NDim is not consistent");
+        return zeros(IndexType({static_cast<size_t>(dims)...}));
     }
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>

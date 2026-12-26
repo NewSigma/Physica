@@ -103,6 +103,13 @@ namespace Physica {
     }
 
     template<Scalar T, size_t Length, class Allocator>
+    auto device_obj<DenseVector<T, Length, Allocator>>::zeros(size_t len) -> This {
+        This result(len);
+        result.zeros();
+        return result;
+    }
+
+    template<Scalar T, size_t Length, class Allocator>
     template<RNG R>
     auto device_obj<DenseVector<T, Length, Allocator>>::random_uniform(size_t len) -> This {
         return host_obj::template random_uniform<R>(len).toDevice();

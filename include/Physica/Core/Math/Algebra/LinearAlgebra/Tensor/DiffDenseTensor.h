@@ -62,6 +62,7 @@ namespace Physica {
         void random_any(this auto&, auto& distribution);
 
         void zero_grad(this auto&);
+        void zeros(this auto&) noexcept;
         void junk(this auto&);
         void swap(This& __restrict obj) noexcept;
         /* Getters */

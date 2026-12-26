@@ -98,6 +98,13 @@ namespace Physica {
     }
 
     template<tparams>
+    auto device_obj<DenseMatrix<T, Major, Row, Col, Allocator>>::zeros(size_t row, size_t col) -> This {
+        This result(row, col);
+        result.zeros();
+        return result;
+    }
+
+    template<tparams>
     auto device_obj<DenseMatrix<T, Major, Row, Col, Allocator>>::identity(size_t order) -> This {
         return host_obj::identity(order).toDevice();
     }

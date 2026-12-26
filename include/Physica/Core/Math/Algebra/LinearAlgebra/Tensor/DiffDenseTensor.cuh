@@ -65,6 +65,7 @@ namespace Physica {
         void random_any(this auto&, auto& distribution);
 
         void zero_grad(this auto&);
+        void zeros(this auto&) noexcept;
         void junk(this auto&);
         void swap(This& __restrict obj) noexcept;
         /* Getters */
@@ -82,6 +83,8 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static auto getShapeAtCompile() noexcept -> IndexType { return std::remove_cvref_t<ValueTensor>::getShapeAtCompile(); }
         [[nodiscard]] __host__ __device__ consteval static auto getStrideAtCompile() noexcept -> IndexType { return std::remove_cvref_t<ValueTensor>::getStrideAtCompile(); }
 
+        [[nodiscard]] static This zeros(IndexType shape);
+        [[nodiscard]] static This zeros(std::integral auto... dims) requires(sizeof...(dims) > 0);
         template<RNG R>
         [[nodiscard]] static This random_uniform(IndexType shape);
         template<RNG R>

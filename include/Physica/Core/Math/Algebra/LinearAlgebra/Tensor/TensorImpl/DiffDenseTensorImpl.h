@@ -86,6 +86,12 @@ namespace Physica {
     }
 
     template<Scalar T, DiffMode Mode, int Order, int... Dims>
+    void DenseTensor<Diff<T, Mode, Order>, Dims...>::zeros(this auto& self) noexcept {
+        self.values().zeros();
+        self.zero_grad();
+    }
+
+    template<Scalar T, DiffMode Mode, int Order, int... Dims>
     void DenseTensor<Diff<T, Mode, Order>, Dims...>::junk(this auto& self) {
         self.v.junk();
         if constexpr (isForwardDiff())

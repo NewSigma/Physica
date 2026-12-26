@@ -68,6 +68,7 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ constexpr size_t getLength() const noexcept { return storage.getLength(); }
         [[nodiscard]] __host__ __device__ auto* data_handle(this auto&&) noexcept;
         /* Static members */
+        [[nodiscard]] static This zeros(size_t len);
         template<RNG R>
         [[nodiscard]] static This random_uniform(size_t len);
         template<RNG R>

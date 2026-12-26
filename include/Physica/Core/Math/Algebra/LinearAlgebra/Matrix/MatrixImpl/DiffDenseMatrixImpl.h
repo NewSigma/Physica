@@ -113,6 +113,12 @@ namespace Physica {
     }
 
     template<tparams>
+    void DiffDenseMatrix::zeros(this auto& self) noexcept {
+        self.values().zeros();
+        self.zero_grad();
+    }
+
+    template<tparams>
     void DiffDenseMatrix::junk(this auto& self) {
         self.v.junk();
         if constexpr (isForwardDiff())
@@ -168,6 +174,13 @@ namespace Physica {
             return forward_like<decltype(self)>(self.g);
         else
             return forward_like<decltype(self)>(self.g.template grads<GradOrder - 1>());
+    }
+
+    template<tparams>
+    DiffDenseMatrix DiffDenseMatrix::zeros(size_t row, size_t col) {
+        This result(row, col);
+        result.zeros();
+        return result;
     }
 
     template<tparams>
