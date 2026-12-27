@@ -21,6 +21,11 @@ namespace Physica {
     public:
         using Base::Base;
         using Base::isReverseDiff;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 

@@ -12,6 +12,7 @@ namespace Physica {
     template<class T, class U> requires(Scalar<T> || Scalar<U>)
     class MatrixExpr<ExprID::Div, T, U>
             : public BinaryMatrixExpr<ExprID::Div, T, U> {
+        using This = MatrixExpr<ExprID::Div, T, U>;
         using Base = BinaryMatrixExpr<ExprID::Div, T, U>;
     public:
         using typename Base::ScalarType;
@@ -19,6 +20,11 @@ namespace Physica {
         using typename Base::Tv;
     public:
         MatrixExpr(T lhs, U rhs);
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const;
 
@@ -87,6 +93,7 @@ namespace Physica {
     template<class T, class U> requires(Vector<T> || Vector<U>)
     class MatrixExpr<ExprID::Div, T, U>
             : public BinaryMatrixExpr<ExprID::Div, T, U> {
+        using This = MatrixExpr<ExprID::Div, T, U>;
         using Base = BinaryMatrixExpr<ExprID::Div, T, U>;
     public:
         using typename Base::ScalarType;
@@ -94,6 +101,11 @@ namespace Physica {
         using typename Base::Tv;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const;
 
@@ -163,6 +175,7 @@ namespace Physica {
     template<Matrix M1, Matrix M2>
     class MatrixExpr<ExprID::Div, M1, M2>
             : public BinaryMatrixExpr<ExprID::Div, M1, M2> {
+        using This = MatrixExpr<ExprID::Div, M1, M2>;
         using Base = BinaryMatrixExpr<ExprID::Div, M1, M2>;
     public:
         using typename Base::ScalarType;
@@ -170,6 +183,11 @@ namespace Physica {
         using typename Base::Tv;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] CoDiff<ScalarType> calc(size_t row, size_t col) const;
 

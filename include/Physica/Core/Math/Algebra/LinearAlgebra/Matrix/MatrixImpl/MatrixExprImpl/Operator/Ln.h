@@ -12,6 +12,7 @@ namespace Physica {
     template<Matrix M>
     class MatrixExpr<ExprID::Ln, M>
             : public UnaryMatrixExpr<ExprID::Ln, M> {
+        using This = MatrixExpr<ExprID::Ln, M>;
         using Base = UnaryMatrixExpr<ExprID::Ln, M>;
     public:
         using typename Base::T;
@@ -19,6 +20,11 @@ namespace Physica {
         using Base::isReverseDiff;
     public:
         using Base::Base;
+        MatrixExpr(const MatrixExpr&) = default;
+        MatrixExpr(MatrixExpr&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
 
