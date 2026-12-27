@@ -47,7 +47,7 @@ namespace Physica {
     template<ExprID ID, Matrix M>
     decltype(auto) UnaryMatrixExpr<ID, M>::transpose(this auto&& self) noexcept {
         using Self = decltype(self);
-        if constexpr (self.expr.isStaticSymm())
+        if constexpr (std::remove_cvref_t<M>::isStaticSymm())
             return std::forward<Self>(self);
         else {
             using X = Base; // FIXME: clang 22 rejects valid
@@ -59,7 +59,7 @@ namespace Physica {
     template<ExprID ID, Matrix M>
     decltype(auto) UnaryMatrixExpr<ID, M>::hermite(this auto&& self) noexcept {
         using Self = decltype(self);
-        if constexpr (self.expr.isStaticHermite())
+        if constexpr (std::remove_cvref_t<M>::isStaticHermite())
             return std::forward<Self>(self);
         else {
             using X = Base; // FIXME: clang 22 rejects valid
@@ -85,6 +85,7 @@ namespace Physica {
         using Derived = MatrixExpr<ID, LHS, RHS>;
         using This = BinaryMatrixExpr<ID, LHS, RHS>;
         using Base = RValueMatrix<Derived>;
+        constexpr static bool Boardcast = RowVector<LHS> || RowVector<RHS>;
     public:
         using Base::isReverseDiff;
         using Base::getRowAtCompile;
@@ -124,16 +125,20 @@ namespace Physica {
 
     template<ExprID ID, class LHS, class RHS>
     BinaryMatrixExpr<ID, LHS, RHS>::BinaryMatrixExpr(LHS lhs_, RHS rhs_) noexcept : lhs(std::forward<LHS>(lhs_)), rhs(std::forward<RHS>(rhs_)) {
-        if constexpr (Matrix<LHS> && Matrix<RHS>) {
-            constexpr bool Boardcast = RowVector<LHS> || RowVector<RHS>;
-            if constexpr (!Boardcast)
-                assert(getLHS().getRow() == getRHS().getRow());
-            assert(getLHS().getCol() == getRHS().getCol());
+        if constexpr (Boardcast) {
+            if constexpr (Matrix<LHS> && Matrix<RHS>)
+                assert(getLHS().getCol() == getRHS().getCol());
         }
-        else if constexpr (Vector<LHS>)
-            assert(getLHS().getLength() == getRHS().getRow());
-        else if constexpr (Vector<RHS>)
-            assert(getLHS().getRow() == getRHS().getLength());
+        else {
+            if constexpr (Matrix<LHS> && Matrix<RHS>) {
+                assert(getLHS().getRow() == getRHS().getRow());
+                assert(getLHS().getCol() == getRHS().getCol());
+            }
+            else if constexpr (Vector<LHS>)
+                assert(getLHS().getLength() == getRHS().getRow());
+            else if constexpr (Vector<RHS>)
+                assert(getLHS().getRow() == getRHS().getLength());
+        }
     }
 
     template<ExprID ID, class LHS, class RHS>
@@ -207,10 +212,18 @@ namespace Physica {
 
     template<ExprID ID, class LHS, class RHS>
     constexpr size_t BinaryMatrixExpr<ID, LHS, RHS>::getOrder() const noexcept {
-        if constexpr (Matrix<LHS>)
-            return getLHS().getOrder();
-        else
-            return getRHS().getOrder();
+        if constexpr (Boardcast) {
+            if constexpr (RowVector<LHS>)
+                return getLHS().getCol();
+            else
+                return getRHS().getCol();
+        }
+        else {
+            if constexpr (Matrix<LHS>)
+                return getLHS().getOrder();
+            else
+                return getRHS().getOrder();
+        }
     }
 
     template<ExprID ID, class LHS, class RHS>

@@ -29,6 +29,7 @@ namespace Physica {
         std::coroutine_handle<Promise> handle = nullptr;
     public:
         DiffCoro() = default;
+        DiffCoro(T obj) noexcept;
         DiffCoro(ReverseDiff auto&& expr) noexcept requires(!is_codiff<decltype(expr)>::value); // Codiff will delegate to the move constructor
         DiffCoro(const This& other) = delete;
         DiffCoro(This&& other) noexcept;
