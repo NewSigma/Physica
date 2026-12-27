@@ -41,7 +41,7 @@ namespace Physica {
         [[nodiscard]] decltype(auto) transpose(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) hermite(this auto&&) noexcept;
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept { return vec.getLength(); }
         /* Static members */
@@ -84,8 +84,12 @@ namespace Physica {
     }
 
     template<Vector V>
-    auto Conjugate<V>::values(this auto&& self) noexcept {
-        return std::forward<decltype(self)>(self).conjugate().values().conjugate();
+    decltype(auto) Conjugate<V>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return std::forward<decltype(self)>(self).conjugate().values().conjugate();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V>

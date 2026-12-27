@@ -30,7 +30,7 @@ namespace Physica {
         [[nodiscard]] static SIMD<T, Size> operator()(std::random_access_iterator auto input, size_t count) noexcept;
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t index) const { return tan(Base::getExpr().calc(index)); }
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
     };
 
     template<Vector V>
@@ -51,9 +51,12 @@ namespace Physica {
     }
 
     template<Vector V>
-    auto VectorExpr<ExprID::Tan, V>::values(this auto&& self) noexcept {
+    decltype(auto) VectorExpr<ExprID::Tan, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return tan(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return tan(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V>

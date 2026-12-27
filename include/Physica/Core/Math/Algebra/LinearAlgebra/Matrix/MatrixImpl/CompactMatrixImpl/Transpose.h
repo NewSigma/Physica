@@ -35,7 +35,7 @@ namespace Physica {
         [[nodiscard]] decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) hermite(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) flatten(this auto&&) noexcept;
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] auto grads(this auto&&) noexcept;
         /* Getters */
@@ -96,8 +96,12 @@ namespace Physica {
     }
 
     template<Matrix M> requires(std::remove_cvref_t<M>::isCompact())
-    auto Transpose<M>::values(this auto&& self) noexcept {
-        return std::forward<decltype(self)>(self).transpose().values().transpose();
+    decltype(auto) Transpose<M>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return std::forward<decltype(self)>(self).transpose().values().transpose();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M> requires(std::remove_cvref_t<M>::isCompact())
@@ -170,7 +174,7 @@ namespace Physica {
         [[nodiscard]] decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) hermite(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) flatten(this auto&&) noexcept;
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] auto grads(this auto&&) noexcept;
         /* Getters */
@@ -210,8 +214,12 @@ namespace Physica {
     }
 
     template<Vector V> requires(std::remove_cvref_t<V>::isCompact())
-    auto Transpose<V>::values(this auto&& self) noexcept {
-        return std::forward<decltype(self)>(self).transpose().values().transpose();
+    decltype(auto) Transpose<V>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return std::forward<decltype(self)>(self).transpose().values().transpose();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V> requires(std::remove_cvref_t<V>::isCompact())

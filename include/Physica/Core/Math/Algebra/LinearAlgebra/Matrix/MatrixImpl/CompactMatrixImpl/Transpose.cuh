@@ -33,7 +33,7 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ auto&& transpose(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ decltype(auto) hermite(this auto&&) noexcept;
-        [[nodiscard]] __host__ __device__ auto values(this auto&&) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr size_t getRow() const noexcept { return transpose().getCol(); }
         [[nodiscard]] __host__ __device__ constexpr size_t getCol() const noexcept { return transpose().getRow(); }
@@ -61,8 +61,12 @@ namespace Physica {
     }
 
     template<Matrix M> requires(std::remove_cvref_t<M>::isCompact())
-    __host__ __device__ auto device_obj<Transpose<M>>::values(this auto&& self) noexcept {
-        return std::forward<decltype(self)>(self).transpose().values().transpose();
+    __host__ __device__ decltype(auto) device_obj<Transpose<M>>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return std::forward<decltype(self)>(self).transpose().values().transpose();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M> requires(std::remove_cvref_t<M>::isCompact())
@@ -93,7 +97,7 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ auto&& transpose(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] __host__ __device__ decltype(auto) hermite(this auto&&) noexcept;
-        [[nodiscard]] __host__ __device__ auto values(this auto&&) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr static size_t getRow() noexcept { return 1; }
         [[nodiscard]] __host__ __device__ constexpr size_t getCol() const noexcept { return vec.getDerived().getLength(); }
@@ -121,8 +125,12 @@ namespace Physica {
     }
 
     template<Vector V> requires(std::remove_cvref_t<V>::isCompact())
-    __host__ __device__ auto device_obj<Transpose<V>>::values(this auto&& self) noexcept {
-        return std::forward<decltype(self)>(self).transpose().values();
+    __host__ __device__ decltype(auto) device_obj<Transpose<V>>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return std::forward<decltype(self)>(self).transpose().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V> requires(std::remove_cvref_t<V>::isCompact())

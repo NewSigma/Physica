@@ -33,7 +33,7 @@ namespace Physica {
         using Base::resize;
         constexpr void resize([[maybe_unused]] size_t length) { assert(length == getLength()); }
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept;
         [[nodiscard]] constexpr size_t getStride() const noexcept;
@@ -68,15 +68,20 @@ namespace Physica {
     }
 
     template<Vector V, size_t Length>
-    auto StridedVectorBlock<V, Length>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), V>(self.vec).values();
-        using V1 = decltype(v);
-        if constexpr (std::remove_cvref_t<V1>::isStrided())
-            return StridedVectorBlock<V1, Length>(std::forward<V1>(v), self.from, self.to);
-        else if constexpr (std::remove_cvref_t<V1>::isLValueVector())
-            return LVectorBlock<V1, Length>(std::forward<V1>(v), self.from, self.to);
+    decltype(auto) StridedVectorBlock<V, Length>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), V>(self.vec).values();
+            using V1 = decltype(v);
+            if constexpr (std::remove_cvref_t<V1>::isStrided())
+                return StridedVectorBlock<V1, Length>(std::forward<V1>(v), self.from, self.to);
+            else if constexpr (std::remove_cvref_t<V1>::isLValueVector())
+                return LVectorBlock<V1, Length>(std::forward<V1>(v), self.from, self.to);
+            else
+                return RVectorBlock<V1, Length>(std::forward<V1>(v), self.from, self.to);
+        }
         else
-            return RVectorBlock<V1, Length>(std::forward<V1>(v), self.from, self.to);
+            return std::forward<Self>(self);
     }
 
     template<Vector V, size_t Length>

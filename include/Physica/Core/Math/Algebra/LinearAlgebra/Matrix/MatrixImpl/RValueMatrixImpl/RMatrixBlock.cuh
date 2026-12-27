@@ -36,7 +36,7 @@ namespace Physica {
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t index, instanceof_x<ThreadBlock> auto block) const;
 
-        [[nodiscard]] __host__ __device__ auto values(this auto&&) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr size_t getLength() const noexcept;
     };
@@ -68,9 +68,14 @@ namespace Physica {
     }
 
     template<Matrix M, size_t Row, size_t Col> requires(Row == 1 || Col == 1)
-    __host__ __device__ auto device_obj<RMatrixBlock<M, Row, Col>>::values(this auto&& self) noexcept {
-        using M1 = decltype(propagate_rvalue_reference<decltype(self), M>(self.mat.getDerived()).values());
-        return RMatrixBlock<M1, Row, Col>(propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values(), self.fromRow, Row == 1 ? 1 : self.getLength(), self.fromCol, Col == 1 ? 1 : self.getLength());
+    __host__ __device__ decltype(auto) device_obj<RMatrixBlock<M, Row, Col>>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            using M1 = decltype(propagate_rvalue_reference<decltype(self), M>(self.mat.getDerived()).values());
+            return RMatrixBlock<M1, Row, Col>(propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values(), self.fromRow, Row == 1 ? 1 : self.getLength(), self.fromCol, Col == 1 ? 1 : self.getLength());
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, size_t Row, size_t Col> requires(Row == 1 || Col == 1)
@@ -129,7 +134,7 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ auto bottomRightCorner(this auto&&, size_t from) noexcept;
         [[nodiscard]] __host__ __device__ auto block(this auto&&, size_t fromRow, size_t rowCount, size_t fromCol, size_t colCount) noexcept;
 
-        [[nodiscard]] __host__ __device__ auto values(this auto&&) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr size_t getRow() const noexcept { return rowCount; }
         [[nodiscard]] __host__ __device__ constexpr size_t getCol() const noexcept { return colCount; }
@@ -244,9 +249,14 @@ namespace Physica {
     }
 
     template<Matrix M>
-    __host__ __device__ auto device_obj<RMatrixBlock<M, Dynamic, Dynamic>>::values(this auto&& self) noexcept {
-        using M1 = decltype(propagate_rvalue_reference<decltype(self), M>(self.mat.getDerived()).values());
-        return RMatrixBlock<M1, Dynamic, Dynamic>(propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values(), self.fromRow, self.rowCount, self.fromCol, self.colCount);
+    __host__ __device__ decltype(auto) device_obj<RMatrixBlock<M, Dynamic, Dynamic>>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            using M1 = decltype(propagate_rvalue_reference<decltype(self), M>(self.mat.getDerived()).values());
+            return RMatrixBlock<M1, Dynamic, Dynamic>(propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values(), self.fromRow, self.rowCount, self.fromCol, self.colCount);
+        }
+        else
+            return std::forward<Self>(self);
     }
 }
 

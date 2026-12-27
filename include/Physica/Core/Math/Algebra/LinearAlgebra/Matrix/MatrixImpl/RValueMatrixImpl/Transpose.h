@@ -48,7 +48,7 @@ namespace Physica {
         [[nodiscard]] decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) hermite(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) flatten(this auto&&) noexcept;
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getRow() const noexcept { return mat.getCol(); }
         [[nodiscard]] constexpr size_t getCol() const noexcept { return mat.getRow(); }
@@ -111,8 +111,12 @@ namespace Physica {
     }
 
     template<Matrix M>
-    auto Transpose<M>::values(this auto&& self) noexcept {
-        return std::forward<decltype(self)>(self).transpose().values().transpose();
+    decltype(auto) Transpose<M>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return std::forward<decltype(self)>(self).transpose().values().transpose();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M>
@@ -184,7 +188,7 @@ namespace Physica {
         [[nodiscard]] decltype(auto) conjugate(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) hermite(this auto&&) noexcept;
         [[nodiscard]] decltype(auto) flatten(this auto&&) noexcept;
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr static size_t getRow() noexcept { return 1; }
         [[nodiscard]] constexpr size_t getCol() const noexcept { return vec.getLength(); }
@@ -239,8 +243,12 @@ namespace Physica {
     }
 
     template<Vector V>
-    auto Transpose<V>::values(this auto&& self) noexcept {
-        return std::forward<decltype(self)>(self).transpose().values().transpose();
+    decltype(auto) Transpose<V>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return std::forward<decltype(self)>(self).transpose().values().transpose();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V>

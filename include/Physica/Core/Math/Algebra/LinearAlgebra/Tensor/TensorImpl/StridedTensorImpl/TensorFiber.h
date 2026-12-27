@@ -39,7 +39,7 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         void resize(size_t length);
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] auto grads(this auto&& self) noexcept;
         /* Getters */
@@ -81,10 +81,15 @@ namespace Physica {
     }
 
     template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isStrided())
-    auto TensorFiber<X, Dim>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), X>(self.tensor).values();
-        using X1 = decltype(v);
-        return TensorFiber<X1, Dim>(std::forward<X1>(v), self.index);
+    decltype(auto) TensorFiber<X, Dim>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), X>(self.tensor).values();
+            using X1 = decltype(v);
+            return TensorFiber<X1, Dim>(std::forward<X1>(v), self.index);
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Tensor X, int Dim> requires(std::remove_cvref_t<X>::isStrided())

@@ -50,7 +50,7 @@ namespace Physica {
         using Base::resize;
         void resize(size_t row, size_t col);
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] auto grads(this auto&& self) noexcept;
         /* Getters */
@@ -89,10 +89,15 @@ namespace Physica {
             : tensor(std::forward<X>(tensor_)), index(std::move(index_)) {}
 
     template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())
-    auto TensorSlice<X, DimR, DimC>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), X>(self.tensor).values();
-        using X1 = decltype(v);
-        return TensorSlice<X1, DimR, DimC>(std::forward<X1>(v), self.index);
+    decltype(auto) TensorSlice<X, DimR, DimC>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), X>(self.tensor).values();
+            using X1 = decltype(v);
+            return TensorSlice<X1, DimR, DimC>(std::forward<X1>(v), self.index);
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())

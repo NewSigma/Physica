@@ -39,7 +39,7 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t s) const;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
     };
 
     template<class U, class V>
@@ -97,12 +97,16 @@ namespace Physica {
     }
 
     template<class U, class V>
-    auto VectorExpr<ExprID::Div, U, V>::values(this auto&& self) noexcept {
+    decltype(auto) VectorExpr<ExprID::Div, U, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        if constexpr (Vector<U>)
-            return std::forward<Self>(self).getLHS().values() / std::forward<Self>(self).getRHS().value();
+        if constexpr (Base::isDiffable()) {
+            if constexpr (Vector<U>)
+                return std::forward<Self>(self).getLHS().values() / std::forward<Self>(self).getRHS().value();
+            else
+                return std::forward<Self>(self).getLHS().value() / std::forward<Self>(self).getRHS().values();
+        }
         else
-            return std::forward<Self>(self).getLHS().value() / std::forward<Self>(self).getRHS().values();
+            return std::forward<Self>(self);
     }
 
     template<Vector V1, Vector V2>
@@ -128,7 +132,7 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t s) const;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
     };
 
     template<Vector V1, Vector V2>
@@ -162,9 +166,12 @@ namespace Physica {
     }
 
     template<Vector V1, Vector V2>
-    auto VectorExpr<ExprID::Div, V1, V2>::values(this auto&& self) noexcept {
+    decltype(auto) VectorExpr<ExprID::Div, V1, V2>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return divide(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().value());
+        if constexpr (Base::isDiffable())
+            return divide(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().value());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V, Scalar U>

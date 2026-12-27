@@ -31,7 +31,7 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t index) const { return cosh(Base::getExpr().calc(index)); }
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
     };
 
     template<Vector V>
@@ -52,9 +52,12 @@ namespace Physica {
     }
 
     template<Vector V>
-    auto VectorExpr<ExprID::Cosh, V>::values(this auto&& self) noexcept {
+    decltype(auto) VectorExpr<ExprID::Cosh, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return cosh(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return cosh(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V>

@@ -153,7 +153,11 @@ namespace Physica {
 
     template<class V>
     decltype(auto) SquaredNormVector<V>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), V>(self.v).values().squaredNorms();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), V>(self.v).values().squaredNorms();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>

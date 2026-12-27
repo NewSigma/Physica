@@ -33,7 +33,7 @@ namespace Physica {
         [[nodiscard]] CoDiff<T> calc(size_t index) const { return ln1p(Base::getExpr().calc(index)); }
 
         void reverse(const Scalar auto& grad) const noexcept;
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
     };
 
     template<Vector V>
@@ -61,9 +61,12 @@ namespace Physica {
     }
 
     template<Vector V>
-    auto VectorExpr<ExprID::Ln1p, V>::values(this auto&& self) noexcept {
+    decltype(auto) VectorExpr<ExprID::Ln1p, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return ln1p(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return ln1p(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V>

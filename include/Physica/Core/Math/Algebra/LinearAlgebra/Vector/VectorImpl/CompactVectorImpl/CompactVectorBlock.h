@@ -45,7 +45,7 @@ namespace Physica {
         using Base::resize;
         constexpr void resize([[maybe_unused]] size_t length) { assert(length == getLength()); }
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] auto grads(this auto&&) noexcept;
         /* Getters */
@@ -126,10 +126,15 @@ namespace Physica {
     }
 
     template<Vector V, size_t Length>
-    auto CompactVectorBlock<V, Length>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), V>(self.vec).values();
-        using V1 = decltype(v);
-        return CompactVectorBlock<V1, Length>(std::forward<V1>(v), self.from, self.to);
+    decltype(auto) CompactVectorBlock<V, Length>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), V>(self.vec).values();
+            using V1 = decltype(v);
+            return CompactVectorBlock<V1, Length>(std::forward<V1>(v), self.from, self.to);
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V, size_t Length>

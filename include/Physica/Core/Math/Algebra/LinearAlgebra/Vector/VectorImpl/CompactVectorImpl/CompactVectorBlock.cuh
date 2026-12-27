@@ -41,7 +41,7 @@ namespace Physica {
         using Base::resize;
         __host__ __device__ void resize([[maybe_unused]] size_t length) { assert(length == getLength()); }
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] auto grads(this auto&&) noexcept;
         /* Getters */
@@ -92,10 +92,15 @@ namespace Physica {
     }
 
     template<Vector V, size_t Length>
-    auto device_obj<CompactVectorBlock<V, Length>>::values(this auto&& self) noexcept {
-        auto&& v = self.vec.getDerived().values();
-        using V1 = remove_device_obj<std::remove_reference_t<decltype(v)>>::type;
-        return device_obj<CompactVectorBlock<V1, Length>>(v, self.from, self.to);
+    decltype(auto) device_obj<CompactVectorBlock<V, Length>>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = self.vec.getDerived().values();
+            using V1 = remove_device_obj<std::remove_reference_t<decltype(v)>>::type;
+            return device_obj<CompactVectorBlock<V1, Length>>(v, self.from, self.to);
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V, size_t Length>

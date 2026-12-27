@@ -41,7 +41,11 @@ namespace Physica {
 
     template<class V>
     __host__ __device__ decltype(auto) device_obj<RealTensor<V>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().reals();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().reals();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>
@@ -75,7 +79,11 @@ namespace Physica {
 
     template<class V>
     __host__ __device__ decltype(auto) device_obj<ImagTensor<V>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().imags();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().imags();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>
@@ -124,7 +132,11 @@ namespace Physica {
 
     template<class V>
     __host__ __device__ decltype(auto) device_obj<SquaredNormTensor<V>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().squaredNorms();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().squaredNorms();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>
@@ -158,7 +170,11 @@ namespace Physica {
 
     template<class V>
     __host__ __device__ decltype(auto) device_obj<NormTensor<V>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().norms();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().norms();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>

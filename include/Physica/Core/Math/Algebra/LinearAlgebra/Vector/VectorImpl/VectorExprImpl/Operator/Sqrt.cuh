@@ -21,7 +21,7 @@ namespace Physica {
         /* Operations */
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t index, instanceof_x<ThreadBlock> auto block) const;
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
     };
 
     template<Vector V>
@@ -33,9 +33,12 @@ namespace Physica {
     }
 
     template<Vector V>
-    auto device_obj<VectorExpr<ExprID::Sqrt, V>>::values(this auto&& self) noexcept {
+    decltype(auto) device_obj<VectorExpr<ExprID::Sqrt, V>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return sqrt(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return sqrt(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V>

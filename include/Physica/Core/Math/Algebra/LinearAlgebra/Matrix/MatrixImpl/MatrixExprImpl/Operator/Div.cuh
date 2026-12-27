@@ -29,7 +29,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const auto& grad) const noexcept;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -80,12 +80,16 @@ namespace Physica {
     }
 
     template<class T, class U> requires(Scalar<T> || Scalar<U>)
-    auto device_obj<MatrixExpr<ExprID::Div, T, U>>::values(this auto&& self) noexcept {
+    decltype(auto) device_obj<MatrixExpr<ExprID::Div, T, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        if constexpr (Matrix<T>)
-            return divide_elem(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().value());
+        if constexpr (Base::isDiffable()) {
+            if constexpr (Matrix<T>)
+                return divide_elem(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().value());
+            else
+                return divide_elem(std::forward<Self>(self).getLHS().value(), std::forward<Self>(self).getRHS().values());
+        }
         else
-            return divide_elem(std::forward<Self>(self).getLHS().value(), std::forward<Self>(self).getRHS().values());
+            return std::forward<Self>(self);
     }
 
     template<class T, class U> requires(Vector<T> || Vector<U>)
@@ -106,7 +110,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const auto& grad) const noexcept;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -153,9 +157,12 @@ namespace Physica {
     }
 
     template<class T, class U> requires(Vector<T> || Vector<U>)
-    auto device_obj<MatrixExpr<ExprID::Div, T, U>>::values(this auto&& self) noexcept {
+    decltype(auto) device_obj<MatrixExpr<ExprID::Div, T, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return divide_elem(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
+        if constexpr (Base::isDiffable())
+            return divide_elem(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, Matrix U>
@@ -176,7 +183,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const auto& grad) const noexcept;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -207,9 +214,12 @@ namespace Physica {
     }
 
     template<Matrix M, Matrix U>
-    auto device_obj<MatrixExpr<ExprID::Div, M, U>>::values(this auto&& self) noexcept {
+    decltype(auto) device_obj<MatrixExpr<ExprID::Div, M, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return divide_elem(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
+        if constexpr (Base::isDiffable())
+            return divide_elem(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, Scalar U>

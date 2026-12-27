@@ -39,7 +39,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const auto& grad) const noexcept;
 
-        [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -104,9 +104,12 @@ namespace Physica {
     }
 
     template<Matrix M, Scalar U>
-    __host__ __device__ auto device_obj<MatrixExpr<ExprID::Mul, M, U>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<MatrixExpr<ExprID::Mul, M, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().value();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().value();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, Vector V>
@@ -128,7 +131,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const auto& grad) const noexcept;
 
-        [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -167,9 +170,12 @@ namespace Physica {
     }
 
     template<Matrix M, Vector V>
-    __host__ __device__ auto device_obj<MatrixExpr<ExprID::Mul, M, V>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<MatrixExpr<ExprID::Mul, M, V>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M1, Matrix M2>
@@ -190,7 +196,7 @@ namespace Physica {
         void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
-        [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -225,9 +231,12 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2>
-    __host__ __device__ auto device_obj<MatrixExpr<ExprID::Mul, M1, M2>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<MatrixExpr<ExprID::Mul, M1, M2>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return hadamard(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
+        if constexpr (Base::isDiffable())
+            return hadamard(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, Scalar U>

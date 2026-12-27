@@ -62,7 +62,7 @@ namespace Physica {
 
         [[nodiscard]] T trace() const noexcept;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] auto grads(this auto&&) noexcept;
         /* Getters */
@@ -209,9 +209,12 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2>
-    auto GEMM<M1, M2>::values(this auto&& self) noexcept {
+    decltype(auto) GEMM<M1, M2>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M1, Matrix M2>

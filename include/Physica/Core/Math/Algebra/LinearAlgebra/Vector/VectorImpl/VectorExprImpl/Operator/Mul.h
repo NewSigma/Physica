@@ -54,7 +54,7 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> sum() const { return getLHS().sum() * getRHS(); }
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -187,9 +187,12 @@ namespace Physica {
     }
 
     template<Vector V, Scalar U>
-    auto VectorExpr<ExprID::Mul, V, U>::values(this auto&& self) noexcept {
+    decltype(auto) VectorExpr<ExprID::Mul, V, U>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().value();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().value();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V, Scalar U>
@@ -279,7 +282,7 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> sum(this auto&&) noexcept;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -385,9 +388,12 @@ namespace Physica {
     }
 
     template<Vector V1, Vector V2>
-    auto VectorExpr<ExprID::Mul, V1, V2>::values(this auto&& self) noexcept {
+    decltype(auto) VectorExpr<ExprID::Mul, V1, V2>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return hadamard(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
+        if constexpr (Base::isDiffable())
+            return hadamard(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V1, Vector V2>

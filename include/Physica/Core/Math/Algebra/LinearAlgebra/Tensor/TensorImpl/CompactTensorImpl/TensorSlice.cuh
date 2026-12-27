@@ -38,7 +38,7 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         __host__ __device__ void resize(size_t row, size_t col);
-        [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] __host__ __device__ auto grads(this auto&& self) noexcept;
         /* Getters */
@@ -79,10 +79,15 @@ namespace Physica {
     }
 
     template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())
-    __host__ __device__ auto device_obj<TensorSlice<X, DimR, DimC>>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values();
-        using V = remove_device_obj_t<decltype(v)>;
-        return device_obj<TensorSlice<V, DimR, DimC>>(std::forward<decltype(v)>(v), self.index);
+    __host__ __device__ decltype(auto) device_obj<TensorSlice<X, DimR, DimC>>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values();
+            using V = remove_device_obj_t<decltype(v)>;
+            return device_obj<TensorSlice<V, DimR, DimC>>(std::forward<decltype(v)>(v), self.index);
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Tensor X, int DimR, int DimC> requires(std::remove_cvref_t<X>::isCompact())

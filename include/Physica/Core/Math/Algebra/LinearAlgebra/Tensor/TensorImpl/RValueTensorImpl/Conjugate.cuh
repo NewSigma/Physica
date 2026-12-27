@@ -47,7 +47,11 @@ namespace Physica {
 
     template<Tensor X>
     __host__ __device__ decltype(auto) device_obj<Conjugate<X>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().conjugate();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().conjugate();
+        else
+            return std::forward<Self>(self);
     }
 }
 

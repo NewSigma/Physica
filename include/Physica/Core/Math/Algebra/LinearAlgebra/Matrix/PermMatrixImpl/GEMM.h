@@ -44,7 +44,7 @@ namespace Physica {
 
         void reverse(const Matrix auto& grad) const noexcept;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] auto&& getLHS(this auto&&) noexcept;
         [[nodiscard]] auto&& getRHS(this auto&&) noexcept;
@@ -106,9 +106,12 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M1, PermMatrix> || instanceof_tx<M2, PermMatrix>)
-    auto GEMM<M1, M2>::values(this auto&& self) noexcept {
+    decltype(auto) GEMM<M1, M2>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M1, PermMatrix> || instanceof_tx<M2, PermMatrix>)

@@ -61,7 +61,7 @@ namespace Physica {
         template<ExecutePolicy P>
         [[nodiscard]] ParamPair calcParam(Tr traceMu) const;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept { return v.getLength(); }
         [[nodiscard]] auto&& getLHS(this auto&&) noexcept;
@@ -185,9 +185,12 @@ namespace Physica {
     }
 
     template<Matrix M, Vector V>
-    auto MatExpVecProd<M, V>::values(this auto&& self) noexcept {
+    decltype(auto) MatExpVecProd<M, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, Vector V>

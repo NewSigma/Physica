@@ -37,7 +37,7 @@ namespace Physica {
         using Base::resize;
         __host__ __device__ void resize(IndexType size);
         [[nodiscard]] __device__ T calc(const IndexType& index) const;
-        [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] __host__ __device__ auto grads(this auto&& self) noexcept;
         /* Getters */
@@ -73,8 +73,12 @@ namespace Physica {
     }
 
     template<Tensor X> requires(std::remove_cvref_t<X>::isCompact())
-    __host__ __device__ auto device_obj<TensorBlock<X>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().block(self.from, self.shape);
+    __host__ __device__ decltype(auto) device_obj<TensorBlock<X>>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values().block(self.from, self.shape);
+        else
+            return std::forward<Self>(self);
     }
 
     template<Tensor X> requires(std::remove_cvref_t<X>::isCompact())

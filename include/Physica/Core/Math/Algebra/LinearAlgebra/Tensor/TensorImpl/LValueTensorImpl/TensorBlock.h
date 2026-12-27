@@ -32,7 +32,7 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         void resize(IndexType size);
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] auto grads(this auto&&) noexcept;
         /* Getters */
@@ -71,8 +71,12 @@ namespace Physica {
     }
 
     template<Tensor X> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isCompact())
-    auto TensorBlock<X>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), X>(self.tensor).values().block(self.from, self.shape);
+    decltype(auto) TensorBlock<X>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), X>(self.tensor).values().block(self.from, self.shape);
+        else
+            return std::forward<Self>(self);
     }
 
     template<Tensor X> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isCompact())

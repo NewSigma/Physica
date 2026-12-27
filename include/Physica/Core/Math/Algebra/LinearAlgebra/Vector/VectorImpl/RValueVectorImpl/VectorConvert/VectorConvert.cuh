@@ -39,7 +39,11 @@ namespace Physica {
 
     template<class V>
     __host__ __device__ decltype(auto) device_obj<ImagVector<V>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.v.getDerived()).values().imags();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.v.getDerived()).values().imags();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>
@@ -74,7 +78,11 @@ namespace Physica {
 
     template<class V>
     __host__ __device__ decltype(auto) device_obj<SquaredNormVector<V>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.v.getDerived()).values().squaredNorms();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.v.getDerived()).values().squaredNorms();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>
@@ -107,7 +115,11 @@ namespace Physica {
 
     template<class V>
     __host__ __device__ decltype(auto) device_obj<NormVector<V>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.v.getDerived()).values().norms();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.v.getDerived()).values().norms();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>

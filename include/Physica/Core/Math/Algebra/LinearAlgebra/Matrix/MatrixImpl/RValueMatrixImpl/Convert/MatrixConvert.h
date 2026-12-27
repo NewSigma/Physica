@@ -43,7 +43,11 @@ namespace Physica {
 
     template<class M>
     decltype(auto) RealMatrix<M>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), M>(self.mat).values().reals();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), M>(self.mat).values().reals();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class M>
@@ -80,7 +84,11 @@ namespace Physica {
 
     template<class M>
     decltype(auto) ImagMatrix<M>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), M>(self.mat).values().imags();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), M>(self.mat).values().imags();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class M>
@@ -132,7 +140,11 @@ namespace Physica {
 
     template<class M>
     decltype(auto) SquaredNormMatrix<M>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), M>(self.mat).values().squaredNorms();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), M>(self.mat).values().squaredNorms();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class M>
@@ -169,7 +181,11 @@ namespace Physica {
 
     template<class M>
     decltype(auto) NormMatrix<M>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), M>(self.mat).values().norms();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), M>(self.mat).values().norms();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class M>

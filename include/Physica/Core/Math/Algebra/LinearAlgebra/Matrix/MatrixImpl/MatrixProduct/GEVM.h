@@ -52,7 +52,7 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> sum() const;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getRow() const noexcept { return vec.getLength(); }
         [[nodiscard]] constexpr size_t getCol() const noexcept { return mat.getCol(); }
@@ -153,9 +153,12 @@ namespace Physica {
     }
 
     template<Vector V, Matrix M>
-    auto GEVM<V, M>::values(this auto&& self) noexcept {
+    decltype(auto) GEVM<V, M>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V, Matrix M>

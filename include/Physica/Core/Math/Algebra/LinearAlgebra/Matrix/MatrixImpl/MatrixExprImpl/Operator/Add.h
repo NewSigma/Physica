@@ -33,7 +33,7 @@ namespace Physica {
         void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -77,9 +77,12 @@ namespace Physica {
     }
 
     template<Matrix M, Scalar U>
-    auto MatrixExpr<ExprID::Add, M, U>::values(this auto&& self) noexcept {
+    decltype(auto) MatrixExpr<ExprID::Add, M, U>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().value();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().value();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, Vector V>
@@ -104,7 +107,7 @@ namespace Physica {
         void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -146,9 +149,12 @@ namespace Physica {
     }
 
     template<Matrix M, Vector V>
-    auto MatrixExpr<ExprID::Add, M, V>::values(this auto&& self) noexcept {
+    decltype(auto) MatrixExpr<ExprID::Add, M, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M1, Matrix M2>
@@ -176,7 +182,7 @@ namespace Physica {
         void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -232,9 +238,12 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2>
-    auto MatrixExpr<ExprID::Add, M1, M2>::values(this auto&& self) noexcept {
+    decltype(auto) MatrixExpr<ExprID::Add, M1, M2>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M1, Matrix M2>

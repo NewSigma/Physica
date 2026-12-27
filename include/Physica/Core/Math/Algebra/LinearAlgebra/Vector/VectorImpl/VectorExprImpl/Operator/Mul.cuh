@@ -42,7 +42,7 @@ namespace Physica {
 
         [[nodiscard]] __host__ __device__ T sum() const { return getLHS().sum() * getRHS(); }
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -156,9 +156,12 @@ namespace Physica {
     }
 
     template<Vector V, Scalar U>
-    auto device_obj<VectorExpr<ExprID::Mul, V, U>>::values(this auto&& self) noexcept {
+    decltype(auto) device_obj<VectorExpr<ExprID::Mul, V, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().value();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().value();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V, Scalar U>

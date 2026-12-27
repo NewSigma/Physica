@@ -48,7 +48,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const Vector auto& grad) const noexcept;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         [[nodiscard]] auto grads(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept { return mat.getRow(); }
@@ -198,9 +198,12 @@ namespace Physica {
     }
 
     template<Matrix M, Vector V>
-    auto GEMV<M, V>::values(this auto&& self) noexcept {
+    decltype(auto) GEMV<M, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, Vector V>

@@ -34,7 +34,7 @@ namespace Physica {
 
         [[nodiscard]] T trace() const noexcept;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getRow() const noexcept { return lhs.getRow(); }
         [[nodiscard]] constexpr size_t getCol() const noexcept { return rhs.getCol(); }
@@ -67,9 +67,12 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M2, DiagMatrix>)
-    auto GEMM<M1, M2>::values(this auto&& self) noexcept {
+    decltype(auto) GEMM<M1, M2>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M2, DiagMatrix>)
@@ -117,7 +120,7 @@ namespace Physica {
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getRow() const noexcept { return lhs.getRow(); }
         [[nodiscard]] constexpr size_t getCol() const noexcept { return rhs.getCol(); }
@@ -145,9 +148,12 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M1, DiagMatrix>)
-    auto GEMM<M1, M2>::values(this auto&& self) noexcept {
+    decltype(auto) GEMM<M1, M2>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M1, Matrix M2> requires(instanceof_tx<M1, DiagMatrix>)

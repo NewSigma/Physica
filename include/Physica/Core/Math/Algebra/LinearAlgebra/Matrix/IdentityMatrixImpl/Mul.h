@@ -35,7 +35,7 @@ namespace Physica {
 
         [[nodiscard]] T calc(size_t row, size_t col) const;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -73,8 +73,11 @@ namespace Physica {
     }
 
     template<Matrix M, Scalar U> requires(instanceof_tx<M, IdentityMatrix>)
-    auto MatrixExpr<ExprID::Mul, M, U>::values(this auto&& self) noexcept {
+    decltype(auto) MatrixExpr<ExprID::Mul, M, U>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 }

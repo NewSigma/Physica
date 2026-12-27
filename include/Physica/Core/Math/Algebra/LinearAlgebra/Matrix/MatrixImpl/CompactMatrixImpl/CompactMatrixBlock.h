@@ -41,7 +41,7 @@ namespace Physica {
         [[nodiscard]] auto&& row(this auto&&, size_t r) noexcept requires(Row == 1);
         [[nodiscard]] auto&& col(this auto&&, size_t c) noexcept requires(Col == 1);
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] auto grads(this auto&&) noexcept;
         /* Getters */
@@ -97,10 +97,15 @@ namespace Physica {
     }
 
     template<Matrix M, size_t Row, size_t Col>
-    auto CompactMatrixBlock<M, Row, Col>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), M>(self.mat).values();
-        using M1 = decltype(v);
-        return CompactMatrixBlock<M1, Row, Col>(std::forward<M1>(v), self.fromRow, Row == 1 ? 1 : self.getLength(), self.fromCol, Col == 1 ? 1 : self.getLength());
+    decltype(auto) CompactMatrixBlock<M, Row, Col>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), M>(self.mat).values();
+            using M1 = decltype(v);
+            return CompactMatrixBlock<M1, Row, Col>(std::forward<M1>(v), self.fromRow, Row == 1 ? 1 : self.getLength(), self.fromCol, Col == 1 ? 1 : self.getLength());
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, size_t Row, size_t Col>

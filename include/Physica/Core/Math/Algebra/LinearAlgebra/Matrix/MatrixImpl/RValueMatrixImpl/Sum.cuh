@@ -34,7 +34,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const Vector auto& grad) const noexcept;
 
-        [[nodiscard]] __host__ __device__ auto values(this auto&&) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr size_t getLength() const noexcept;
         [[nodiscard]] __host__ __device__ const device_obj<M>& getExpr() const noexcept { return mat.getDerived(); }
@@ -58,9 +58,14 @@ namespace Physica {
     }
 
     template<class M, bool ReduceCol>
-    __host__ __device__ auto device_obj<MatrixSum<M, ReduceCol>>::values(this auto&& self) noexcept {
-        using Value = decltype(self.getExpr().values())::host_obj;
-        return device_obj<MatrixSum<Value, ReduceCol>>(self.getExpr().values());
+    __host__ __device__ decltype(auto) device_obj<MatrixSum<M, ReduceCol>>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            using Value = decltype(self.getExpr().values())::host_obj;
+            return device_obj<MatrixSum<Value, ReduceCol>>(self.getExpr().values());
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<class M, bool ReduceCol>

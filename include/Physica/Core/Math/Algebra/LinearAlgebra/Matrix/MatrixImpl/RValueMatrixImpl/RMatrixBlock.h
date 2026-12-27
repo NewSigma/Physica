@@ -38,7 +38,7 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t index) const;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept;
         /* Static members */
@@ -72,10 +72,15 @@ namespace Physica {
     }
 
     template<Matrix M, size_t Row, size_t Col> requires(Row == 1 || Col == 1)
-    auto RMatrixBlock<M, Row, Col>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), M>(self.mat).values();
-        using M1 = decltype(v);
-        return RMatrixBlock<M1, Row, Col>(std::forward<M1>(v), self.fromRow, Row == 1 ? 1 : self.getLength(), self.fromCol, Col == 1 ? 1 : self.getLength());
+    decltype(auto) RMatrixBlock<M, Row, Col>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), M>(self.mat).values();
+            using M1 = decltype(v);
+            return RMatrixBlock<M1, Row, Col>(std::forward<M1>(v), self.fromRow, Row == 1 ? 1 : self.getLength(), self.fromCol, Col == 1 ? 1 : self.getLength());
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, size_t Row, size_t Col> requires(Row == 1 || Col == 1)
@@ -138,7 +143,7 @@ namespace Physica {
         [[nodiscard]] auto bottomRightCorner(this auto&&, size_t from) noexcept;
         [[nodiscard]] auto block(this auto&&, size_t fromRow, size_t rowCount, size_t fromCol, size_t colCount) noexcept;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getRow() const noexcept { return rowCount; }
         [[nodiscard]] constexpr size_t getCol() const noexcept { return colCount; }
@@ -285,10 +290,15 @@ namespace Physica {
     }
 
     template<Matrix M>
-    auto RMatrixBlock<M, Dynamic, Dynamic>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), M>(self.mat).values();
-        using M1 = decltype(v);
-        return RMatrixBlock<M1, Dynamic, Dynamic>(std::forward<M1>(v), self.fromRow, self.rowCount, self.fromCol, self.colCount);
+    decltype(auto) RMatrixBlock<M, Dynamic, Dynamic>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), M>(self.mat).values();
+            using M1 = decltype(v);
+            return RMatrixBlock<M1, Dynamic, Dynamic>(std::forward<M1>(v), self.fromRow, self.rowCount, self.fromCol, self.colCount);
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M>

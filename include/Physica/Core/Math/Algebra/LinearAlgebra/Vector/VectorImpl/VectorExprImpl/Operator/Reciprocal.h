@@ -36,7 +36,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const Vector auto& grad) const noexcept;
         void reverse(const Vector auto& y, const Vector auto& grad) const noexcept;
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
     };
 
     template<Vector V>
@@ -78,9 +78,12 @@ namespace Physica {
     }
 
     template<Vector V>
-    auto VectorExpr<ExprID::Reciprocal, V>::values(this auto&& self) noexcept {
+    decltype(auto) VectorExpr<ExprID::Reciprocal, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return reciprocal(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return reciprocal(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V>

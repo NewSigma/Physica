@@ -31,7 +31,7 @@ namespace Physica {
         void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         using Base::getExpr;
     };
@@ -55,8 +55,12 @@ namespace Physica {
     }
 
     template<Matrix M>
-    auto MatrixExpr<ExprID::ExpM1, M>::values(this auto&& self) noexcept {
-        return expm1_elem(std::forward<decltype(self)>(self).getExpr().values());
+    decltype(auto) MatrixExpr<ExprID::ExpM1, M>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return expm1_elem(std::forward<decltype(self)>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M>

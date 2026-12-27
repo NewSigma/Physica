@@ -29,13 +29,16 @@ namespace Physica {
             return unit(Base::getExpr().calc(row, col));
         }
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
     };
 
     template<Matrix M>
-    auto MatrixExpr<ExprID::Unit, M>::values(this auto&& self) noexcept {
+    decltype(auto) MatrixExpr<ExprID::Unit, M>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return unit_elem(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return unit_elem(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M>

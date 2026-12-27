@@ -29,7 +29,7 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         void resize([[maybe_unused]] size_t length) { assert(length == getLength()); }
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] auto grads(this auto&& self) noexcept;
         /* Getters */
@@ -40,8 +40,12 @@ namespace Physica {
     };
 
     template<Tensor T> requires(std::remove_cvref_t<T>::isCompact())
-    auto Flatten<T>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), T>(self.tensor).values().flatten();
+    decltype(auto) Flatten<T>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), T>(self.tensor).values().flatten();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Tensor T> requires(std::remove_cvref_t<T>::isCompact())

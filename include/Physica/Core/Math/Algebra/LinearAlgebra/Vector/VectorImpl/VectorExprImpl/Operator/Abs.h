@@ -43,7 +43,7 @@ namespace Physica {
         [[nodiscard]] T max() const;
         [[nodiscard]] T min() const;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
     };
 
     template<Vector V>
@@ -122,9 +122,12 @@ namespace Physica {
     }
 
     template<Vector V>
-    auto VectorExpr<ExprID::Abs, V>::values(this auto&& self) noexcept {
+    decltype(auto) VectorExpr<ExprID::Abs, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return abs(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return abs(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V>

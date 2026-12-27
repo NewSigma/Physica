@@ -39,7 +39,11 @@ namespace Physica {
 
     template<class V>
     decltype(auto) RealVector<V>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), V>(self.v).values().reals();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), V>(self.v).values().reals();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>

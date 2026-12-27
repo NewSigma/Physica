@@ -37,7 +37,7 @@ namespace Physica {
 
         using Base::reverse;
         void reverse(const Vector auto& y, const Vector auto& grad) const noexcept;
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Static members */
         __host__ __device__ consteval static bool isFastPacket() noexcept { return false; }
     };
@@ -68,9 +68,12 @@ namespace Physica {
     }
 
     template<Vector V>
-    auto VectorExpr<ExprID::Softmax, V>::values(this auto&& self) noexcept {
+    decltype(auto) VectorExpr<ExprID::Softmax, V>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return softmax(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return softmax(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V>

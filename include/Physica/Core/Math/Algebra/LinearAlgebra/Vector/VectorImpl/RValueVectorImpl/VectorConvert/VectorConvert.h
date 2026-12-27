@@ -38,7 +38,11 @@ namespace Physica {
 
     template<class V>
     decltype(auto) ImagVector<V>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), V>(self.v).values().imags();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), V>(self.v).values().imags();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>
@@ -70,7 +74,11 @@ namespace Physica {
 
     template<class V>
     decltype(auto) NormVector<V>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), V>(self.v).values().norms();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), V>(self.v).values().norms();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class V>

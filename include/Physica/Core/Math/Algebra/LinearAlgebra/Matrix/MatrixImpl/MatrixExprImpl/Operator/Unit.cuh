@@ -23,7 +23,7 @@ namespace Physica {
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
 
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
     };
 
     template<Matrix M>
@@ -35,9 +35,12 @@ namespace Physica {
     }
 
     template<Matrix M>
-    auto device_obj<MatrixExpr<ExprID::Unit, M>>::values(this auto&& self) noexcept {
+    decltype(auto) device_obj<MatrixExpr<ExprID::Unit, M>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return unit_elem(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return unit_elem(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M>

@@ -35,7 +35,7 @@ namespace Physica {
         /* Operations */
         using Base::resize;
         void resize(size_t length);
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept;
         [[nodiscard]] auto data_ptr(this auto&&, size_t index) noexcept;
@@ -66,15 +66,20 @@ namespace Physica {
     }
 
     template<Matrix M, size_t Row, size_t Col> requires(Row == 1 || Col == 1)
-    auto LMatrixBlock<M, Row, Col>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), M>(self.mat).values();
-        using M1 = decltype(v);
-        const size_t rowCount1 = Row == 1 ? 1 : self.getLength();
-        const size_t colCount1 = Col == 1 ? 1 : self.getLength();
-        if constexpr (v.isLValueMatrix())
-            return LMatrixBlock<M1, Row, Col>(std::forward<M1>(v), self.fromRow, rowCount1, self.fromCol, colCount1);
+    decltype(auto) LMatrixBlock<M, Row, Col>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), M>(self.mat).values();
+            using M1 = decltype(v);
+            const size_t rowCount1 = Row == 1 ? 1 : self.getLength();
+            const size_t colCount1 = Col == 1 ? 1 : self.getLength();
+            if constexpr (v.isLValueMatrix())
+                return LMatrixBlock<M1, Row, Col>(std::forward<M1>(v), self.fromRow, rowCount1, self.fromCol, colCount1);
+            else
+                return RMatrixBlock<M1, Row, Col>(std::forward<M1>(v), self.fromRow, rowCount1, self.fromCol, colCount1);
+        }
         else
-            return RMatrixBlock<M1, Row, Col>(std::forward<M1>(v), self.fromRow, rowCount1, self.fromCol, colCount1);
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, size_t Row, size_t Col> requires(Row == 1 || Col == 1)
@@ -144,7 +149,7 @@ namespace Physica {
         [[nodiscard]] auto bottomRightCorner(this auto&&, size_t fromRow, size_t fromCol) noexcept;
         [[nodiscard]] auto bottomRightCorner(this auto&&, size_t from) noexcept;
         [[nodiscard]] auto block(this auto&&, size_t fromRow, size_t rowCount, size_t fromCol, size_t colCount) noexcept;
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getRow() const noexcept { return rowCount; }
         [[nodiscard]] constexpr size_t getCol() const noexcept { return colCount; }
@@ -292,13 +297,18 @@ namespace Physica {
     }
 
     template<Matrix M>
-    auto LMatrixBlock<M, Dynamic, Dynamic>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), M>(self.mat).values();
-        using M1 = decltype(v);
-        if constexpr (v.isLValueMatrix())
-            return LMatrixBlock<M1, Dynamic, Dynamic>(std::forward<M1>(v), self.fromRow, self.rowCount, self.fromCol, self.colCount);
+    decltype(auto) LMatrixBlock<M, Dynamic, Dynamic>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), M>(self.mat).values();
+            using M1 = decltype(v);
+            if constexpr (v.isLValueMatrix())
+                return LMatrixBlock<M1, Dynamic, Dynamic>(std::forward<M1>(v), self.fromRow, self.rowCount, self.fromCol, self.colCount);
+            else
+                return RMatrixBlock<M1, Dynamic, Dynamic>(std::forward<M1>(v), self.fromRow, self.rowCount, self.fromCol, self.colCount);
+        }
         else
-            return RMatrixBlock<M1, Dynamic, Dynamic>(std::forward<M1>(v), self.fromRow, self.rowCount, self.fromCol, self.colCount);
+            return std::forward<Self>(self);
     }
 
     template<Matrix M>

@@ -41,7 +41,7 @@ namespace Physica {
         template<size_t Length_ = Dynamic>
         [[nodiscard]] auto segment(this auto&&, size_t from, size_t to) noexcept;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept;
         /* Static members */
@@ -83,10 +83,15 @@ namespace Physica {
     }
 
     template<Vector V, size_t Length>
-    auto RVectorBlock<V, Length>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), V>(self.vec).values();
-        using V1 = decltype(v);
-        return RVectorBlock<V1, Length>(std::forward<V1>(v), self.from, self.to);
+    decltype(auto) RVectorBlock<V, Length>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), V>(self.vec).values();
+            using V1 = decltype(v);
+            return RVectorBlock<V1, Length>(std::forward<V1>(v), self.from, self.to);
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V, size_t Length>

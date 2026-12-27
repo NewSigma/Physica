@@ -37,7 +37,7 @@ namespace Physica {
 
         [[nodiscard]] auto lnAbsDet() const;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ auto&& getExpr(this auto&& self) noexcept;
         [[nodiscard]] __host__ __device__ constexpr size_t getRow() const noexcept;
@@ -76,9 +76,14 @@ namespace Physica {
     }
 
     template<Matrix M, bool Upper, bool Unit>
-    auto device_obj<MatrixTrig<M, Upper, Unit>>::values(this auto&& self) noexcept {
-        using Value = decltype(std::forward<decltype(self)>(self).getExpr().values())::host_obj;
-        return device_obj<MatrixTrig<Value, Upper, Unit>>(std::forward<decltype(self)>(self).getExpr().values());
+    decltype(auto) device_obj<MatrixTrig<M, Upper, Unit>>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            using Value = decltype(std::forward<decltype(self)>(self).getExpr().values())::host_obj;
+            return device_obj<MatrixTrig<Value, Upper, Unit>>(std::forward<decltype(self)>(self).getExpr().values());
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, bool Upper, bool Unit>

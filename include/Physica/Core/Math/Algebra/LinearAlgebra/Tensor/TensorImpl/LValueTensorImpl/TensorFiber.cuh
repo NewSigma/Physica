@@ -38,7 +38,7 @@ namespace Physica {
         using Base::resize;
         __host__ __device__ void resize([[maybe_unused]] size_t length);
 
-        [[nodiscard]] __host__ __device__ auto values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
         template<int GradOrder = 1>
         [[nodiscard]] __host__ __device__ auto grads(this auto&& self) noexcept;
         /* Getters */
@@ -72,10 +72,15 @@ namespace Physica {
     }
 
     template<class X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())
-    __host__ __device__ auto device_obj<TensorFiber<X, Dim>>::values(this auto&& self) noexcept {
-        auto&& v = propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values();
-        using V = remove_device_obj_t<decltype(v)>;
-        return device_obj<TensorFiber<V, Dim>>(std::forward<decltype(v)>(v), self.index);
+    __host__ __device__ decltype(auto) device_obj<TensorFiber<X, Dim>>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            auto&& v = propagate_rvalue_reference<decltype(self), Ref>(self.tensor.getDerived()).values();
+            using V = remove_device_obj_t<decltype(v)>;
+            return device_obj<TensorFiber<V, Dim>>(std::forward<decltype(v)>(v), self.index);
+        }
+        else
+            return std::forward<Self>(self);
     }
 
     template<class X, int Dim> requires(std::remove_cvref_t<X>::isLValueTensor() && !std::remove_cvref_t<X>::isStrided())

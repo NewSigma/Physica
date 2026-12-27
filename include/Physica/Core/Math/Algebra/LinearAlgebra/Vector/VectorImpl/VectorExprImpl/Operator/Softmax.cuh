@@ -31,7 +31,7 @@ namespace Physica {
         [[nodiscard]] __device__ T calc(size_t i, T lnsumexp) const;
         [[nodiscard]] __device__ Tv calc_value(size_t i, Tv lnsumexp) const;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
     };
 
     template<Vector V>
@@ -67,9 +67,12 @@ namespace Physica {
     }
 
     template<Vector V>
-    auto device_obj<VectorExpr<ExprID::Softmax, V>>::values(this auto&& self) noexcept {
+    decltype(auto) device_obj<VectorExpr<ExprID::Softmax, V>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return softmax(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return softmax(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V>

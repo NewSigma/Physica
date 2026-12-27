@@ -33,7 +33,7 @@ namespace Physica {
 
         void reverse(const Vector auto& grad) const noexcept;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] constexpr size_t getLength() const noexcept;
         /* Static members */
@@ -66,11 +66,16 @@ namespace Physica {
     }
 
     template<class M, bool ReduceCol>
-    auto MatrixSum<M, ReduceCol>::values(this auto&& self) noexcept {
-        if constexpr (ReduceCol)
-            return propagate_rvalue_reference<decltype(self), M>(self.mat).values().sum_cols();
+    decltype(auto) MatrixSum<M, ReduceCol>::values(this auto&& self) noexcept {
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable()) {
+            if constexpr (ReduceCol)
+                return propagate_rvalue_reference<decltype(self), M>(self.mat).values().sum_cols();
+            else
+                return propagate_rvalue_reference<decltype(self), M>(self.mat).values().sum_rows();
+        }
         else
-            return propagate_rvalue_reference<decltype(self), M>(self.mat).values().sum_rows();
+            return std::forward<Self>(self);
     }
 
     template<class M, bool ReduceCol>

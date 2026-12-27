@@ -42,7 +42,7 @@ namespace Physica {
 
         void reverse(const Vector auto& grad) const noexcept;
 
-        [[nodiscard]] __host__ __device__ auto values(this auto&&) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         [[nodiscard]] __host__ __device__ constexpr size_t getLength() const noexcept { return getLHS().getRow(); }
         [[nodiscard]] __host__ __device__ auto&& getLHS(this auto&&) noexcept;
@@ -153,9 +153,12 @@ namespace Physica {
     }
 
     template<Matrix M, Vector V>
-    __host__ __device__ auto device_obj<GEMV<M, V>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<GEMV<M, V>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().values();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M, Vector V>

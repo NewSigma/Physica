@@ -37,7 +37,7 @@ namespace Physica {
 
         [[nodiscard]] CoDiff<T> sum() const;
 
-        [[nodiscard]] auto values(this auto&&) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         using Base::getExpr;
     };
@@ -87,9 +87,12 @@ namespace Physica {
     }
 
     template<Matrix M>
-    auto MatrixExpr<ExprID::Ln1p, M>::values(this auto&& self) noexcept {
+    decltype(auto) MatrixExpr<ExprID::Ln1p, M>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return ln1p_elem(std::forward<Self>(self).getExpr().values());
+        if constexpr (Base::isDiffable())
+            return ln1p_elem(std::forward<Self>(self).getExpr().values());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M>

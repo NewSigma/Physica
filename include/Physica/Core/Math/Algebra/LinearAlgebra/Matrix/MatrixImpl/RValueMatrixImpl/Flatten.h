@@ -69,7 +69,11 @@ namespace Physica {
 
     template<Matrix M>
     decltype(auto) Flatten<M>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), M>(self.mat).values().flatten();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), M>(self.mat).values().flatten();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Matrix M>

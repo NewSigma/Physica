@@ -41,7 +41,11 @@ namespace Physica {
 
     template<class M>
     __host__ __device__ decltype(auto) device_obj<RealMatrix<M>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values().reals();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values().reals();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class M>
@@ -76,7 +80,11 @@ namespace Physica {
 
     template<class M>
     __host__ __device__ decltype(auto) device_obj<ImagMatrix<M>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values().imags();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values().imags();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class M>
@@ -113,7 +121,11 @@ namespace Physica {
 
     template<class M>
     __host__ __device__ decltype(auto) device_obj<SquaredNormMatrix<M>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values().squaredNorms();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values().squaredNorms();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class M>
@@ -148,7 +160,11 @@ namespace Physica {
 
     template<class M>
     __host__ __device__ decltype(auto) device_obj<NormMatrix<M>>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values().norms();
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), Ref>(self.mat.getDerived()).values().norms();
+        else
+            return std::forward<Self>(self);
     }
 
     template<class M>

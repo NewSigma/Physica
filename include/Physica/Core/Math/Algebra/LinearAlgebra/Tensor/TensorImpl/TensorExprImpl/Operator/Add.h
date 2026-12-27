@@ -65,7 +65,7 @@ namespace Physica {
         [[nodiscard]] T calc(const typename Base::IndexType& indices) const;
         void reverse(const Tensor auto& grad) const noexcept;
         using Base::reverse;
-        [[nodiscard]] auto values(this auto&& self) noexcept;
+        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -86,9 +86,12 @@ namespace Physica {
     }
 
     template<Tensor X, Scalar U>
-    auto TensorExpr<ExprID::Add, X, U>::values(this auto&& self) noexcept {
+    decltype(auto) TensorExpr<ExprID::Add, X, U>::values(this auto&& self) noexcept {
         using Self = decltype(self);
-        return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().value();
+        if constexpr (Base::isDiffable())
+            return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().value();
+        else
+            return std::forward<Self>(self);
     }
 
     template<Tensor X, Tensor Y>

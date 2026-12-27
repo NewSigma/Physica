@@ -64,7 +64,11 @@ namespace Physica {
 
     template<Vector V, int MatrixMajor, size_t Row, size_t Col>
     decltype(auto) ReshapedVector<V, MatrixMajor, Row, Col>::values(this auto&& self) noexcept {
-        return propagate_rvalue_reference<decltype(self), V>(self.v).values().template reshape<MatrixMajor, Row, Col>(self.getRow(), self.getCol());
+        using Self = decltype(self);
+        if constexpr (Base::isDiffable())
+            return propagate_rvalue_reference<decltype(self), V>(self.v).values().template reshape<MatrixMajor, Row, Col>(self.getRow(), self.getCol());
+        else
+            return std::forward<Self>(self);
     }
 
     template<Vector V, int MatrixMajor, size_t Row, size_t Col>
