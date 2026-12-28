@@ -92,20 +92,11 @@ namespace Physica {
         DiffCoro() = default;
         DiffCoro(const This&) = delete;
         DiffCoro(This&& other) noexcept : handle(std::exchange(other.handle, nullptr)) {}
-        [[gnu::nodebug]] ~DiffCoro() {
-            if (handle) {
-                assert(!handle.done() && "[Error]: Unexpected resume, this is a bug");
-                handle.resume();
-                handle = nullptr;
-            }
-        }
+        [[gnu::nodebug]] inline ~DiffCoro();
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        inline This& operator=(This obj) noexcept;
         /* Operations */
-        void swap(This& __restrict obj) noexcept {
-            assert(this != &obj && "[Error]: Self swap is likely a bug");
-            std::swap(handle, obj.handle);
-        }
+        inline void swap(This& __restrict obj) noexcept;
     private:
         DiffCoro(Promise& p) noexcept : handle(std::coroutine_handle<Promise>::from_promise(p)) {}
     };

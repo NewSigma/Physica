@@ -26,7 +26,7 @@ namespace Physica {
      * Allow a normal function become a trivial coroutine without cost
      */
     template<class T>
-    class PHYSICA_EMPTY_BASES CRCoro : public CRTP<CRCoro<T>>, public BuiltinNewDelete<CRCoro<T>> {
+    class PHYSICA_EBO CRCoro : public CRTP<CRCoro<T>>, public BuiltinNewDelete<CRCoro<T>> {
         static_assert(std::is_object<T>::value, "[Error]: Must save the return by value");
         using This = CRCoro;
         using Base = CRTP<This>;
@@ -71,7 +71,7 @@ namespace Physica {
     };
 
     template<>
-    class PHYSICA_EMPTY_BASES CRCoro<void> : public BuiltinNewDelete<CRCoro<void>> {
+    class PHYSICA_EBO CRCoro<void> : public BuiltinNewDelete<CRCoro<void>> {
         using This = CRCoro;
     public:
         using promise_type = CRCoro<void>;

@@ -90,7 +90,7 @@ namespace Physica {
      * FIXME: Simply remove it in the future
      *
      * Reference:
-     * [1] GH101614; https://bgithub.xyz/llvm/llvm-project/issues/101614
+     * [1] GH101614; https://github.com/llvm/llvm-project/issues/101614
      */
     template<typename Tp, typename Up>
     [[nodiscard, gnu::nodebug]] constexpr decltype(auto) forward_like(Up&& x) noexcept {

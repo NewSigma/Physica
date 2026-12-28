@@ -32,6 +32,6 @@ namespace Physica {
         UnsignedLongLong,
         Float,
         Double,
-        LongDouble
+        LongDouble,
     };
 }

@@ -145,17 +145,9 @@ namespace Physica {
             SymmEigenSolver<dfloat> solver(getNumSite());
             auto _ = solver.compute(solverInput);
 
-            auto vertices = Array<DiffMatrix>::generate([&](size_t i) -> DiffMatrix {
-                return calcVertex(solver, auxField, int(i) + 1);
-            }, maxBoson - 1);
-
-            auto lindhards = Array<DiffMatrix>::generate([&](size_t i) -> DiffMatrix {
-                return calcLindhard(solver, int(i) + 1);
-            }, maxBoson - 1);
-
             CoDiff<dfloat> correction{};
-            for (const auto& [vertex, lindhard] : zip(vertices, lindhards))
-                correction -= hadamard(vertex, lindhard).sum();
+            for (int i = 1; i < maxBoson; ++i)
+                correction -= hadamard(calcVertex(solver, auxField, i), calcLindhard(solver, i)).sum();
             auto& result = co_yield correction;
             correction.reverse(result.grad());
         }

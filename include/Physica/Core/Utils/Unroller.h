@@ -16,7 +16,7 @@ namespace Physica {
      */
     template<Packet Pack, int NumUnroll>
     class [[nodiscard]] Unroller {
-        using This = Unroller<Pack, NumUnroll>;
+        using This = Unroller;
         static_assert(NumUnroll > 0 && (NumUnroll & (NumUnroll - 1)) == 0, "[Error]: Must be power of 2");
 
         Array<Pack, NumUnroll> packs{};
@@ -33,7 +33,7 @@ namespace Physica {
         [[nodiscard]] size_t loop_recursive(std::invocable<Pack, size_t> auto body, size_t length) noexcept;
         [[nodiscard]] Pack sum() noexcept;
         /* Static members */
-        static Unroller zeros();
+        static This zeros();
     private:
         [[nodiscard]] static size_t loop_recursive(std::span<Pack, NumUnroll> packs, std::invocable<Pack, size_t> auto body, size_t length, size_t consumed) noexcept;
 
@@ -61,7 +61,7 @@ namespace Physica {
     }
 
     template<Packet Pack, int NumUnroll>
-    Unroller<Pack, NumUnroll> Unroller<Pack, NumUnroll>::zeros() {
+    auto Unroller<Pack, NumUnroll>::zeros() -> This {
         return This([](size_t) noexcept { return Pack::zeros(); });
     }
 

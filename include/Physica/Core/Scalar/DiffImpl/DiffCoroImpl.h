@@ -143,4 +143,22 @@ namespace Physica {
             *pObj = T(std::forward<Arg>(arg).values());
         return *this;
     }
+
+    DiffCoro<void>::~DiffCoro() {
+        if (handle) {
+            assert(!handle.done() && "[Error]: Unexpected resume, this is a bug");
+            handle.resume();
+            handle = nullptr;
+        }
+    }
+
+    auto DiffCoro<void>::operator=(This obj) noexcept -> This& {
+        swap(obj);
+        return *this;
+    }
+
+    void DiffCoro<void>::swap(This& __restrict obj) noexcept {
+        assert(this != &obj && "[Error]: Self swap is likely a bug");
+        std::swap(handle, obj.handle);
+    }
 }
