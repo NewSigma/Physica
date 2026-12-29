@@ -12,7 +12,6 @@
 #include "StaticAction.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DiagMatrix.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DiffDenseMatrix.h"
-#include "HubbardParams.h"
 
 namespace Physica {
     /**
@@ -32,7 +31,8 @@ namespace Physica {
         int numFreq = 0;
         int maxBoson = 0;
     public:
-        MatsubaraTail(const HubbardParams<Tr>& params, int numFreq_, int maxBoson_);
+        MatsubaraTail() = default;
+        MatsubaraTail(StaticAction<Tr> action_, int numFreq_, int maxBoson_);
         MatsubaraTail(const This&) = default;
         MatsubaraTail(This&&) noexcept = default;
         ~MatsubaraTail() = default;
@@ -54,8 +54,8 @@ namespace Physica {
     };
 
     template<Scalar T>
-    MatsubaraTail<T>::MatsubaraTail(const HubbardParams<Tr>& params, int numFreq_, int maxBoson_)
-            : action(params)
+    MatsubaraTail<T>::MatsubaraTail(StaticAction<Tr> action_, int numFreq_, int maxBoson_)
+            : action(std::move(action_))
             , numFreq(numFreq_)
             , maxBoson(maxBoson_) {}
 

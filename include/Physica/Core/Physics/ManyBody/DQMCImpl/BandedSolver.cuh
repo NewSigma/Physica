@@ -8,6 +8,7 @@
 
 #include "BandedSolver.h"
 #include "SolverCache.cuh"
+#include "MatsubaraTail.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/MatrixDecomp/DenseLU.cuh"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DenseMatrix.cuh"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Tensor/DenseTensor.cuh"
@@ -28,6 +29,10 @@ namespace Physica {
         using dfloat = Diff<T, DiffMode::Reverse, 1>;
         using Band = DenseTensor<dfloat, 5>;
     private:
+        MatsubaraTail<Tr> tail;
+        Array<device_obj<MatrixND<Tr>>, NumSpin> tailGreens;
+        Array<device_obj<MatrixND<T>>, NumSpin> tailForces;
+
         device_obj<SolverCache<T>> cache;
         int numUpper = 0;
         device_obj<Band> band;
@@ -52,8 +57,8 @@ namespace Physica {
         This& operator=(This obj) noexcept;
         /* Operations */
         [[nodiscard]] std::pair<Tr, T> compute(const device_obj<ActionMatrix<T>>& action);
-        [[nodiscard]] const T* calcFreqSector(int spin);
-        [[nodiscard]] const T* calcForceSector(int spin, int freq);
+        [[nodiscard]] const auto& calcFreqSector(int spin);
+        [[nodiscard]] auto calcForceSector(int spin);
         [[nodiscard]] Tr calcBerrySector(const device_obj<ActionMatrix<T>>& action, int spin);
 
         void swap(This& __restrict obj) noexcept;
@@ -71,7 +76,14 @@ namespace Physica {
 
     template<Scalar T>
     device_obj<BandedSolver<T>>::device_obj(const device_obj<ActionMatrix<T>>& action)
-            : cache(action)
+            : tail(StaticAction<Tr>(action.getHoppingMatrix().toHost(),
+                                    action.getBeta(),
+                                    HubbardParams<Tr>::calcBetaMu(action.getBeta(), action.getRepelU(), action.getChemMu())),
+                   action.getNumFreq(),
+                   action.getMaxBoson())
+            , tailGreens(NumSpin, action.getNumSite())
+            , tailForces(NumSpin, action.getMaxBoson(), action.getNumSite())
+            , cache(action)
             , numUpper(cache.maxBoson - 1)
             , band(Index5D{NumSpin, size_t(action.getNumFreq() * 2), size_t(2 * cache.maxBoson - 1), size_t(cache.numSite), size_t(cache.numSite)})
             , mult(Index5D{NumSpin, size_t(action.getNumFreq() * 2), size_t(std::max(numUpper, 1)), size_t(cache.numSite), size_t(cache.numSite)})
@@ -130,19 +142,29 @@ namespace Physica {
         CUDAExecutor::wait();
         cache.invalidate();
         reversed.zeros();
-        return reduceDet();
+
+        const MatrixND<T> auxH = action.getAuxField().toHost();
+        for (int spin : {0, 1}) {
+            tail.calcGreen(auxH, spin).toDevice(tailGreens[spin]);
+            tail.calcForce(auxH, spin).toDevice(tailForces[spin]);
+        }
+        auto [lnAbsDet, sign] = reduceDet();
+        for (int spin : {0, 1})
+            lnAbsDet += tail.calcLnDet(auxH, spin);
+        return {lnAbsDet, sign};
     }
 
     template<Scalar T>
-    auto device_obj<BandedSolver<T>>::calcFreqSector(int spin) -> const T* {
+    const auto& device_obj<BandedSolver<T>>::calcFreqSector(int spin) {
         if (!cache.isFreqValid(spin)) {
             reverse(spin);
 
             const int nf2 = getNumFreq2();
             const int n = cache.numSite;
-            auto sector = cache.getFreqSectors().slice(spin, var(), var());
+            auto& sector = cache.getFreqSectors()[spin];
             CUDAExecutor::launch([grads_ = asStruct(band.grads()),
                                   sector_ = asStruct(sector),
+                                  tailGreen_ = tailGreens[spin].data_handle(),
                                   nf2, n, numUpper = numUpper, spin] __device__() mutable {
                 auto& grads = grads_.getDerived();
                 auto& target = sector_.getDerived();
@@ -152,30 +174,30 @@ namespace Physica {
                     T sum = 0;
                     for (int freq = 0; freq < nf2; ++freq)
                         sum += grads[spin, freq, numUpper, row, col];
-                    target[row, col] = sum;
+                    target[row, col] = sum + T(tailGreen_[size_t(col) * size_t(n) + size_t(row)]);
                 }
-            },
-                                 KernelConfig(1, 256));
+            }, KernelConfig(1, 256));
             cache.markFreqValid(spin);
         }
-        return cache.getFreqSectors().slice(spin, var(), var()).data_handle();
+        return cache.getFreqSectors()[spin];
     }
 
     template<Scalar T>
-    auto device_obj<BandedSolver<T>>::calcForceSector(int spin, int freq) -> const T* {
-        assert(0 <= freq && freq < cache.maxBoson && "[Error]: Invalid frequency");
+    auto device_obj<BandedSolver<T>>::calcForceSector(int spin) {
         if (!cache.isForceValid(spin)) {
             reverse(spin);
 
             const int nf2 = getNumFreq2();
             const int n = cache.numSite;
             const int b = cache.maxBoson;
-            auto sector = cache.getForceSectors().slice(spin, var(), var());
+            auto sector = cache.getForceSectors().slice(size_t(spin), var(), var());
             CUDAExecutor::launch([grads_ = asStruct(band.grads()),
                                   sector_ = asStruct(sector),
-                                  nf2, n, b, numUpper = numUpper, spin] __device__() mutable {
+                                  tailForce_ = asStruct(tailForces[spin]),
+                                  nf2, n, b, factor = spin == 0 ? Tr(1) : Tr(-1), numUpper = numUpper, spin] __device__() mutable {
                 auto& grads = grads_.getDerived();
                 auto& force = sector_.getDerived();
+                auto& tailForce = tailForce_.getDerived();
                 const int forceTasks = b * n;
                 for (int task = int(threadIdx.x); task < forceTasks; task += int(blockDim.x)) {
                     const int delta = task / n;
@@ -191,12 +213,12 @@ namespace Physica {
                                 sum += grads[spin, row, -delta + numUpper, site, site].conjugate();
                         }
                     }
-                    force[delta, site] = sum;
+                    force[delta, site] = sum + tailForce[delta, site] * factor;
                 }
             }, KernelConfig(1, 256));
             cache.markForceValid(spin);
         }
-        return cache.getForceSectors().fiber(spin, freq, var()).data_handle();
+        return cache.getForceSectors().slice(size_t(spin), var(), var());
     }
 
     template<Scalar T>
@@ -227,6 +249,9 @@ namespace Physica {
     template<Scalar T>
     void device_obj<BandedSolver<T>>::swap(This& __restrict obj) noexcept {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
+        tail.swap(obj.tail);
+        tailGreens.swap(obj.tailGreens);
+        tailForces.swap(obj.tailForces);
         cache.swap(obj.cache);
         std::swap(numUpper, obj.numUpper);
         band.swap(obj.band);

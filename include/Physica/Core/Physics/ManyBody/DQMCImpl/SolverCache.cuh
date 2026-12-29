@@ -8,6 +8,7 @@
 
 #include "SolverCache.h"
 #include "ActionMatrix.cuh"
+#include "Physica/Core/Math/Algebra/LinearAlgebra/Matrix/DenseMatrix.cuh"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/Tensor/DenseTensor.cuh"
 #include "Physica/Core/Utils/Container/Array.cuh"
 
@@ -21,7 +22,7 @@ namespace Physica {
         int maxBoson = 1;
         int numSite = 0;
     private:
-        device_obj<Tensor3D<T>> freq;
+        Array<device_obj<DenseMatrix<T>>, NumSpin> freq;
         device_obj<Tensor3D<T>> force;
         Array<bool, NumSpin> freqValid = Array<bool, NumSpin>::zeros(NumSpin);
         Array<bool, NumSpin> forceValid = Array<bool, NumSpin>::zeros(NumSpin);
@@ -51,7 +52,7 @@ namespace Physica {
     device_obj<SolverCache<T>>::device_obj(const device_obj<ActionMatrix<T>>& action_)
             : maxBoson(action_.getMaxBoson())
             , numSite(action_.getNumSite())
-            , freq(Index3D{NumSpin, size_t(numSite), size_t(numSite)})
+            , freq(NumSpin, size_t(numSite), size_t(numSite))
             , force(Index3D{NumSpin, size_t(maxBoson), size_t(numSite)}) {}
 
     template<Scalar T>

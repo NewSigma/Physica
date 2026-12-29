@@ -18,6 +18,7 @@
 #include "Physica/Core/Parallel/Algorithm/Thread.h"
 #include "SolverCache.h"
 #include "ActionMatrix.h"
+#include "MatsubaraTail.h"
 
 namespace Physica {
     template<Scalar T>
@@ -29,6 +30,10 @@ namespace Physica {
 
         constexpr static size_t NumSpin = 2;
     private:
+        MatsubaraTail<Tr> tail;
+        Array<MatrixND<Tr>, NumSpin> tailGreens;
+        Array<MatrixND<T>, NumSpin> tailForces;
+
         SolverCache<T> cache;
         size_t numUpper = 0;
         MatrixND<T> hopping;
@@ -49,8 +54,8 @@ namespace Physica {
         /* Operations */
         template<ExecutePolicy P = Sequential>
         [[nodiscard]] std::pair<Tr, T> compute(const ActionMatrix<T>& action);
-        [[nodiscard]] const MatrixND<T>& calcFreqSector(int spin);
-        [[nodiscard]] auto calcForceSector(int spin, int freq);
+        [[nodiscard]] const auto& calcFreqSector(int spin);
+        [[nodiscard]] auto calcForceSector(int spin);
         [[nodiscard]] Tr calcBerrySector(const ActionMatrix<T>& action, int spin);
 
         void swap(This& __restrict obj) noexcept;
@@ -67,7 +72,10 @@ namespace Physica {
 
     template<Scalar T>
     BandedSolver<T>::BandedSolver(const ActionMatrix<T>& action)
-            : cache(action)
+            : tail(StaticAction<Tr>(action.getParams()), action.getNumFreq(), action.getMaxBoson())
+            , tailGreens(NumSpin, action.getNumSite())
+            , tailForces(NumSpin, action.getMaxBoson(), action.getNumSite())
+            , cache(action)
             , numUpper(cache.maxBoson - 1)
             , hopping(action.getHoppingMatrix() * action.getBeta())
             , lus(NumSpin, action.getNumFreq() * 2, cache.numSite)
@@ -133,11 +141,19 @@ namespace Physica {
         }, NumSpin).wait();
         cache.invalidate();
         reversed.zeros();
-        return {lnAbsDets.sum(), signs.prod()};
+
+        Tr lnAbsDet = lnAbsDets.sum();
+        const auto& auxField = action.getAuxField();
+        for (int spin : {0, 1}) {
+            lnAbsDet += tail.calcLnDet(auxField, spin);
+            tailGreens[spin] = tail.calcGreen(auxField, spin);
+            tailForces[spin] = tail.calcForce(auxField, spin);
+        }
+        return {lnAbsDet, signs.prod()};
     }
 
     template<Scalar T>
-    auto BandedSolver<T>::calcFreqSector(int spin) -> const MatrixND<T>& {
+    const auto& BandedSolver<T>::calcFreqSector(int spin) {
         if (!cache.isFreqValid(spin)) {
             reverse(spin);
 
@@ -146,14 +162,14 @@ namespace Physica {
             target.zeros();
             for (size_t freq = 0; freq < numFreq2; ++freq)
                 target += band.slice(spin, freq, numUpper, var(), var()).grads().transpose();
+            target.reals() += tailGreens[spin];
             cache.markFreqValid(spin);
         }
         return cache.getFreqSectors()[spin];
     }
 
     template<Scalar T>
-    auto BandedSolver<T>::calcForceSector(int spin, int freq) {
-        assert(0 <= freq && freq < cache.maxBoson && "[Error]: Invalid frequency");
+    auto BandedSolver<T>::calcForceSector(int spin) {
         auto& sectors = cache.getForceSectors();
         if (!cache.isForceValid(spin)) {
             reverse(spin);
@@ -174,9 +190,13 @@ namespace Physica {
                         target += band.slice(spin, row, numUpper - delta, var(), var()).grads().diag().conjugate();
                 }
             }
+
+            const Tr factor = spin == 0 ? 1 : -1;
+            for (size_t delta = 0; delta < maxBoson; ++delta)
+                sectors.fiber(spin, delta, var()) += tailForces[spin].row(delta) * factor;
             cache.markForceValid(spin);
         }
-        return sectors.fiber(spin, freq, var());
+        return sectors.slice(size_t(spin), var(), var());
     }
 
     template<Scalar T>
@@ -200,6 +220,9 @@ namespace Physica {
     template<Scalar T>
     void BandedSolver<T>::swap(This& __restrict obj) noexcept {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
+        tail.swap(obj.tail);
+        tailGreens.swap(obj.tailGreens);
+        tailForces.swap(obj.tailForces);
         cache.swap(obj.cache);
         std::swap(numUpper, obj.numUpper);
         hopping.swap(obj.hopping);

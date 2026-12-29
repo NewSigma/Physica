@@ -27,6 +27,7 @@ namespace Physica {
     public:
         StaticAction() = default;
         explicit StaticAction(const HubbardParams<Tr>& params);
+        StaticAction(const MatrixND<Tr>& hoppingMatrix, Tr beta, Tr betaMu);
         StaticAction(const This&) = default;
         StaticAction(This&&) noexcept = default;
         ~StaticAction() = default;
@@ -50,10 +51,14 @@ namespace Physica {
 
     template<Scalar T>
     StaticAction<T>::StaticAction(const HubbardParams<Tr>& params)
-            : solver(params.getNumSite(), false)
-            , hopping(params.getHoppingMatrix() * params.getBeta())
+            : StaticAction(params.getHoppingMatrix(), params.getBeta(), params.calcBetaMu()) {}
+
+    template<Scalar T>
+    StaticAction<T>::StaticAction(const MatrixND<Tr>& hoppingMatrix, Tr beta, Tr betaMu_)
+            : solver(hoppingMatrix.getRow(), false)
+            , hopping(hoppingMatrix * beta)
             , action(hopping)
-            , betaMu(params.calcBetaMu()) {
+            , betaMu(betaMu_) {
         assert(hopping.diag().isZero() && "[Error]: Self-hopping is rejected");
     }
 

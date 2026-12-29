@@ -10,7 +10,6 @@
 #include "DQMCImpl/ActionMatrix.h"
 #include "DQMCImpl/BandedSolver.h"
 #include "DQMCImpl/FullSolver.h"
-#include "DQMCImpl/MatsubaraTail.h"
 #include "DQMCImpl/ImagKinetic.h"
 #include <variant>
 
@@ -28,7 +27,6 @@ namespace Physica {
         constexpr static int DefaultNumWarmup = HamiltonMC<Tr>::DefaultNumWarmup;
     private:
         ActionMatrix<T> action;
-        MatsubaraTail<Tr> corrector;
         Solver solver;
         HamiltonMC<Tr> hmc;
         VectorND<Tr> luPos;
@@ -100,7 +98,6 @@ namespace Physica {
     template<Scalar T>
     FreqDQMC<T>::FreqDQMC(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson)
             : action(makeAction(std::move(params_), freqDensity, maxBoson))
-            , corrector(action.getParams(), action.getNumFreq(), action.getMaxBoson())
             , solver(selectSolver(action))
             , hmc(makeDefaultMass(getAuxField()))
             , greens(2, getNumSite()) {}
@@ -200,19 +197,16 @@ namespace Physica {
         getAuxField().read(pos);
         updateLU<P>(pos);
 
-        const int numSite = getNumSite();
         auto spinFs = Array<MatrixND<T>, 2>::generate([this](size_t) {
             const auto& aux = getAuxField();
             return MatrixND<T>::zeros(aux.getRow(), aux.getCol());
         });
 
-        auto task = parallel_for<P>([this, &spinFs, numSite](size_t spin) {
+        auto task = parallel_for<P>([this, &spinFs](size_t spin) {
             const Trv factor = spin == 0 ? 1 : -1;
             auto& spinF = spinFs[spin];
             std::visit([&](auto& s) {
-                for (int site = 0; site < numSite; ++site)
-                    for (int freq = 0; freq < getMaxBoson(); ++freq)
-                        spinF[freq, site] = s.calcForceSector(int(spin), freq)[site] * factor;
+                spinF = s.calcForceSector(int(spin)) * factor;
             }, solver);
         }, 2);
 
@@ -227,7 +221,7 @@ namespace Physica {
         task.wait();
 
         for (int spin = 0; spin < 2; ++spin)
-            force += spinFs[spin] + corrector.calcForce(getAuxField(), spin);
+            force += spinFs[spin];
         result.read(force);
     }
 
@@ -262,9 +256,7 @@ namespace Physica {
     void FreqDQMC<T>::updateLU(const Vector auto& pos) {
         if (pos != luPos) {
             const auto [lnAbsDet, sgnDet] = std::visit([this](auto& s) { return s.template compute<P>(action); }, solver);
-            lnWeight = Trv(lnAbsDet)
-                     + corrector.calcLnDet(getAuxField(), 0)
-                     + corrector.calcLnDet(getAuxField(), 1);
+            lnWeight = Trv(lnAbsDet);
             sign = Trv(sgnDet.real());
             luPos = pos;
         }
@@ -273,12 +265,9 @@ namespace Physica {
     template<Scalar T>
     template<ExecutePolicy P>
     auto FreqDQMC<T>::calcGreen() {
-        for (int spin = 0; spin < 2; ++spin)
-            greens[spin] = corrector.calcGreen(getAuxField(), spin);
-
         return parallel_for<P>([this](size_t spin) {
             std::visit([this, spin](auto& s) {
-                greens[spin] += s.calcFreqSector(int(spin)).reals();
+                greens[spin] = s.calcFreqSector(int(spin)).reals();
             }, solver);
         }, 2);
     }

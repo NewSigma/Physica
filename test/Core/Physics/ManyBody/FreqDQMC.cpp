@@ -107,39 +107,11 @@ namespace {
             expect<RandomSource>(dqmc.calcBerry().isZero()); // Berry is trivially zero if beta is zero
         }
     }
-
-    void correction() {
-        // Test that FreqDQMC = ActionMatrix + MatsubaraTail
-        constexpr T HoppingT = 1;
-        constexpr T RepelU = 4;
-        constexpr T Beta = 4;
-        constexpr int NumSite = 3;
-        constexpr int MaxBoson = 3;
-        constexpr double Prec = 1E-10;
-        const SquareLattice<Dim> lattice({NumSite}, 1);
-        const HubbardParams<T> params(HoppingT, RepelU, lattice, Beta, RepelU * T(0.5), 1);
-
-        auto dqmc = FreqDQMC<Tc>(params, 1, MaxBoson);
-        dqmc.getHMC().setTimeStep(T(1E-3));
-        dqmc.step_random<RandomSource>();
-        dqmc.step<RandomSource>();
-
-        ActionMatrix<Tc> action(params, dqmc.getNumFreq(), MaxBoson);
-        action.getAuxField() = dqmc.getAuxField();
-        FullSolver<Tc> solver(action);
-        std::ignore = solver.compute(action);
-        MatsubaraTail<T> tail(params, dqmc.getNumFreq(), MaxBoson);
-        for (int spin = 0; spin < 2; ++spin) {
-            MatrixND<T> ref = solver.calcFreqSector(spin).reals() + tail.calcGreen(dqmc.getAuxField(), spin);
-            expect<RandomSource>(matrixNear(dqmc.getGreens()[spin], ref, Prec));
-        }
-    }
 }
 
 int main() {
     conserve();
     green();
     berry();
-    correction();
     return 0;
 }

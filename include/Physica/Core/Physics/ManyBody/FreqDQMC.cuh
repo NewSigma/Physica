@@ -27,7 +27,6 @@ namespace Physica {
     private:
         HubbardParams<Tr> params;
         device_obj<ActionMatrix<T>> action;
-        MatsubaraTail<Tr> corrector;
         Solver solver;
         device_obj<MatrixND<T>> forceBuffer;
         HamiltonMC<Tr> hmc;
@@ -35,7 +34,6 @@ namespace Physica {
 
         Array<device_obj<MatrixND<Tr>>, 2> greensD;
         Array<MatrixND<Tr>, 2> greensH;
-        MatrixND<T> auxH;
         Trv lnWeight = Trv::nan();
         Trv sign = 1;
     public:
@@ -98,12 +96,10 @@ namespace Physica {
     device_obj<FreqDQMC<T>>::device_obj(HubbardParams<Tr> params_, Trv freqDensity, int maxBoson)
             : params(std::move(params_))
             , action(params, host_obj::calcFreqCutoff(params.getBeta(), freqDensity), maxBoson)
-            , corrector(params, this->action.getNumFreq(), this->action.getMaxBoson())
             , solver(selectSolver(action))
             , hmc(host_obj::makeDefaultMass(getAuxField()))
             , greensD(2, params.getNumSite())
-            , greensH(2, params.getNumSite())
-            , auxH(maxBoson, params.getNumSite()) {
+            , greensH(2, params.getNumSite()) {
         forceBuffer.resize(getAuxField());
     }
 
@@ -211,7 +207,9 @@ namespace Physica {
         const int numSite = getNumSite();
         const int numThread = std::min<int>(numSite, CUDADevAttr::DefaultThreadsPerBlock);
         for (int spin : {0, 1}) {
-            const T* sector = std::visit([spin](auto& s) -> const T* { return s.calcForceSector(spin, 0); }, solver);
+            auto sector = std::visit([spin](auto& s) {
+                return s.calcForceSector(spin);
+            }, solver);
             CUDAExecutor::launch<CUDADevAttr::DefaultThreadsPerBlock>([spinF_ = asStruct(forceBuffer),
                                                                        sector_ = sector,
                                                                        factor = Trv(spin == 0 ? 1 : -1),
@@ -219,7 +217,7 @@ namespace Physica {
                 auto& spinF = spinF_.getDerived();
                 const int delta = int(blockIdx.x);
                 for (int site = int(threadIdx.x); site < numSite; site += int(blockDim.x))
-                    spinF[delta, site] += sector_[size_t(delta) * size_t(numSite) + site] * factor;
+                    spinF[delta, site] += sector_[delta, site] * factor;
             }, KernelConfig(uint32_t(getMaxBoson()), numThread));
         }
 
@@ -233,10 +231,6 @@ namespace Physica {
             force.row(0) *= Trv(0.5);
         }
         force += forceBuffer.toHost();
-
-        auxH.read(pos);
-        for (int spin = 0; spin < 2; ++spin)
-            force += corrector.calcForce(auxH, spin);
         result.read(force);
     }
 
@@ -271,8 +265,7 @@ namespace Physica {
     void device_obj<FreqDQMC<T>>::updateLU(const Vector auto& pos) {
         if (pos != luPos) {
             const auto [lnAbsDet, sgnDet] = std::visit([this](auto& s) { return s.compute(action); }, solver);
-            auxH.read(pos);
-            lnWeight = Trv(lnAbsDet) + corrector.calcLnDet(auxH, 0) + corrector.calcLnDet(auxH, 1);
+            lnWeight = Trv(lnAbsDet);
             sign = Trv(sgnDet.real());
             luPos = pos;
         }
@@ -285,27 +278,23 @@ namespace Physica {
         const uint32_t numBlockX = (numSite + numThread - 1) / numThread;
         const uint32_t numBlockY = numSite;
         for (int spin : {0, 1}) {
-            const T* sector = std::visit([spin](auto& s) -> const T* { return s.calcFreqSector(spin); }, solver);
-            auto kernel = [sector_ = sector,
-                           green_ = asStruct(greensD[spin]),
-                           numSite] __device__() mutable {
+            const auto& sector = std::visit([spin](auto& s) -> const auto& {
+                return s.calcFreqSector(spin);
+            }, solver);
+            auto kernel = [sector_ = asStruct(sector),
+                           green_ = asStruct(greensD[spin])] __device__() mutable {
+                const auto& sector = sector_.getDerived();
                 auto& green = green_.getDerived();
                 const unsigned int row = blockIdx.x * blockDim.x + threadIdx.x;
                 const unsigned int col = blockIdx.y;
                 if (row >= unsigned(green.getRow()))
                     return;
-                Tr elem = sector_[size_t(col) * size_t(numSite) + row].real();
-
-                green[row, col] = elem;
+                green[row, col] = sector[col, row].real();
             };
             CUDAExecutor::launch<CUDADevAttr::WarpSize>(kernel, KernelConfig({numBlockX, numBlockY}, numThread));
             greensD[spin].toHostAsync(greensH[spin]);
         }
         CUDAExecutor::wait();
-
-        auxH.read(luPos);
-        for (int spin : {0, 1})
-            greensH[spin] += corrector.calcGreen(auxH, spin);
     }
 
     template<Scalar T>

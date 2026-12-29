@@ -15,6 +15,7 @@
 #include "Physica/Core/Parallel/Algorithm/Thread.h"
 #include "SolverCache.h"
 #include "ActionMatrix.h"
+#include "MatsubaraTail.h"
 
 namespace Physica {
     template<Scalar T>
@@ -24,6 +25,10 @@ namespace Physica {
         using Tr = T::RealType;
         constexpr static size_t NumSpin = 2;
     private:
+        MatsubaraTail<Tr> tail;
+        Array<MatrixND<Tr>, NumSpin> tailGreens;
+        Array<MatrixND<T>, NumSpin> tailForces;
+
         SolverCache<T> cache;
         Array<DenseLU<T, true>, NumSpin> lus; // Pivoting is required for fp32 det/sign stability
     public:
@@ -38,7 +43,7 @@ namespace Physica {
         template<ExecutePolicy P = Sequential>
         [[nodiscard]] std::pair<Tr, T> compute(const ActionMatrix<T>& action_);
         [[nodiscard]] const DenseMatrix<T>& calcFreqSector(int spin);
-        [[nodiscard]] auto calcForceSector(int spin, int freq);
+        [[nodiscard]] auto calcForceSector(int spin);
         [[nodiscard]] Tr calcBerrySector(const ActionMatrix<T>& action_, int spin);
 
         void swap(This& __restrict obj) noexcept;
@@ -48,7 +53,10 @@ namespace Physica {
 
     template<Scalar T>
     FullSolver<T>::FullSolver(const ActionMatrix<T>& action_)
-            : cache(action_)
+            : tail(StaticAction<Tr>(action_.getParams()), action_.getNumFreq(), action_.getMaxBoson())
+            , tailGreens(NumSpin, action_.getNumSite())
+            , tailForces(NumSpin, action_.getMaxBoson(), action_.getNumSite())
+            , cache(action_)
             , lus(NumSpin, action_.getOrder()) {}
 
     template<Scalar T>
@@ -70,10 +78,17 @@ namespace Physica {
             lus[spin].compute();
             lnAbsDets[spin] = lus[spin].lnAbsDet();
             signs[spin] = lus[spin].sgndet();
-        }, NumSpin)
-            .wait();
+        }, NumSpin).wait();
         cache.invalidate();
-        return {lnAbsDets.sum(), signs.prod()};
+
+        Tr lnAbsDet = lnAbsDets.sum();
+        const auto& auxField = action_.getAuxField();
+        for (int spin : {0, 1}) {
+            tailGreens[spin] = tail.calcGreen(auxField, spin);
+            tailForces[spin] = tail.calcForce(auxField, spin);
+            lnAbsDet += tail.calcLnDet(auxField, spin);
+        }
+        return {lnAbsDet, signs.prod()};
     }
 
     template<Scalar T>
@@ -87,14 +102,14 @@ namespace Physica {
             for (int site1 = 0; site1 < numSite; ++site1)
                 for (int site2 = 0; site2 < numSite; ++site2)
                     target[site1, site2] += inv.block(site1 * numFreq2, numFreq2, site2 * numFreq2, numFreq2).diag().sum();
+            target.reals() += tailGreens[spin];
             cache.markFreqValid(spin);
         }
         return cache.getFreqSectors()[spin];
     }
 
     template<Scalar T>
-    auto FullSolver<T>::calcForceSector(int spin, int freq) {
-        assert(0 <= freq && freq < cache.maxBoson && "[Error]: Invalid frequency");
+    auto FullSolver<T>::calcForceSector(int spin) {
         auto& sectors = cache.getForceSectors();
         if (!cache.isForceValid(spin)) {
             const MatrixND<T> inv = lus[spin].inv();
@@ -112,9 +127,13 @@ namespace Physica {
                         target[site] = block.diag(delta).sum() + block.diag(-delta).conjugate().sum();
                 }
             }
+
+            const Tr factor = spin == 0 ? Tr(1) : Tr(-1);
+            for (int delta = 0; delta < maxBoson; ++delta)
+                sectors.fiber(size_t(spin), size_t(delta), var()) += tailForces[spin].row(delta) * factor;
             cache.markForceValid(spin);
         }
-        return sectors.fiber(size_t(spin), size_t(freq), var());
+        return sectors.slice(size_t(spin), var(), var());
     }
 
     template<Scalar T>
@@ -135,6 +154,9 @@ namespace Physica {
     template<Scalar T>
     void FullSolver<T>::swap(This& __restrict obj) noexcept {
         assert(this != &obj && "[Error]: Self swap is likely a bug");
+        tail.swap(obj.tail);
+        tailGreens.swap(obj.tailGreens);
+        tailForces.swap(obj.tailForces);
         cache.swap(obj.cache);
         lus.swap(obj.lus);
     }
