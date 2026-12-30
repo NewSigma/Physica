@@ -46,8 +46,6 @@ namespace Physica {
     public:
         ~RValueTensor() = default;
         /* Operators */
-        This& operator=(const This&) = delete;
-        This& operator=(This&&) noexcept = delete;
         [[nodiscard]] bool operator==(this const auto& self, const Tensor auto& other) noexcept;
         /* Operations */
         void assign(Tensor auto&& target) const noexcept;
@@ -108,6 +106,9 @@ namespace Physica {
         RValueTensor() = default;
         RValueTensor(const This&) = default;
         RValueTensor(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     private:
         /* Static members */
         template<IndexVar... Ts>

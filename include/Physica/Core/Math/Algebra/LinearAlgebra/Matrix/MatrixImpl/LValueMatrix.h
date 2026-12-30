@@ -32,9 +32,6 @@ namespace Physica {
     public:
         ~LValueMatrix() = default;
         /* Operators */
-        This& operator=(const This& m) = delete;
-        This& operator=(This&& m) noexcept = delete;
-
         auto operator=(Scalar auto x) noexcept -> Derived&;
         void operator+=(Scalar auto x) noexcept;
         void operator-=(Scalar auto x) noexcept;
@@ -104,6 +101,9 @@ namespace Physica {
         LValueMatrix() = default;
         LValueMatrix(const This&) = default;
         LValueMatrix(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void assert_balance() const noexcept;
     };

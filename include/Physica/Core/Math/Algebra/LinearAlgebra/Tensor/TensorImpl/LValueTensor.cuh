@@ -25,9 +25,6 @@ namespace Physica {
     public:
         ~device_obj() = default;
         /* Operators */
-        This& operator=(const This&) = delete;
-        This& operator=(This&&) noexcept = delete;
-
         __host__ __device__ auto operator=(Scalar auto x) -> device_obj<Derived>&;
         __host__ __device__ void operator+=(Scalar auto x);
         __host__ __device__ void operator-=(Scalar auto x);
@@ -66,6 +63,9 @@ namespace Physica {
         device_obj() = default;
         device_obj(const This&) = default;
         device_obj(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     };
 }
 

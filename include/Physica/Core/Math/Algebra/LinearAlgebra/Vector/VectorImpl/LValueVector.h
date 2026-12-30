@@ -32,9 +32,6 @@ namespace Physica {
     public:
         ~LValueVector() = default;
         /* Operators */
-        This& operator=(const This& v) = delete;
-        This& operator=(This&& v) noexcept = delete;
-
         constexpr auto operator=(Scalar auto x) noexcept -> Derived&;
         void operator+=(Scalar auto x) noexcept;
         void operator-=(Scalar auto x) noexcept;
@@ -88,6 +85,9 @@ namespace Physica {
         LValueVector() = default;
         LValueVector(const This&) = default;
         LValueVector(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     };
 }
 

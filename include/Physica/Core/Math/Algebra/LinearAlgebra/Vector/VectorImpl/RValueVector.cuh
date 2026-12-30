@@ -31,8 +31,6 @@ namespace Physica {
     public:
         ~device_obj() = default;
         /* Operators */
-        This& operator=(const This&) = delete;
-        This& operator=(This&&) noexcept = delete;
         [[nodiscard]] __host__ __device__ bool operator==(this const auto& self, const Vector auto& other) noexcept;
         [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto operator*(this auto&&, Scalar auto&& x) noexcept;
         [[nodiscard]] __host__ __device__ auto operator*(this auto&&, Matrix auto&& m) noexcept;
@@ -112,6 +110,9 @@ namespace Physica {
         device_obj() = default;
         device_obj(const This&) = default;
         device_obj(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     };
 }
 

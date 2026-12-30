@@ -22,8 +22,6 @@ namespace Physica {
     public:
         ~StridedVector() = default;
         /* Operators */
-        This& operator=(const This& obj) = delete;
-        This& operator=(This&& obj) noexcept = delete;
         constexpr Derived& operator=(Scalar auto x) noexcept;
         using Base::operator=;
         /* Operations */
@@ -70,6 +68,9 @@ namespace Physica {
         StridedVector() = default;
         StridedVector(const This&) = default;
         StridedVector(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     };
 
     template<class Derived>

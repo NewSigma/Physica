@@ -27,8 +27,6 @@ namespace Physica {
     public:
         ~device_obj() = default;
         /* Operators */
-        This& operator=(const This& obj) = delete;
-        This& operator=(This&& obj) noexcept = delete;
         using Base::operator=;
         using Base::operator+=;
         /* Operations */
@@ -60,6 +58,9 @@ namespace Physica {
         device_obj() = default;
         device_obj(const This&) = default;
         device_obj(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     };
 }
 

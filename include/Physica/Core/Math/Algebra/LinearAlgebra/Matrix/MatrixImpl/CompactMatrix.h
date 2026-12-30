@@ -44,8 +44,6 @@ namespace Physica {
     public:
         ~CompactMatrix() = default;
         /* Operators */
-        This& operator=(const This& obj) = delete;
-        This& operator=(This&& obj) noexcept = delete;
         using Base::operator=;
 
         [[nodiscard]] bool operator==(this const auto& self, const Matrix auto& other) noexcept;
@@ -111,6 +109,9 @@ namespace Physica {
         CompactMatrix() = default;
         CompactMatrix(const This&) = default;
         CompactMatrix(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Friends */
         friend class device_obj<CompactMatrix<Derived>>;
     };

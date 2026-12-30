@@ -96,8 +96,6 @@ namespace Physica {
     public:
         ~RValueVector() = default;
         /* Operators */
-        This& operator=(const This&) = delete;
-        This& operator=(This&&) noexcept = delete;
         [[nodiscard]] bool operator==(this const auto& self, const Vector auto& other) noexcept;
         [[nodiscard, gnu::always_inline]] inline auto operator*(this auto&&, Scalar auto&& x) noexcept;
         [[nodiscard]] auto operator*(this auto&&, Matrix auto&& m) noexcept;
@@ -204,6 +202,9 @@ namespace Physica {
         RValueVector() = default;
         RValueVector(const This&) = default;
         RValueVector(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Static members */
         [[nodiscard]] consteval static int calcBlockingSize(int CacheSize) noexcept;
     private:

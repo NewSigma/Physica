@@ -29,8 +29,6 @@ namespace Physica {
     public:
         ~CompactVector() = default;
         /* Operators */
-        This& operator=(const This& v) = delete;
-        This& operator=(This&& v) noexcept = delete;
         [[nodiscard]] bool operator==(this const auto& self, const Vector auto& other) noexcept;
         using Base::operator=;
         /* Operations */
@@ -63,6 +61,9 @@ namespace Physica {
         CompactVector() = default;
         CompactVector(const This&) = default;
         CompactVector(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Friends */
         friend class device_obj<CompactVector<Derived>>;
     };

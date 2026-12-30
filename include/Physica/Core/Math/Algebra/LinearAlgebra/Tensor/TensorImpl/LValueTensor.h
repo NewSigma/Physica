@@ -22,9 +22,6 @@ namespace Physica {
     public:
         ~LValueTensor() = default;
         /* Operators */
-        This& operator=(const This&) = delete;
-        This& operator=(This&&) noexcept = delete;
-
         auto operator=(Scalar auto x) noexcept -> Derived&;
         void operator+=(Scalar auto x) noexcept;
         void operator-=(Scalar auto x) noexcept;
@@ -63,6 +60,9 @@ namespace Physica {
         LValueTensor() = default;
         LValueTensor(const This&) = default;
         LValueTensor(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     };
 }
 

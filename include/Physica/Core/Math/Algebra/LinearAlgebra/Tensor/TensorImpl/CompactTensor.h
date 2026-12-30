@@ -20,8 +20,6 @@ namespace Physica {
     public:
         ~CompactTensor() = default;
         /* Operators */
-        This& operator=(const This&) = delete;
-        This& operator=(This&&) noexcept = delete;
         using Base::operator=;
 
         [[nodiscard]] bool operator==(this const auto& self, const Tensor auto& other) noexcept;
@@ -38,6 +36,9 @@ namespace Physica {
         CompactTensor() = default;
         CompactTensor(const This&) = default;
         CompactTensor(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     private:
         /* Static members */
         [[nodiscard]] __host__ __device__ constexpr static IndexType getStridesImpl(const IndexType& shape) noexcept;

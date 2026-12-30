@@ -20,8 +20,6 @@ namespace Physica {
     public:
         constexpr ~StridedMatrix() = default;
         /* Operators */
-        This& operator=(const This& obj) = delete;
-        This& operator=(This&& obj) noexcept = delete;
         using Base::operator=;
         using Base::operator*=;
         void operator*=(const Matrix auto& m);
@@ -81,6 +79,9 @@ namespace Physica {
         constexpr StridedMatrix();
         constexpr StridedMatrix(const This&) = default;
         constexpr StridedMatrix(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     private:
         template<class M1, class M2>
         [[nodiscard]] consteval static bool isMinorCompact() noexcept;

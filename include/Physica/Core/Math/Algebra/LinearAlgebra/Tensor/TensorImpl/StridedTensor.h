@@ -21,8 +21,6 @@ namespace Physica {
     public:
         ~StridedTensor() = default;
         /* Operators */
-        This& operator=(const This& obj) = delete;
-        This& operator=(This&& obj) noexcept = delete;
         using Base::operator=;
 
         [[nodiscard]] bool operator==(this const auto& self, const Tensor auto& other) noexcept;
@@ -44,6 +42,9 @@ namespace Physica {
         StridedTensor() = default;
         StridedTensor(const This&) = default;
         StridedTensor(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     private:
         /* Getters */
         template<class Self, class Other>

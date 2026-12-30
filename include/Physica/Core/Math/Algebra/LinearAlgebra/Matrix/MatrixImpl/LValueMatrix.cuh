@@ -24,9 +24,6 @@ namespace Physica {
         using typename Base::Trv;
     public:
         /* Operators */
-        This& operator=(const This& m) = delete;
-        This& operator=(This&& m) noexcept = delete;
-
         __host__ __device__ auto operator=(Scalar auto x) -> device_obj<Derived>&;
         __host__ __device__ void operator+=(Scalar auto x);
         __host__ __device__ void operator-=(Scalar auto x);
@@ -82,6 +79,9 @@ namespace Physica {
         device_obj() = default;
         device_obj(const This&) = default;
         device_obj(This&&) noexcept = default;
+        /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     };
 }
 
