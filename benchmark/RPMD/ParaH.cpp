@@ -6,13 +6,11 @@
  */
 #include "Physica/Core/Physics/MD/RPMD.h"
 #include "Physica/Core/Physics/MD/ForceModel/SilveraGoldman.h"
-#include "Physica/Core/Physics/MD/KineticModel/FreeModel.h"
 #include "Physica/Core/Parallel/Algorithm/Thread.h"
 #include "Benchmark.h"
 
 using namespace Physica;
 using T = float32;
-using KineticModel = FreeModel<T, 3, Physica::Dynamic, RPMDIntegrator::Exact>;
 using ForceModel = SilveraGoldman<T, true>;
 using RandomSource = Random<MCG, std::mt19937::default_seed>;
 constexpr size_t numReplica = 24;
@@ -37,13 +35,10 @@ namespace {
 
     void bench(benchmark::State& state) {
         RandomSource::getInstance().reseed();
-        KineticModel kineticModel(temperatureT, numReplica);
         ForceModel forceModel(pair_cutoff);
-
         auto rpmd = makeSystem(state.range(0));
-        rpmd.initMomentum<KineticModel, RandomSource>();
         for (auto _ : state)
-            PHYSICA_BENCH(rpmd.nve_step<Thread>(kineticModel, forceModel));
+            PHYSICA_BENCH(rpmd.updateForce<Thread>(forceModel));
     }
 }
 

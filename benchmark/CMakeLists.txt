@@ -9,7 +9,6 @@ add_executable(Benchmark)
 add_subdirectory(ManyBody)
 add_subdirectory(Math)
 # RPMD
-target_sources(Benchmark PRIVATE RPMD/HardCore.cpp)
 target_sources(Benchmark PRIVATE RPMD/ParaH.cpp)
 target_sources(Benchmark PRIVATE RPMD/Q_TIP4P.cpp)
 if(${PHYSICA_CUDA})
