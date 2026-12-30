@@ -101,9 +101,14 @@ namespace Physica {
         mult.grads().zeros();
         assemble<P>(action);
 
+        const auto& matsubara = action.getMatsubara().diag();
+        Array<MatrixND<Tr>, NumSpin> lnDetStatic;
+        for (size_t spin = 0; spin < NumSpin; ++spin)
+            lnDetStatic[spin] = tail.calcLnDetStatic(action.getAuxField(), int(spin), matsubara);
+
         Vector2D<Tr> lnAbsDets;
         Vector2D<T> signs;
-        parallel_for<P>([this, &lnAbsDets, &signs](size_t spin) {
+        parallel_for<P>([&](size_t spin) {
             const size_t numFreq2 = getNumFreq2();
             const size_t maxBoson = cache.maxBoson;
             const size_t numSite = cache.numSite;
@@ -112,7 +117,7 @@ namespace Physica {
 
             for (size_t freq = 0; freq < numFreq2; ++freq) {
                 const auto [blockLnAbsDet, blockSign] = factorize(int(spin), int(freq));
-                lnAbsDet += blockLnAbsDet;
+                lnAbsDet += blockLnAbsDet - lnDetStatic[spin].row(freq).sum();
                 sign *= blockSign;
 
                 const size_t numShift = std::min(maxBoson - 1, numFreq2 - 1 - freq);

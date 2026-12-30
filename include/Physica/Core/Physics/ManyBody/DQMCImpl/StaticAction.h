@@ -37,6 +37,7 @@ namespace Physica {
         void compute(const Vector auto& aux, int spin, bool green);
 
         [[nodiscard]] Tr calcLnDet() const;
+        [[nodiscard]] MatrixND<Tr> calcLnDet(const Vector auto& matsubara) const;
         [[nodiscard]] auto calcGreen() const -> MatrixND<Tr>;
         void swap(This& __restrict obj) noexcept;
         /* Getters */
@@ -81,6 +82,11 @@ namespace Physica {
     template<Scalar T>
     auto StaticAction<T>::calcLnDet() const -> Tr {
         return lncosh(solver.getEigenvalues() * Tr(0.5)).sum();
+    }
+
+    template<Scalar T>
+    auto StaticAction<T>::calcLnDet(const Vector auto& matsubara) const -> MatrixND<Tr> {
+        return ln_elem(square(matsubara) + square(solver.getEigenvalues()).transpose()) * Tr(0.5);
     }
 
     template<Scalar T>

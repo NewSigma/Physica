@@ -45,7 +45,7 @@ namespace Physica {
         device_obj<MatrixND<T>> identity;
         device_obj<MatrixND<T>> work;
         device_obj<Array<T>> fac;
-        device_obj<Array<T>> pivots;
+        device_obj<MatrixND<T>> pivots;
         device_obj<Array<int>> swaps;
     public:
         device_obj() = default;
@@ -67,7 +67,7 @@ namespace Physica {
     private:
         void assemble(const device_obj<ActionMatrix<T>>& action);
         void factorize(int freq);
-        [[nodiscard]] std::pair<Tr, T> reduceDet();
+        [[nodiscard]] std::pair<Tr, T> reduceDet(const Array<MatrixND<Tr>, NumSpin>& lnDetStatic);
         void reverse(int spin);
         void reduceAccum(Matrix auto&& target, size_t count) noexcept;
         template<class A, class B, class C>
@@ -93,7 +93,7 @@ namespace Physica {
             , identity(device_obj<MatrixND<T>>::identity(cache.numSite))
             , work(cache.numSite, NumSpin * 2 * cache.numSite)
             , fac(NumSpin * cache.numSite)
-            , pivots(NumSpin * action.getNumFreq() * 2 * cache.numSite)
+            , pivots(cache.numSite, NumSpin * action.getNumFreq() * 2)
             , swaps(NumSpin * action.getNumFreq() * 2) {
         assert(1 <= cache.maxBoson && cache.maxBoson <= action.getNumFreq() * 2 && "[Error]: Invalid band width");
     }
@@ -143,12 +143,15 @@ namespace Physica {
         cache.invalidate();
         reversed.zeros();
 
+        const auto matsubara = action.getMatsubara().diag().toHost();
         const MatrixND<T> auxH = action.getAuxField().toHost();
+        Array<MatrixND<Tr>, NumSpin> lnDetStatic;
         for (int spin : {0, 1}) {
+            lnDetStatic[spin] = tail.calcLnDetStatic(auxH, spin, matsubara);
             tail.calcGreen(auxH, spin).toDevice(tailGreens[spin]);
             tail.calcForce(auxH, spin).toDevice(tailForces[spin]);
         }
-        auto [lnAbsDet, sign] = reduceDet();
+        auto [lnAbsDet, sign] = reduceDet(lnDetStatic);
         for (int spin : {0, 1})
             lnAbsDet += tail.calcLnDet(auxH, spin);
         return {lnAbsDet, sign};
@@ -336,8 +339,8 @@ namespace Physica {
             const int nthr = int(blockDim.x);
             const size_t blockSize = n * n;
             const int width = 2 * n;
-            __shared__ T sharedWork[4096];
-            T* W = n * width <= 4096 ? sharedWork : work_ + spin * blockSize * 2;
+            __shared__ std::array<T, 4096> sharedWork;
+            T* W = n * width <= 4096 ? sharedWork.data() : work_ + spin * blockSize * 2;
             T* fac = fac_ + spin * n;
             T* piv = pivots_ + spin * nf2 * n;
             const int invCol = (spin * nf2 + freq) * n;
@@ -401,33 +404,24 @@ namespace Physica {
     }
 
     template<Scalar T>
-    auto device_obj<BandedSolver<T>>::reduceDet() -> std::pair<Tr, T> {
-        const int nf2 = getNumFreq2();
-        const int n = cache.numSite;
+    auto device_obj<BandedSolver<T>>::reduceDet(const Array<MatrixND<Tr>, NumSpin>& lnDetStatic) -> std::pair<Tr, T> {
+        const int numFreq2 = getNumFreq2();
         const auto pivotsH = pivots.toHost();
         const auto swapsH = swaps.toHost();
         Tr lnDet = Tr(0);
-        T sgn = T(1);
-        for (int spin = 0; spin < int(NumSpin); ++spin) {
-            Tr spinLnDet = Tr(0);
+        T sign = T(1);
+        for (size_t spin = 0; spin < NumSpin; ++spin) {
+            const auto spinPivots = pivotsH.cols(spin * numFreq2, numFreq2);
+            lnDet += (ln_elem(abs_elem(spinPivots)) - lnDetStatic[spin].transpose()).sum();
             T spinSgn = T(1);
-            for (int freq = 0; freq < nf2; ++freq) {
-                Tr blockLn = Tr(0);
-                T blockSgn = T(1);
-                for (int k = 0; k < n; ++k) {
-                    const T value = pivotsH[(spin * nf2 + freq) * n + k];
-                    blockLn += ln(abs(value));
-                    blockSgn *= value / abs(value);
-                }
-                if ((swapsH[spin * nf2 + freq] % 2) == 1)
-                    blockSgn *= T(-1);
-                spinLnDet += blockLn;
-                spinSgn *= blockSgn;
+            for (size_t freq = 0; freq < size_t(numFreq2); ++freq) {
+                spinSgn *= unit(spinPivots.col(freq)).prod();
+                if ((swapsH[spin * numFreq2 + freq] % 2) == 1)
+                    spinSgn *= T(-1);
             }
-            lnDet += spinLnDet;
-            sgn *= spinSgn;
+            sign *= spinSgn;
         }
-        return {lnDet, sgn};
+        return {lnDet, sign};
     }
 
     template<Scalar T>

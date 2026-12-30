@@ -70,13 +70,19 @@ namespace Physica {
     auto FullSolver<T>::compute(const ActionMatrix<T>& action_) -> std::pair<Tr, T> {
         ActionMatrix<T> flipped = action_;
         flipped.flip();
+
+        const auto& omegas = action_.getMatsubara().diag();
+        Array<MatrixND<Tr>, NumSpin> lnDetStatic;
+        for (size_t spin = 0; spin < NumSpin; ++spin)
+            lnDetStatic[spin] = tail.calcLnDetStatic(action_.getAuxField(), int(spin), omegas);
+
         Vector2D<Tr> lnAbsDets;
         Vector2D<T> signs;
-        parallel_for<P>([this, &action_, &flipped, &lnAbsDets, &signs](size_t spin) {
+        parallel_for<P>([&](size_t spin) {
             const ActionMatrix<T>& spinAction = spin == 0 ? action_ : flipped;
             spinAction.assign(lus[spin].getMatrixLU());
             lus[spin].compute();
-            lnAbsDets[spin] = lus[spin].lnAbsDet();
+            lnAbsDets[spin] = (ln(abs(lus[spin].getMatrixLU().diag())) - lnDetStatic[spin].flatten()).sum();
             signs[spin] = lus[spin].sgndet();
         }, NumSpin).wait();
         cache.invalidate();

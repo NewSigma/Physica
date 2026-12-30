@@ -40,16 +40,16 @@ namespace Physica {
         This& operator=(This obj) noexcept;
         /* Operations */
         [[nodiscard]] Trv calcLnDet(const MatrixND<Tc>& auxField, int spin);
+        [[nodiscard]] auto calcLnDetStatic(const MatrixND<Tc>& auxField, int spin, const Vector auto& omega);
         [[nodiscard]] auto calcGreen(const MatrixND<Tc>& auxField, int spin) -> MatrixND<Tr>;
         [[nodiscard]] auto calcForce(const MatrixND<Tc>& auxField, int spin) -> MatrixND<Tc>;
         void swap(This& __restrict obj) noexcept;
         /* Getters */
         [[nodiscard]] int getNumSite() const noexcept { return action.getNumSite(); }
     private:
-        [[nodiscard]] Trv calcLnDetFinite() const;
         [[nodiscard]] auto calcGreenImpl() const -> MatrixND<Tr>;
-        [[nodiscard]] auto calcNonStaticCorrection(MatrixND<dcfloat>& auxField, int spin) -> DiffCoro<dfloat>;
-        [[nodiscard]] auto calcVertex(const SymmEigenSolver<dfloat>& solver, MatrixND<dcfloat>& auxField, int bosonFreq) const -> DiffMatrix;
+        [[nodiscard]] auto calcNonStaticCorrection(const MatrixND<dcfloat>& auxField, int spin) -> DiffCoro<dfloat>;
+        [[nodiscard]] auto calcVertex(const SymmEigenSolver<dfloat>& solver, const MatrixND<dcfloat>& auxField, int bosonFreq) const -> DiffMatrix;
         [[nodiscard]] auto calcLindhard(const SymmEigenSolver<dfloat>& solver, int bosonFreq) const -> DiffMatrix;
     };
 
@@ -67,11 +67,14 @@ namespace Physica {
 
     template<Scalar T>
     auto MatsubaraTail<T>::calcLnDet(const MatrixND<Tc>& auxField, int spin) -> Trv {
-        action.compute(auxField.row(0).reals(), spin, true);
+        action.compute(auxField.row(0).reals(), spin, false);
+        return action.calcLnDet() + calcNonStaticCorrection(MatrixND<dcfloat>(auxField), spin).value();
+    }
 
-        const Trv static_corr = action.calcLnDet() - calcLnDetFinite();
-        MatrixND<dcfloat> diffAux(auxField);
-        return static_corr + calcNonStaticCorrection(diffAux, spin).value();
+    template<Scalar T>
+    auto MatsubaraTail<T>::calcLnDetStatic(const MatrixND<Tc>& auxField, int spin, const Vector auto& omega) {
+        action.compute(auxField.row(0).reals(), spin, false);
+        return action.calcLnDet(omega);
     }
 
     template<Scalar T>
@@ -102,19 +105,6 @@ namespace Physica {
     }
 
     template<Scalar T>
-    auto MatsubaraTail<T>::calcLnDetFinite() const -> Trv {
-        const auto& eigs = action.getEigenvalues();
-        constexpr Trv pi = MathConst<Trv>::pi;
-
-        Trv result = 0;
-        for (int i = 0; i < numFreq; ++i) {
-            Trv factor = Trv(2 * i + 1) * pi;
-            result += ln1p(square(eigs) / square(factor)).sum() + Trv(2 * getNumSite()) * ln(factor);
-        }
-        return result;
-    }
-
-    template<Scalar T>
     auto MatsubaraTail<T>::calcGreenImpl() const -> MatrixND<Tr> {
         const auto& eigs = action.getEigenvalues();
         const auto& vecs = action.getEigenvectors();
@@ -128,7 +118,7 @@ namespace Physica {
     }
 
     template<Scalar T>
-    auto MatsubaraTail<T>::calcNonStaticCorrection(MatrixND<dcfloat>& auxField, int spin) -> DiffCoro<dfloat> {
+    auto MatsubaraTail<T>::calcNonStaticCorrection(const MatrixND<dcfloat>& auxField, int spin) -> DiffCoro<dfloat> {
         assert(spin == 0 || spin == 1);
         if (maxBoson <= 1) {
             std::ignore = co_yield Trv(0);
@@ -155,7 +145,7 @@ namespace Physica {
     }
 
     template<Scalar T>
-    auto MatsubaraTail<T>::calcVertex(const SymmEigenSolver<dfloat>& solver, MatrixND<dcfloat>& auxField, int bosonFreq) const -> DiffMatrix {
+    auto MatsubaraTail<T>::calcVertex(const SymmEigenSolver<dfloat>& solver, const MatrixND<dcfloat>& auxField, int bosonFreq) const -> DiffMatrix {
         const auto& eigenvectors = solver.getEigenvectors();
 
         DiagMatrix<dcfloat> scatter(getNumSite());

@@ -76,11 +76,17 @@ namespace Physica {
         lus[1].compute(flipped);
         CUDAExecutor::wait();
 
+        const auto matsubara = action_.getMatsubara().diag().toHost();
         const MatrixND<T> auxH = action_.getAuxField().toHost();
+        Array<MatrixND<Tr>, NumSpin> lnDetStatic;
+        for (size_t spin = 0; spin < NumSpin; ++spin)
+            lnDetStatic[spin] = tail.calcLnDetStatic(auxH, int(spin), matsubara);
+
         Tr lnAbsDet = Tr(0);
         T sign = T(1);
         for (size_t spin = 0; spin < NumSpin; ++spin) {
-            lnAbsDet += lus[spin].lnAbsDet();
+            const auto lnDetStatics = VectorND<Tr>(lnDetStatic[spin].flatten()).toDevice();
+            lnAbsDet += (ln(abs(lus[spin].getMatrixLU().diag())) - lnDetStatics).sum();
             sign *= lus[spin].sgndet();
             tail.calcGreen(auxH, spin).toDevice(tailGreens[spin]);
             tail.calcForce(auxH, spin).toDevice(tailForces[spin]);
