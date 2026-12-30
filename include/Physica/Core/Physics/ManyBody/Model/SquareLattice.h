@@ -177,7 +177,7 @@ namespace Physica {
                 indexN[dim] = (indexN[dim] + 1) % Base::getSuperSize()[dim];
                 hopTargets[dim] = IndexType::toIndex1D(dims, indexN);
             }
-            result[site] = hopTargets;
+            result[site] = Array<size_t>(hopTargets);
         });
         return result;
     }
@@ -201,7 +201,7 @@ namespace Physica {
                     indexNN[1] = (index[1] + size - 1) % size;
                 hopTargets[dim] = IndexType::toIndex1D(dims, indexNN);
             }
-            result[site] = hopTargets;
+            result[site] = Array<size_t>(hopTargets);
         });
         return result;
     }

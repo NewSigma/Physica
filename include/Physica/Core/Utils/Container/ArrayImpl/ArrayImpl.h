@@ -36,10 +36,23 @@ namespace Physica {
     }
 
     template<class T, size_t Length, class Allocator>
-    template<size_t OtherLength, class OtherAlloc>
-    constexpr Array<T, Length, Allocator>::Array(const Array<T, OtherLength, OtherAlloc>& other) noexcept : Array(read(Length, other.data())) {
-        static_assert(OtherLength == Length || OtherLength == Dynamic, "[Error]: Length do not match");
-        assert(other.getLength() >= Length);
+    constexpr Array<T, Length, Allocator>::Array(std::ranges::contiguous_range auto&& range) {
+        static_assert(std::same_as<std::ranges::range_value_t<decltype(range)>, T>, "[Error]: Element type do not match");
+        assert(std::ranges::distance(range) == Length && "[Error]: Length do not match");
+        const T* p = std::ranges::data(range);
+        if constexpr (std::is_trivially_copyable<T>::value) {
+            if consteval {
+                for (size_t i = 0; i < Length; ++i)
+                    arr[i] = p[i];
+            }
+            else {
+                std::memcpy(arr.data(), p, Length * sizeof(T));
+            }
+        }
+        else {
+            for (size_t i = 0; i < Length; ++i)
+                arr[i] = p[i];
+        }
     }
 
     template<class T, size_t Length, class Allocator>
@@ -144,21 +157,24 @@ namespace Physica {
     }
 
     template<class T, class Allocator>
-    template<size_t Length, class OtherAlloc>
-    constexpr Array<T, Dynamic, Allocator>::Array(const Array<T, Length, OtherAlloc>& other) noexcept(std::is_nothrow_copy_assignable<T>::value)
-            : Array(other.getLength()) {
+    constexpr Array<T, Dynamic, Allocator>::Array(std::ranges::contiguous_range auto&& range)
+            : length(std::ranges::distance(range))
+            , capacity(length) {
+        static_assert(std::same_as<std::ranges::range_value_t<decltype(range)>, T>, "[Error]: Element type do not match");
+        arr = alloc.allocate(capacity);
+        const T* p = std::ranges::data(range);
         if constexpr (std::is_trivially_copyable<T>::value) {
             if consteval {
-                for (size_t i = 0; i < other.getLength(); ++i)
-                    std::allocator_traits<Allocator>::construct(alloc, arr + i, other[i]);
+                for (size_t i = 0; i < length; ++i)
+                    std::allocator_traits<Allocator>::construct(alloc, arr + i, p[i]);
             }
             else {
-                memcpy(arr, other.data(), other.getLength() * sizeof(T));
+                std::memcpy(arr, p, length * sizeof(T));
             }
         }
         else {
-            for (size_t i = 0; i < other.getLength(); ++i)
-                arr[i] = other[i];
+            for (size_t i = 0; i < length; ++i)
+                std::allocator_traits<Allocator>::construct(alloc, arr + i, p[i]);
         }
     }
 

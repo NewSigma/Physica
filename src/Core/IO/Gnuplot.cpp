@@ -24,8 +24,8 @@ std::ostream& Physica::operator<<(std::ostream& os, const Gnuplot& gnuplot) {
 }
 
 std::istream& Physica::operator>>(std::istream& is, Gnuplot& gnuplot) {
-    Array<float64> xBuffer{};
-    Array<float64> yBuffer{};
+    VectorND<float64> xBuffer{};
+    VectorND<float64> yBuffer{};
     while (is.good()) {
         int ch = is.peek();
         while (ch == ' ') {

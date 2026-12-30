@@ -7,6 +7,8 @@
 #pragma once
 
 #include <array>
+#include <concepts>
+#include <ranges>
 #ifdef PHYSICA_CUDA
     #include <cuda/std/array>
 #endif
@@ -46,8 +48,7 @@ namespace Physica {
         constexpr Array() = default;
         __host__ __device__ constexpr explicit Array(size_t length, auto&&... args) noexcept(std::is_nothrow_constructible<T, decltype(args)...>::value);
         __host__ __device__ constexpr Array(std::initializer_list<T> list);
-        template<size_t OtherLength, class OtherAlloc>
-        constexpr Array(const Array<T, OtherLength, OtherAlloc>& other) noexcept;
+        constexpr explicit Array(std::ranges::contiguous_range auto&& range);
         constexpr Array(const This&) = default;
         constexpr Array(This&&) noexcept = default;
         ~Array() = default;
@@ -108,8 +109,7 @@ namespace Physica {
         Array() = default;
         constexpr explicit Array(size_t length_, auto&&... args) noexcept(std::is_nothrow_constructible<T, decltype(args)...>::value);
         constexpr Array(std::initializer_list<T> list) noexcept;
-        template<size_t Length, class OtherAlloc>
-        constexpr Array(const Array<T, Length, OtherAlloc>& other) noexcept(std::is_nothrow_copy_assignable<T>::value);
+        constexpr explicit Array(std::ranges::contiguous_range auto&& range);
         constexpr Array(const This& obj) noexcept(std::is_nothrow_copy_constructible<T>::value);
         constexpr Array(This&& obj) noexcept;
         constexpr ~Array();

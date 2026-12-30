@@ -38,7 +38,7 @@ namespace {
     void emptyCopy() {
         // Test that we allow copying an empty array. This is useful when we default-initialize members of an object.
         Array<int> arr{};
-        Array<int> copy = arr;
+        const Array<int> copy = arr; // NOLINT(performance-unnecessary-copy-initialization)
         expect(copy.getCapacity() == 0);
     }
 
