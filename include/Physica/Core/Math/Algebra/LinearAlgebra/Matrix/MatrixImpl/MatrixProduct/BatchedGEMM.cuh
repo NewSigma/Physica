@@ -54,8 +54,8 @@ namespace Physica {
     };
 
     template<Scalar T>
-    device_obj<BatchedGEMM<T>>::device_obj(const Matrix auto& a, const Matrix auto& b, Matrix auto& c, size_t batchSize) {
-        reshape(a, b, c);
+    device_obj<BatchedGEMM<T>>::device_obj(const Matrix auto& a, const Matrix auto& b, Matrix auto& c, size_t batchSize)
+            : operands(host_obj::makeOperands(a, b, c)) {
         resize(batchSize);
     }
 

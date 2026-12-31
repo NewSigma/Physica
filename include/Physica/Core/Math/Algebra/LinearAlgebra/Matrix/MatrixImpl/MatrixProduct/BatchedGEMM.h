@@ -67,8 +67,8 @@ namespace Physica {
     };
 
     template<Scalar T>
-    BatchedGEMM<T>::BatchedGEMM(const Matrix auto& a, const Matrix auto& b, Matrix auto& c, size_t batchSize) {
-        reshape(a, b, c);
+    BatchedGEMM<T>::BatchedGEMM(const Matrix auto& a, const Matrix auto& b, Matrix auto& c, size_t batchSize)
+            : operands(makeOperands(a, b, c)) {
         resize(batchSize);
     }
 

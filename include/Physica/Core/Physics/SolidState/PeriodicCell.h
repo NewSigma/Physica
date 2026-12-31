@@ -222,14 +222,14 @@ namespace Physica {
     template<Scalar T, unsigned int Dim>
     auto PeriodicCell<T, Dim>::minDistVector(VectorType from, size_t id_to) const -> VectorType {
         T record_dist = std::numeric_limits<T>::max();
-        VectorType result{};
-        VectorType delta;
-        if (type == Type::Direct)
-            delta = lattice.transpose() * pos.row(id_to);
-        else
-            delta = pos.row(id_to);
+        auto delta = [&]() -> VectorType {
+            if (type == Type::Direct)
+                return lattice.transpose() * pos.row(id_to);
+            return pos.row(id_to);
+        }();
         delta -= from;
 
+        VectorType result{};
         if constexpr (Dim == 1) {
             VectorType v1;
             for (int x = -1; x <= 1; ++x) {
@@ -734,13 +734,16 @@ namespace Physica {
     template<bool IsUnitLattice>
     void PeriodicCell<T, Dim>::forLatticeCloud(std::invocable<Vector3D<T>, Index3D> auto fn, const LatticeMatrix& lattice, Index3D dim) {
         static_assert(Dim == 3, "[Error]: Not implemented");
-        LatticeMatrix sub_lattice{};
-        if constexpr (IsUnitLattice)
-            sub_lattice = lattice;
-        else {
-            for (int i = 0; i < Dim; ++i)
-                sub_lattice.row(i) = lattice.row(i) * reciprocal(T(dim[i]));
-        }
+        const auto sub_lattice = [&]() noexcept {
+            if constexpr (IsUnitLattice)
+                return lattice;
+            else {
+                LatticeMatrix result{};
+                for (int i = 0; i < Dim; ++i)
+                    result.row(i) = lattice.row(i) * reciprocal(T(dim[i]));
+                return result;
+            }
+        }();
 
         Vector3D<T> v1, v2, v3;
         auto a1 = sub_lattice.row(0);

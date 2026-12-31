@@ -20,10 +20,7 @@ namespace {
 LogLevel LoggerRuntime::globalLevel = LogLevel::Info;
 
 LoggerRuntime::LoggerRuntime()
-        : timer()
-        , bufferList()
-        , bufferListMutex()
-        , processingBufferID(0)
+        : processingBufferID(0)
         , shouldExit(false) {
     registerLogger(std::unique_ptr<AbstractLogger>(new StdLogger(std::clog)));
     registerLogger(std::unique_ptr<AbstractLogger>(new StdLogger(std::cout)));

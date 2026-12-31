@@ -34,8 +34,8 @@ namespace Physica {
     protected:
         size_t iteration;
 
-        KSOrbitArray orbits;
         HamiltonType hamiltonH;
+        KSOrbitArray orbits;
         BandType band;
 
         EigenSolverType eigSolver;
@@ -85,27 +85,20 @@ namespace Physica {
                 size_t numBand)
             : iteration(0)
             , hamiltonH(std::move(cell_), cutEnergyPsi_, cutEnergyRho_)
-            , band(std::move(band_)) {
+            , orbits(numBand, hamiltonH.getCutEnergyPsi(), hamiltonH.getRepLattice())
+            , band(std::move(band_))
+            , density(hamiltonH.getFFTRSpaceSize())
+            , chargeMixer(hamiltonH.getRepLattice(), hamiltonH.getFFTRSpaceSize())
+            , xcPot(hamiltonH.getFFTRSpaceSize())
+            , xcProvider(getNumPlainWave())
+            , fft(hamiltonH.getFFTRSpaceSize(), FFTW::Estimate) {
         assert(numBand >= getNumFilledBand() && "[Error]: Number of band is not enough to hold all electrons");
-        orbits.resize(numBand, hamiltonH.getCutEnergyPsi(), getRepLattice());
         /* Eigensolver */ {
             const size_t planeWaveCount = hamiltonH.getNumBasis();
-            eigSolver = EigenSolverType();
-            {
-                eigSolver[SpinState::Up].resize(planeWaveCount, numBand);
-            }
-            if constexpr (IsSpinPolarized) {
+            eigSolver[SpinState::Up].resize(planeWaveCount, numBand);
+            if constexpr (IsSpinPolarized)
                 eigSolver[SpinState::Down].resize(planeWaveCount, numBand);
-            }
         }
-        const auto rSpaceSize = hamiltonH.getFFTRSpaceSize();
-        density.resize(rSpaceSize);
-
-        fft = FFT3D(rSpaceSize, FFTW::Estimate);
-
-        chargeMixer = ChargeMixer<T, IsSpinPolarized>(getRepLattice(), rSpaceSize);
-        xcPot = PotType(rSpaceSize);
-        xcProvider = XCProvider(getNumPlainWave());
     }
 
     template<Scalar T, class XCProvider>

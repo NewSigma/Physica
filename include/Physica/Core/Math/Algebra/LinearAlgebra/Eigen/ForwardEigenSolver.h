@@ -66,13 +66,14 @@ namespace Physica {
         EigenSolver<Tv, Order> solver(source.values(), true);
         const auto basis = solver.getEigenvectors();
 
-        GradMatrix transGrads;
         constexpr bool isHermite = source.isStaticHermite();
         constexpr bool isRealSymm = !T::isComplex() && source.isStaticSymm();
-        if constexpr (isHermite || isRealSymm)
-            transGrads = basis.hermite() * source.grads() * basis;
-        else
-            transGrads = basis.inv() * source.grads() * basis;
+        GradMatrix transGrads = [&]() noexcept -> GradMatrix {
+            if constexpr (isHermite || isRealSymm)
+                return basis.hermite() * source.grads() * basis;
+            else
+                return basis.inv() * source.grads() * basis;
+        }();
 
         eigenvalues.values() = std::move(solver.getEigenvalues());
         eigenvalues.grads() = transGrads.diag();

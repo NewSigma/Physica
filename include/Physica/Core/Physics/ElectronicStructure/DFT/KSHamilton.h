@@ -70,11 +70,11 @@ namespace Physica {
     template<Scalar T, bool IsSpinPolarized>
     KSHamilton<T, IsSpinPolarized>::KSHamilton(CrystalCell<T> cell_, T cutEnergyPsi_, T cutEnergyRho_)
             : cell(std::move(cell_))
+            , repLatt(cell.makeRepLattice())
             , cutEnergyPsi(cutEnergyPsi_)
-            , cutEnergyRho(cutEnergyRho_) {
+            , cutEnergyRho(cutEnergyRho_)
+            , basisDim(BasisType::makeGridDim(cutEnergyPsi, repLatt)) {
         assert(cutEnergyPsi * 4.0 < cutEnergyRho && "[Error]: Cut energy for charge density is too small");
-        repLatt = cell.makeRepLattice();
-        basisDim = BasisType::makeGridDim(cutEnergyPsi, repLatt);
         const Index3D fftDim = BasisType::makeGridDim(cutEnergyRho, repLatt);
         fft_rho = FFT3D(fftDim, FFTW::Estimate);
         fft_xc = FFT3D(fftDim, FFTW::Estimate);

@@ -21,10 +21,10 @@ namespace Physica {
             T temperatureT_,
             T timeStep_)
             : cell(std::move(cell_))
+            , ringPolymer(cell, numReplica)
             , fftContract(numContract, FFTW::Estimate) {
         assert(0 < numContract && numContract <= numReplica);
         assert(NumReplica == Dynamic || NumReplica == numReplica);
-        ringPolymer = RingPolymerType(cell, numReplica);
 
         const size_t dof = getDOF();
         forceBuffer.resize(dof, numReplica, 0);

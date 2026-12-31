@@ -80,9 +80,10 @@ namespace Physica {
     CellList<T>::CellList(LatticeMatrix lattice_, PositionMatrix cartesianPos, T cutoff_)
             : lattice(std::move(lattice_))
             , directPos(std::move(cartesianPos))
-            , cutoff(cutoff_) {
+            , cutoff(cutoff_)
+            , cellGridDim(makeGridDim(lattice, cutoff))
+            , neighShifts(makeNeighShifts(lattice)) {
         assert(cutoff.isPositive() && "[Error]: Invalid cutoff");
-        cellGridDim = makeGridDim(lattice, cutoff);
         cellAtomMap.resize(getNumParticle());
         cellStartOffset.resize(cellGridDim[0] * cellGridDim[1] * cellGridDim[2] + 1);
         cellStartOffset.back() = getNumParticle();
@@ -107,7 +108,6 @@ namespace Physica {
                 }
             }
         }
-        neighShifts = makeNeighShifts(lattice);
     }
 
     template<Scalar T>

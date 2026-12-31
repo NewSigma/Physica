@@ -117,13 +117,9 @@ namespace Physica {
 
     template<Scalar T, size_t NumReplica, BaroType Type>
     auto Berendsen<T, NumReplica, Type>::makeScaleMatrix(const InvLatticeMatrix& invLatt, const LatticeMatrix& deltaLattice) -> LatticeMatrix {
-        LatticeMatrix result;
-        if constexpr (Type == BaroType::Anisotropic)
-            result = deltaLattice * invLatt;
-        else {
-            result = deltaLattice * invLatt;
+        LatticeMatrix result = deltaLattice * invLatt;
+        if constexpr (Type != BaroType::Anisotropic)
             result.col(2).zeros();
-        }
         return result;
     }
 

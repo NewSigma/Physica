@@ -137,11 +137,12 @@ namespace Physica {
     auto CompactVector<Derived>::write(H5Loc& loc, const char* name) const -> DataSetType {
         const size_t length = Base::getLength();
         const auto memSpace = H5DataSpace<1>(length);
-        DataSpaceType fileSpace;
-        if constexpr (isDiffable())
-            fileSpace = DataSpaceType({length, DiffOrder + 1});
-        else
-            fileSpace = memSpace;
+        DataSpaceType fileSpace = [&]() noexcept -> DataSpaceType {
+            if constexpr (isDiffable())
+                return DataSpaceType({length, DiffOrder + 1});
+            else
+                return memSpace;
+        }();
 
         DataSetType dataset;
         if (loc.exists(name))

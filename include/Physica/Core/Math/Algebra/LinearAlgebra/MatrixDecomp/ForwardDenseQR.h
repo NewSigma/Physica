@@ -91,7 +91,7 @@ namespace Physica {
 
             matrixQ.values() = solver.getMatrixQ();
             working.values() = solver.getMatrixR();
-            taus = std::move(solver.getTaus());
+            taus = solver.getTaus();
             detQ = solver.calcDetQ();
         }
 

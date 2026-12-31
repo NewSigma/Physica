@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2025 Weibo He
+ * SPDX-FileCopyrightText: 2024-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -38,15 +38,16 @@ namespace Physica {
             memset(&resDesc, 0, sizeof(resDesc));
             resDesc.resType = cudaResourceTypeArray;
 
-            cudaChannelFormatDesc channelDesc;
-            if constexpr (std::is_same<T, float16>::value)
-                channelDesc = cudaCreateChannelDesc<int16_t>(); // cudaCreateChannelDescHalf() seems do not work using CUDA 12.6
-            else if constexpr (std::is_same<T, float32>::value)
-                channelDesc = cudaCreateChannelDesc<float>();
-            else if constexpr (std::is_same<T, float64>::value)
-                channelDesc = cudaCreateChannelDesc<double>();
-            else
-                channelDesc = cudaCreateChannelDesc<T>();
+            const auto channelDesc = [&]() noexcept {
+                if constexpr (std::is_same<T, float16>::value)
+                    return cudaCreateChannelDesc<int16_t>(); // cudaCreateChannelDescHalf() seems do not work using CUDA 12.6
+                else if constexpr (std::is_same<T, float32>::value)
+                    return cudaCreateChannelDesc<float>();
+                else if constexpr (std::is_same<T, float64>::value)
+                    return cudaCreateChannelDesc<double>();
+                else
+                    return cudaCreateChannelDesc<T>();
+            }();
             check(cudaMallocArray(&resDesc.res.array.array, &channelDesc, minor, major));
         }
 

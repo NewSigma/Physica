@@ -71,17 +71,18 @@ namespace Physica {
         const RealPack result_real = RealPack::select(isNeg, abs(v), w);
         const RealPack result_imag = RealPack::select(isNeg, RealPack::select(imag.isNegative(), -w, w), v);
 
-        RealPack result;
-        if constexpr (Size == 1)
-            result = RealPack::template blend<0, 2>(result_real, result_imag);
-        else if constexpr (Size == 2)
-            result = RealPack::template blend<0, 4, 2, 6>(result_real, result_imag);
-        else if constexpr (Size == 4)
-            result = RealPack::template blend<0, 8, 2, 10, 4, 12, 6, 14>(result_real, result_imag);
-        else {
-            static_assert(Size == 8, "[Error]: Unexpected size");
-            result = RealPack::template blend<0, 16, 2, 18, 4, 20, 6, 22, 8, 24, 10, 26, 12, 28, 14, 30>(result_real, result_imag);
-        }
+        const auto result = [&]() noexcept {
+            if constexpr (Size == 1)
+                return RealPack::template blend<0, 2>(result_real, result_imag);
+            else if constexpr (Size == 2)
+                return RealPack::template blend<0, 4, 2, 6>(result_real, result_imag);
+            else if constexpr (Size == 4)
+                return RealPack::template blend<0, 8, 2, 10, 4, 12, 6, 14>(result_real, result_imag);
+            else {
+                static_assert(Size == 8, "[Error]: Unexpected size");
+                return RealPack::template blend<0, 16, 2, 18, 4, 20, 6, 22, 8, 24, 10, 26, 12, 28, 14, 30>(result_real, result_imag);
+            }
+        }();
         return ResultType::asComplex(RealPack::select(norm.isZero(), RealPack(0), result));
     }
 
@@ -101,11 +102,12 @@ namespace Physica {
             const auto [re, im] = x.makeFullRealImag();
             const RealType factor = exp(re);
             const auto [s, c] = sincos(im);
-            RealType cs;
-            if constexpr (T::Prec == Float32)
-                cs = RealType::template blend<0, 4, 3, 7>(c, s);
-            else
-                cs = RealType::template blend<0, 2>(c, s);
+            const auto cs = [&]() noexcept {
+                if constexpr (T::Prec == Float32)
+                    return RealType::template blend<0, 4, 3, 7>(c, s);
+                else
+                    return RealType::template blend<0, 2>(c, s);
+            }();
             return ResultType::asComplex(factor * cs);
         }
     }
@@ -139,11 +141,12 @@ namespace Physica {
             const auto [x2re, x2im] = x2.makeFullRealImag();
             const auto im = arctan2(x2im, x2re);
 
-            RealType result;
-            if constexpr (T::Prec == Float32)
-                result = RealType::template blend<0, 4, 3, 7>(re, im);
-            else
-                result = RealType::template blend<0, 2>(re, im);
+            const auto result = [&]() noexcept {
+                if constexpr (T::Prec == Float32)
+                    return RealType::template blend<0, 4, 3, 7>(re, im);
+                else
+                    return RealType::template blend<0, 2>(re, im);
+            }();
             return ResultType::asComplex(result);
         }
     }
@@ -203,11 +206,12 @@ namespace Physica {
             const RealType abs_real = abs(re);
             const RealType norm1 = exp(T(-2) * abs_real);
             const auto [s, c] = sincos(RealType::select(re.isPositive(), -im, im));
-            RealType cs;
-            if constexpr (T::Prec == Float32)
-                cs = RealType::template blend<0, 4, 3, 7>(c, s);
-            else
-                cs = RealType::template blend<0, 2>(c, s);
+            const auto cs = [&]() noexcept {
+                if constexpr (T::Prec == Float32)
+                    return RealType::template blend<0, 4, 3, 7>(c, s);
+                else
+                    return RealType::template blend<0, 2>(c, s);
+            }();
             const auto temp = ResultType::asComplex(mul_addsub(norm1, cs, -cs) * T(0.5));
             return ResultType::asComplex(ResultType::asComplex(abs_real).real()) + ln(temp);
         }
