@@ -64,7 +64,9 @@ namespace Physica {
     decltype(auto) Flatten<M>::calc(size_t index) const {
         const size_t major = index / mat.getMaxMinor();
         const size_t minor = index % mat.getMaxMinor();
-        return mat.calcFromMajorMinor(major, minor);
+        const size_t row = mat.rowFromMajorMinor(major, minor);
+        const size_t col = mat.colFromMajorMinor(major, minor);
+        return mat.calc(row, col);
     }
 
     template<Matrix M>

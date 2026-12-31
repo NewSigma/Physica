@@ -168,11 +168,6 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    decltype(auto) RValueMatrix<Derived, ScalarT>::calcFromMajorMinor(size_t major, size_t minor) const {
-        return calc(rowFromMajorMinor(major, minor), colFromMajorMinor(major, minor));
-    }
-
-    template<class Derived, Scalar ScalarT>
     void RValueMatrix<Derived, ScalarT>::reverse(this const This& self, const Matrix auto& grad) noexcept {
         static_assert(isReverseDiff());
         static_assert(!Diffable<decltype(grad)>, "[Error]: The gradient of reverse diff must be a plain value");

@@ -38,7 +38,9 @@ namespace Physica {
     __device__ auto device_obj<Flatten<M>>::calc(size_t index, instanceof_x<ThreadBlock> auto block) const -> T {
         const size_t major = index / mat.getMaxMinor();
         const size_t minor = index % mat.getMaxMinor();
-        return mat.calcFromMajorMinor(major, minor, block);
+        const size_t row = mat.rowFromMajorMinor(major, minor);
+        const size_t col = mat.colFromMajorMinor(major, minor);
+        return mat.calc(row, col, block);
     }
 }
 

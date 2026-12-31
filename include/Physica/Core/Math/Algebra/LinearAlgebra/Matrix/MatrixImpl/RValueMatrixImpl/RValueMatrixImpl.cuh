@@ -182,11 +182,6 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    __device__ auto device_obj<RValueMatrix<Derived, ScalarT>>::calcFromMajorMinor(this const auto& self, size_t major, size_t minor) -> T {
-        return self.calc(rowFromMajorMinor(major, minor), colFromMajorMinor(major, minor));
-    }
-
-    template<class Derived, Scalar ScalarT>
     void device_obj<RValueMatrix<Derived, ScalarT>>::reverse(const Matrix auto&, const Matrix auto& grad) const noexcept {
         static_assert(isReverseDiff());
         Base::getDerived().reverse(grad);
