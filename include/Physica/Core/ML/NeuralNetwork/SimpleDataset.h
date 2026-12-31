@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2024 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -31,7 +31,8 @@ namespace Physica {
         SimpleDataset(This&&) noexcept = default;
         ~SimpleDataset() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] DataType operator[](size_t index) const;
         /* Operations */
         void reserve(size_t size);

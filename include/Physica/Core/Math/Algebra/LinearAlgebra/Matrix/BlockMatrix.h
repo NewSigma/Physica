@@ -26,7 +26,8 @@ namespace Physica {
         BlockMatrix(This&&) noexcept = default;
         ~BlockMatrix() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] ScalarType calc(size_t row, size_t col) const;
         void swap(This& __restrict obj) noexcept;

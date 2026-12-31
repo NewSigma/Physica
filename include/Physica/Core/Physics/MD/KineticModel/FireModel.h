@@ -19,6 +19,7 @@ namespace Physica {
      */
     template<Scalar T, unsigned int Dim>
     class FireModel {
+        using This = FireModel;
     public:
         using MDType = RPMD<T, Dim, 1>;
     private:
@@ -45,7 +46,8 @@ namespace Physica {
         FireModel(FireModel&&) noexcept = default;
         ~FireModel() = default;
         /* Operators */
-        FireModel& operator=(FireModel obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void paramStep(MDType& rpmd);
         void mixingStep(MDType& rpmd);

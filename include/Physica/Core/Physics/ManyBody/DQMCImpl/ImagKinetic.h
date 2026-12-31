@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025 Weibo He
+ * SPDX-FileCopyrightText: 2025-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -33,7 +33,8 @@ namespace Physica {
         ImagKinetic(This&&) noexcept = default;
         ~ImagKinetic() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         Vector2D<Tr> calcDelta(int site, int split, Tr alpha) const noexcept;
         Vector2D<T> calcRatio(int site, Vector2D<Tr> deltas) const noexcept;

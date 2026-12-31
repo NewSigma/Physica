@@ -51,7 +51,8 @@ namespace Physica {
         KSSolver(KSSolver&&) noexcept = default;
         ~KSSolver() = default;
         /* Operators */
-        KSSolver& operator=(KSSolver obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         bool solve(T criteria, size_t maxIte);
 
@@ -99,12 +100,6 @@ namespace Physica {
             if constexpr (IsSpinPolarized)
                 eigSolver[SpinState::Down].resize(planeWaveCount, numBand);
         }
-    }
-
-    template<Scalar T, class XCProvider>
-    KSSolver<T, XCProvider>& KSSolver<T, XCProvider>::operator=(KSSolver obj) noexcept {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T, class XCProvider>

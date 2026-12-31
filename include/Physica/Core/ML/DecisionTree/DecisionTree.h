@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2024 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -23,6 +23,7 @@ namespace Physica {
      */
     template<Scalar T, DecisionTreeType Type>
     class DecisionTree {
+        using This = DecisionTree;
         using MatrixType = DenseMatrix<T>;
         using VectorType = VectorND<T>;
     public:
@@ -36,7 +37,7 @@ namespace Physica {
     private:
         enum NodeType {
             Regression,
-            Classify
+            Classify,
         };
 
         size_t featureId;
@@ -49,7 +50,8 @@ namespace Physica {
         DecisionTree(DecisionTree&&) noexcept = default;
         ~DecisionTree() = default;
         /* Operators */
-        DecisionTree& operator=(DecisionTree tree) noexcept;
+        This& operator=(const This&) noexcept;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T predict(const VectorType& features) const;
         void swap(DecisionTree& __restrict tree) noexcept;

@@ -39,7 +39,8 @@ namespace Physica {
         Hessenberg(This&&) noexcept = default;
         ~Hessenberg() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void resize(size_t size);
         void swap(This& __restrict obj) noexcept;

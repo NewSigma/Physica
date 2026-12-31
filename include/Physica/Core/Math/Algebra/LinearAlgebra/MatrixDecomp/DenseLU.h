@@ -32,7 +32,8 @@ namespace Physica {
         DenseLU(This&&) noexcept = default;
         ~DenseLU() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void compute();
         void compute_mkl();

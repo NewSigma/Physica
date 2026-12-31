@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022 Weibo He
+ * SPDX-FileCopyrightText: 2022-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -24,7 +24,8 @@ namespace Physica {
         Xdatcar(Xdatcar&&) noexcept = default;
         ~Xdatcar() = default;
         /* Operators */
-        Xdatcar& operator=(Xdatcar xdatcar) noexcept;
+        Xdatcar& operator=(const Xdatcar&) = delete;
+        Xdatcar& operator=(Xdatcar&&) noexcept = default;
         /* Operations */
         bool step();
         void swap(Xdatcar& __restrict xdatcar) noexcept;

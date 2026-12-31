@@ -81,7 +81,8 @@ namespace Physica {
         SeedSequence(This&&) noexcept = default;
         ~SeedSequence() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<class InputIter>
         void seed(InputIter begin, InputIter end) noexcept;

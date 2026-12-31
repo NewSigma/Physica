@@ -42,7 +42,8 @@ namespace Physica {
         Adam(Adam&&) noexcept = default;
         ~Adam() = default;
         /* Operators */
-        Adam& operator=(Adam obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void step(Diffable auto& target);
         void step(Diffable auto& target, Diffable auto&... targets);
@@ -65,12 +66,6 @@ namespace Physica {
         assert(args.beta2.isPositive() && args.beta2 < T(1));
         assert(args.epsilon.isPositive());
         assert(!args.decay.isNegative() && args.decay < T(1));
-    }
-
-    template<Scalar T>
-    auto Adam<T>::operator=(Adam obj) noexcept -> Adam& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T>

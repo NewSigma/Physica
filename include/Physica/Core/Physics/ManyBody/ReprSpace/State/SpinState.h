@@ -27,7 +27,8 @@ namespace Physica {
         SpinState(This&&) noexcept = default;
         ~SpinState() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] bool operator==(const This& other) const noexcept;
         [[nodiscard]] auto operator<=>(const This& other) const noexcept;
         [[nodiscard]] bool operator[](int8_t site) const noexcept { return isOccupy(site); }

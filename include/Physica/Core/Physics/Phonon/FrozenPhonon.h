@@ -35,7 +35,8 @@ namespace Physica {
         FrozenPhonon(This&&) noexcept = default;
         ~FrozenPhonon() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] RSpaceFCGrid makeForceConstants(auto& forceModel) const;
         template<class ForceModel>
@@ -63,12 +64,6 @@ namespace Physica {
     template<Scalar T>
     FrozenPhonon<T>::FrozenPhonon(MDCellType unitCell, Index3D superSize, T displace_)
             : Base(std::move(unitCell), superSize), displace(displace_) {}
-
-    template<Scalar T>
-    FrozenPhonon<T>& FrozenPhonon<T>::operator=(FrozenPhonon obj) noexcept {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T>
     auto FrozenPhonon<T>::makeForceConstants(auto& forceModel) const -> RSpaceFCGrid {

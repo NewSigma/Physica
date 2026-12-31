@@ -21,6 +21,7 @@ namespace Physica {
      */
     template<Scalar T, size_t RowAtCompile = Dynamic, size_t ColAtCompile = Dynamic>
     class SVD : public Deflatable {
+        using This = SVD;
         static_assert(!T::isComplex(), "[Error]: SVD class do not support complex data");
         using Base = Deflatable;
         using Tr = T::RealType;
@@ -44,7 +45,8 @@ namespace Physica {
         SVD(SVD&&) noexcept = default;
         ~SVD() = default;
         /* Operators */
-        SVD& operator=(SVD obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void compute(const Matrix auto& source);
         void sort();
@@ -73,12 +75,6 @@ namespace Physica {
     SVD<T, RowAtCompile, ColAtCompile>::SVD(const Matrix auto& source)
             : SVD(source.getRow(), source.getCol()) {
         compute(source);
-    }
-
-    template<Scalar T, size_t RowAtCompile, size_t ColAtCompile>
-    auto SVD<T, RowAtCompile, ColAtCompile>::operator=(SVD obj) noexcept -> SVD& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T, size_t RowAtCompile, size_t ColAtCompile>

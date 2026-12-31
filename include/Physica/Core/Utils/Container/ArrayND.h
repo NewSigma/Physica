@@ -47,7 +47,8 @@ namespace Physica {
         ArrayND(This&&) noexcept = default;
         ~ArrayND() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] auto& operator[](this auto&&, const IndexType& indices) noexcept;
         [[nodiscard]] auto& operator[](this auto&&, std::integral auto... dims) noexcept;
         [[nodiscard]] bool operator==(this const This& lhs, const This& rhs);

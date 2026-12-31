@@ -42,7 +42,8 @@ namespace Physica {
         HardCore(This&&) noexcept = default;
         ~HardCore() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void nve_step(RingPolymerType& ringPolymer, T deltaT);
         void updateMass(const RingPolymerType& ringPolymer);

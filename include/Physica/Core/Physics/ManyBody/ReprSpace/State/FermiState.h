@@ -26,7 +26,8 @@ namespace Physica {
         FermiState(This&&) noexcept = default;
         ~FermiState() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] bool operator==(const This& other) const noexcept;
         [[nodiscard]] auto operator<=>(const This& other) const noexcept;
         [[nodiscard]] This operator<<(int shift) const noexcept { return This(spinUp << shift, spinDown << shift); }

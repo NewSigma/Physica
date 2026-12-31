@@ -41,7 +41,8 @@ namespace Physica {
         device_obj(This&&) noexcept = default;
         ~device_obj() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] __host__ __device__ T pot_functor(size_t i, size_t j, T r, T r2) const;
         [[nodiscard]] __host__ __device__ T force_functor(size_t i, size_t j, T r, T r2) const;

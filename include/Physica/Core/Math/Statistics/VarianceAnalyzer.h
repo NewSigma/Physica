@@ -30,7 +30,8 @@ namespace Physica {
         VarianceAnalyzer(This&&) noexcept = default;
         ~VarianceAnalyzer() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] VectorND<T>& operator[](size_t i) noexcept { return data[i]; }
         [[nodiscard]] const VectorND<T>& operator[](size_t i) const noexcept { return data[i]; }
         /* Operations */

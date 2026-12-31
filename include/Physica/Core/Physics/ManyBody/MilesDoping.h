@@ -35,7 +35,8 @@ namespace Physica {
         MilesDoping(This&&) noexcept = default;
         ~MilesDoping() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<RNG R>
         [[nodiscard]] std::pair<Tr, Tr> solve(Tr target, Tr mu, auto& dqmc, auto&&... args);
@@ -54,12 +55,6 @@ namespace Physica {
             , mus(size_t(numStep_) + 1) {
         assert(kappa0.isPositive() && "[Error]: Initial compressibility must be positive");
         assert(numStep_ > 0 && "[Error]: At least one step is required");
-    }
-
-    template<Scalar T>
-    auto MilesDoping<T>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T>

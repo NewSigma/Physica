@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2024 Weibo He
+ * SPDX-FileCopyrightText: 2022-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -34,7 +34,8 @@ namespace Physica {
         LDA(LDA&&) noexcept = default;
         ~LDA() = default;
         /* Operators */
-        LDA& operator=(LDA lda) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void fill(const DensityType& density, PotType& xc);
         void swap(LDA& __restrict lda) noexcept;
@@ -50,12 +51,6 @@ namespace Physica {
                                                         , buffer1(bufferSize)
                                                         , buffer2(bufferSize)
                                                         , buffer3(bufferSize) {}
-
-    template<Scalar T, LDAType type>
-    LDA<T, type, true>& LDA<T, type, true>::operator=(LDA lda) noexcept {
-        swap(lda);
-        return *this;
-    }
 
     template<Scalar T, LDAType type>
     void LDA<T, type, true>::fill(const DensityType& density, PotType& xc) {
@@ -148,7 +143,8 @@ namespace Physica {
         LDA(LDA&&) noexcept = default;
         ~LDA() = default;
         /* Operators */
-        LDA& operator=(LDA lda) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void fill(const DensityType& density, PotType& xc);
         void swap(LDA& __restrict lda) noexcept;
@@ -161,12 +157,6 @@ namespace Physica {
 
     template<Scalar T, LDAType type>
     LDA<T, type, false>::LDA(size_t bufferSize) : buffer(bufferSize) {}
-
-    template<Scalar T, LDAType type>
-    LDA<T, type, false>& LDA<T, type, false>::operator=(LDA lda) noexcept {
-        swap(lda);
-        return *this;
-    }
 
     template<Scalar T, LDAType type>
     void LDA<T, type, false>::fill(const DensityType& density, PotType& xc) {

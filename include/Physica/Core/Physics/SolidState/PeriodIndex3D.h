@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2025 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -25,7 +25,8 @@ namespace Physica {
         PeriodIndex3D(This&&) noexcept = default;
         ~PeriodIndex3D() = default;
         /* Operators */
-        __host__ __device__ This& operator=(This obj) noexcept { swap(obj); return *this; }
+        __host__ __device__ This& operator=(const This&) = default;
+        __host__ __device__ This& operator=(This&&) noexcept = default;
         [[nodiscard]] __host__ __device__ operator Index3D() const noexcept { return index; }
         [[nodiscard]] __host__ __device__ Index1D operator[](int i) const noexcept { return index[i]; }
         [[nodiscard]] __host__ __device__ This operator+(const This& other) const noexcept;

@@ -29,7 +29,8 @@ namespace Physica {
         SparseMatrix(This&&) noexcept = default;
         ~SparseMatrix() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         This& operator=(const Matrix auto& m);
         /* Operations */
         [[nodiscard]] T calc(size_t row, size_t col) const;

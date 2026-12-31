@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2024 Weibo He
+ * SPDX-FileCopyrightText: 2020-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -12,6 +12,7 @@
 namespace Physica {
     template<Scalar T>
     class Rectangle1 : public Element<Rectangle1<T>> {
+        using This = Rectangle1;
     public:
         using Base = Element<Rectangle1<T>>;
         using typename Base::VectorType;
@@ -34,7 +35,8 @@ namespace Physica {
         Rectangle1(Rectangle1&&) noexcept = default;
         ~Rectangle1() = default;
         /* Operators */
-        Rectangle1& operator=(Rectangle1 elem) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void swap(Rectangle1& __restrict elem) noexcept;
         /* Getters */

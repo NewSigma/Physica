@@ -33,7 +33,8 @@ namespace Physica {
         device_obj(This&&) noexcept = default;
         ~device_obj() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void batch(size_t index, Array<T*, 3> handles) noexcept;
         void batch(size_t index, const Matrix auto& a, const Matrix auto& b, Matrix auto& c) noexcept;
@@ -70,12 +71,6 @@ namespace Physica {
     device_obj<BatchedGEMM<T>>::device_obj(const Operands& operands_, PointerTable ptrs_)
             : ptrs(std::move(ptrs_)), operands(operands_) {
         d_ptrs.resize(3, getBatchSize());
-    }
-
-    template<Scalar T>
-    auto device_obj<BatchedGEMM<T>>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T>

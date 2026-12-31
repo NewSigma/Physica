@@ -33,7 +33,8 @@ namespace Physica {
         H5DataSpace(This&&) noexcept = default;
         ~H5DataSpace() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void selectHyperslab(H5S_seloper_t op, const SizeArray& count, const SizeArray& start);
         template<size_t SubDim>
@@ -68,12 +69,6 @@ namespace Physica {
 
     template<size_t Dim>
     H5DataSpace<Dim>::H5DataSpace(SizeArray dims, SizeArray maxdims) : H5ID(H5Screate_simple(Dim, dims.data(), maxdims.data())) {}
-
-    template<size_t Dim>
-    H5DataSpace<Dim>& H5DataSpace<Dim>::operator=(This obj) noexcept {
-        swap(obj);
-        return *this;
-    }
 
     template<size_t Dim>
     void H5DataSpace<Dim>::selectHyperslab(H5S_seloper_t op, const SizeArray& count, const SizeArray& start) {

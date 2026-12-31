@@ -54,7 +54,8 @@ namespace Physica {
         Vegas(This&&) noexcept = default;
         ~Vegas() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void mesh_uniform(size_t dim);
         void mesh_tanh(size_t dim, Trv range);

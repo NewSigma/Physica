@@ -23,7 +23,8 @@ namespace Physica {
         Dropout(This&&) noexcept = default;
         ~Dropout() = default;
         /* Operator */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<RNG R>
         [[nodiscard]] CoDiff<VectorND<T>> forward(const VectorND<T>& x) const;

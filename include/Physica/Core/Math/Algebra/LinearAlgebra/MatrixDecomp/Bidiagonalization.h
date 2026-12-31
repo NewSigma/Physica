@@ -38,7 +38,8 @@ namespace Physica {
         Bidiagonalization(This&&) noexcept = default;
         ~Bidiagonalization() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void compute(const Matrix auto& source);
         void resize(size_t row, size_t col);

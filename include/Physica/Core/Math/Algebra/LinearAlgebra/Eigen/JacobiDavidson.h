@@ -63,7 +63,8 @@ namespace Physica {
         JacobiDavidson(This&&) noexcept = default;
         ~JacobiDavidson() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void compute(const Matrix auto& source, const VectorND<T>& initial, T eigenGoal = T(InvalidGoal));
         void sort();

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2024 Weibo He
+ * SPDX-FileCopyrightText: 2022-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -29,7 +29,8 @@ namespace Physica {
         SavitzkyGolay(SavitzkyGolay&&) noexcept = default;
         ~SavitzkyGolay() = default;
         /* Operators */
-        SavitzkyGolay& operator=(SavitzkyGolay filter) noexcept { swap(filter); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void smooth(Vector auto& data) const;
         void smooth_zero(Vector auto& data) const;

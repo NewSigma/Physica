@@ -13,6 +13,7 @@
 namespace Physica {
     template<Scalar T>
     class PhononDOS {
+        using This = PhononDOS;
     public:
         using SolverType = PhononSolver<T>;
         using ElementType = CuboidLinear<T>;
@@ -34,7 +35,8 @@ namespace Physica {
         PhononDOS(PhononDOS&&) noexcept = default;
         ~PhononDOS() = default;
         /* Operators */
-        PhononDOS& operator=(PhononDOS obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T calcDOS(T freq) const;
         [[nodiscard]] T calcDOS(T freq, size_t band) const;

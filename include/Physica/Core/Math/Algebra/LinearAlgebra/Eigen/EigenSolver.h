@@ -43,7 +43,8 @@ namespace Physica {
         EigenSolver(This&&) noexcept = default;
         ~EigenSolver() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void compute(const Matrix auto& source);
         void compute_base(const Matrix auto& source);

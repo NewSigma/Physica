@@ -45,7 +45,8 @@ namespace Physica {
         PWscfIn(This&&) noexcept = default;
         ~PWscfIn() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         friend std::ostream& operator<<(std::ostream& os, const This& input);
         friend std::istream& operator>>(std::istream& is, This& input);
         /* Operations */

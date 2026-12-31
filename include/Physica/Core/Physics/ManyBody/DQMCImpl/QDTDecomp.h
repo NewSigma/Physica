@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025 Weibo He
+ * SPDX-FileCopyrightText: 2025-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -32,7 +32,8 @@ namespace Physica {
         QDTDecomp(This&&) noexcept = default;
         ~QDTDecomp() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] This operator*(const This& other) const;
         /* Operations */
         void compute(const Matrix auto& source);

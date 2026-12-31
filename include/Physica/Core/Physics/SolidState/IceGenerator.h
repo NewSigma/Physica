@@ -33,7 +33,8 @@ namespace Physica {
         IceGenerator(This&&) noexcept = default;
         ~IceGenerator() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] Array<CrystalCellType> exhaust();
         template<RNG R>

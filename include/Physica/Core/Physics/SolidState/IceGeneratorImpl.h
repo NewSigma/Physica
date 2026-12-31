@@ -23,12 +23,6 @@ namespace Physica {
     }
 
     template<Scalar T>
-    auto IceGenerator<T>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
-    }
-
-    template<Scalar T>
     auto IceGenerator<T>::exhaust() -> Array<CrystalCellType> {
         Array<CrystalCellType> result{};
         PositionMatrix pos = prepareRun();

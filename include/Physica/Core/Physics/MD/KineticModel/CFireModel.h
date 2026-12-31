@@ -32,7 +32,8 @@ namespace Physica {
         CFireModel(CFireModel&&) noexcept = default;
         ~CFireModel() = default;
         /* Operators */
-        CFireModel& operator=(CFireModel obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         using Base::paramStep;
         void nve_step(MDType& rpmd) const;

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2024 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -30,7 +30,8 @@ namespace Physica {
         LJModel1(This&&) noexcept = default;
         ~LJModel1() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void swap(This& __restrict obj) noexcept;
         /* Static members */
@@ -42,12 +43,6 @@ namespace Physica {
     LJModel1<T, IsSmallCell>::LJModel1(T sigma_, T epsilon_, Tv cutoff)
             : Base(), sigma(std::move(sigma_)), epsilon(std::move(epsilon_)), factor(Tv(12) * epsilon / sigma) {
         Base::setCutoff(std::move(cutoff));
-    }
-
-    template<Scalar T, bool IsSmallCell>
-    auto LJModel1<T, IsSmallCell>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T, bool IsSmallCell>

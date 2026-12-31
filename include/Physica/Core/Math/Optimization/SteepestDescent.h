@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2025 Weibo He
+ * SPDX-FileCopyrightText: 2020-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -12,6 +12,7 @@
 namespace Physica {
     template<Scalar T, size_t Dim>
     class SteepestDescent {
+        using This = SteepestDescent;
     public:
         using VectorType = DenseVector<T, Dim>;
     private:
@@ -26,7 +27,8 @@ namespace Physica {
         SteepestDescent(SteepestDescent&&) noexcept = default;
         ~SteepestDescent() = default;
         /* Operators */
-        SteepestDescent& operator=(SteepestDescent obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void init(VectorType initial, std::invocable<VectorType> auto fn, std::invocable<VectorType> auto grad);
         void step(std::invocable<VectorType> auto fn, std::invocable<VectorType> auto grad);

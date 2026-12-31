@@ -28,7 +28,8 @@ namespace Physica {
         device_obj(This&& obj) noexcept = default;
         ~device_obj() = default;
         /* Operators */
-        __host__ __device__ This& operator=(device_obj obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         using Base::resize;
         [[nodiscard]] __host__ __device__ host_obj toHost() const { return *this; }

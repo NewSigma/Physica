@@ -42,7 +42,8 @@ namespace Physica {
         DQMC(This&&) noexcept = default;
         ~DQMC() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<RNG R>
         void step_random();

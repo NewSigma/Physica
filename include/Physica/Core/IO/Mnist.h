@@ -50,7 +50,8 @@ namespace Physica {
         Mnist(Mnist&&) noexcept = default;
         ~Mnist() = default;
         /* Operators */
-        Mnist& operator=(Mnist obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<Vector V> DatasetType<V> makeTrainDataset() const;
         template<Vector V> DatasetType<V> makeTestDataset() const;

@@ -35,7 +35,8 @@ namespace Physica {
         device_obj(This&&) noexcept = default;
         ~device_obj() = default;
         /* Operators */
-        This& operator=(device_obj obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] CoDiff<device_obj<VectorND<T>>> forward(const Vector auto& x) const;
         [[nodiscard]] CoDiff<device_obj<MatrixND<T>>> forward(const Matrix auto& x) const;

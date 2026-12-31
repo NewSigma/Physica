@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2025 Weibo He
+ * SPDX-FileCopyrightText: 2021-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -15,6 +15,7 @@
 namespace Physica {
     template<Scalar T>
     class PlainWaveBasis {
+        using This = PlainWaveBasis;
         using ComplexType = Complex<T>;
         using GridType = DenseTensor<ComplexType, 3>;
         using LatticeMatrix = PeriodicCell<T, 3>::LatticeMatrix;
@@ -29,7 +30,8 @@ namespace Physica {
         PlainWaveBasis(PlainWaveBasis&&) noexcept = default;
         ~PlainWaveBasis() = default;
         /* Operators */
-        PlainWaveBasis& operator=(PlainWaveBasis obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         PlainWaveBasis& operator=(const Vector auto& statePsi);
         /* Operations */
         [[nodiscard]] Vector3D<T> makeWaveVector(size_t x, size_t y, size_t z) const noexcept;
@@ -58,12 +60,6 @@ namespace Physica {
             : repLatt(std::move(repLatt_))
             , cutEnergyPsi(cutEnergyPsi_) {
         coeffGrid.resize(makeGridDim(cutEnergyPsi, repLatt));
-    }
-
-    template<Scalar T>
-    PlainWaveBasis<T>& PlainWaveBasis<T>::operator=(PlainWaveBasis<T> obj) noexcept {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T>

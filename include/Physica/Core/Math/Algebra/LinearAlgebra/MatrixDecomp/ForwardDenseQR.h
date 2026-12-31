@@ -34,7 +34,8 @@ namespace Physica {
         DenseQR(This&&) noexcept = default;
         ~DenseQR() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<Matrix M>
         void compute(const M& source);
@@ -69,12 +70,6 @@ namespace Physica {
     DenseQR<Diff<Tv, DiffMode::Forward, 1>, Pivot>::DenseQR(const Matrix auto& source)
             : DenseQR(source.getRow(), source.getCol()) {
         compute(source);
-    }
-
-    template<Scalar Tv, bool Pivot>
-    auto DenseQR<Diff<Tv, DiffMode::Forward, 1>, Pivot>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar Tv, bool Pivot>

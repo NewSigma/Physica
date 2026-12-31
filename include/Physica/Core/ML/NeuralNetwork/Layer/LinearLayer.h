@@ -34,7 +34,8 @@ namespace Physica {
         LinearLayer(This&&) noexcept = default;
         ~LinearLayer() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] CoDiff<VectorND<T>> forward(const Vector auto& x) const;
         void reverse(const This& __restrict other) const noexcept;

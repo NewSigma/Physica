@@ -11,6 +11,7 @@
 namespace Physica {
     template<Scalar T>
     class Normal {
+        using This = Normal;
         T mean;
         T deviation;
     public:
@@ -19,7 +20,8 @@ namespace Physica {
         Normal(Normal&&) noexcept = default;
         ~Normal() = default;
         /* Operator */
-        Normal& operator=(Normal obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] T operator()(const T& x) const noexcept;
         [[nodiscard]] VectorND<T> operator()(const Vector auto& x) const;
         /* Operations */

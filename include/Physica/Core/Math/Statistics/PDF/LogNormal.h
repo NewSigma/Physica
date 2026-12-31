@@ -11,6 +11,7 @@
 namespace Physica {
     template<Scalar T>
     class LogNormal {
+        using This = LogNormal;
         Normal<T> normal;
     public:
         LogNormal(T logMean, T logDevia);
@@ -18,7 +19,8 @@ namespace Physica {
         LogNormal(LogNormal&&) noexcept = default;
         ~LogNormal() = default;
         /* Operators */
-        LogNormal& operator=(LogNormal obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] T operator()(const T& x) const noexcept;
         [[nodiscard]] VectorND<T> operator()(const Vector auto& x) const;
         /* Operations */

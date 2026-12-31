@@ -62,7 +62,8 @@ namespace Physica {
         RPMD(RPMD&&) noexcept = default;
         ~RPMD() = default;
         /* Operators */
-        RPMD& operator=(RPMD obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<ExecutePolicy P = Sequential>
         void updateForce(auto& model);

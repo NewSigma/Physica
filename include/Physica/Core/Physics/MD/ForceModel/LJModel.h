@@ -19,11 +19,12 @@ namespace Physica {
         CoDiff<T> sigma1;
     public:
         LJModel(T sigma_, Tv cutoff);
-        LJModel(const This&) = default;
+        LJModel(const This&) = delete;
         LJModel(This&&) noexcept = default;
         ~LJModel() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void swap(This& __restrict obj) noexcept;
         /* Static members */
@@ -35,12 +36,6 @@ namespace Physica {
     LJModel<T, IsSmallCell>::LJModel(T sigma_, Tv cutoff)
             : Base(), sigma(std::move(sigma_)), sigma1(Tv(6) / sigma) {
         Base::setCutoff(std::move(cutoff));
-    }
-
-    template<Scalar T, bool IsSmallCell>
-    auto LJModel<T, IsSmallCell>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T, bool IsSmallCell>

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2025 Weibo He
+ * SPDX-FileCopyrightText: 2024-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -11,6 +11,7 @@
 namespace Physica {
     template<Scalar T>
     class DeepModelDataset {
+        using This = DeepModelDataset;
         using CellType = CrystalCell<T>;
         using CellArray = Array<CellType>;
         using VectorType = VectorND<T>;
@@ -25,7 +26,8 @@ namespace Physica {
         DeepModelDataset(DeepModelDataset&&) noexcept = default;
         ~DeepModelDataset() = default;
         /* Operators */
-        DeepModelDataset& operator=(DeepModelDataset obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void append(CellType cell, T energy, VectorType force);
         H5Group read(const H5Loc& loc, const char* name);

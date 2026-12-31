@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2024 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -24,7 +24,8 @@ namespace Physica {
         PWscfOut(This&&) noexcept = default;
         ~PWscfOut() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] VectorND<ScalarType> makeTotalForces();
         void swap(This& __restrict obj) noexcept;

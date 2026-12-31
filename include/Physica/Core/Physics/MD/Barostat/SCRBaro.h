@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2025 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -19,6 +19,7 @@ namespace Physica {
      */
     template<Scalar T, size_t NumReplica, BaroType Type, RNG R>
     class SCRBaro : private Berendsen<T, NumReplica, Type> {
+        using This = SCRBaro;
         using Base = Berendsen<T, NumReplica, Type>;
         using typename Base::MDCellType;
         using typename Base::LatticeMatrix;
@@ -31,7 +32,8 @@ namespace Physica {
         SCRBaro(SCRBaro&&) noexcept = default;
         ~SCRBaro() = default;
         /* Operators */
-        SCRBaro& operator=(SCRBaro obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<class ForceModel>
         void npt_step(auto& rpmd, const LatticeMatrix& stress, T deltaT);

@@ -16,11 +16,6 @@ H5Attribute::H5Attribute(H5ID id) noexcept : H5ID(std::move(id)) {
     assert(isa<H5Attribute>());
 }
 
-H5Attribute& H5Attribute::operator=(H5Attribute obj) noexcept {
-    swap(obj);
-    return *this;
-}
-
 void H5Attribute::read(const H5Type& dtype, void* buf) const {
     H5Aread(getHID(), dtype.getHID(), buf);
 }

@@ -14,6 +14,7 @@ namespace Physica {
      */
     template<Scalar T>
     class SGD : public OptBase<T> {
+        using This = SGD;
         T lr;
     public:
         SGD(T lr_);
@@ -21,7 +22,8 @@ namespace Physica {
         SGD(SGD&&) noexcept = default;
         ~SGD() = default;
         /* Operators */
-        SGD& operator=(SGD obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void step(Diffable auto& target) const;
         void step(Diffable auto& target, Diffable auto&... targets) const;

@@ -17,11 +17,6 @@ MatrixChainAnalyser::MatrixChainAnalyser(std::span<const size_t> dims)
     dynamicProgram(dims);
 }
 
-auto MatrixChainAnalyser::operator=(This obj) noexcept -> This& {
-    swap(obj);
-    return *this;
-}
-
 void MatrixChainAnalyser::dynamicProgram(std::span<const size_t> dims) {
     const size_t length = getLength();
     for (size_t l = 1; l < length; ++l) { //(l + 1) is the length of sub-chain.

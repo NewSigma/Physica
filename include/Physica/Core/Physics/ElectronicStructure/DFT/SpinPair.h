@@ -16,6 +16,7 @@ namespace Physica {
 
     template<class T, bool IsSpinPolarized>
     class SpinPair : public Traits<SpinPair<T, IsSpinPolarized>>::Base {
+        using This = SpinPair;
         using Base = Traits<SpinPair<T, IsSpinPolarized>>::Base;
         constexpr static unsigned char NumSpin = Base::getLength();
     public:
@@ -26,7 +27,8 @@ namespace Physica {
         SpinPair(SpinPair&&) noexcept = default;
         ~SpinPair() = default;
         /* Operators */
-        SpinPair& operator=(SpinPair pair) noexcept { swap(pair); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] T& operator[](SpinState spin) { return Base::operator[](IsSpinPolarized ? int(spin) : 0); }
         [[nodiscard]] const T& operator[](SpinState spin) const { return Base::operator[](IsSpinPolarized ? int(spin) : 0); }
         /* Operations */

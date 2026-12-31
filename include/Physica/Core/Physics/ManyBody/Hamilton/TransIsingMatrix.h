@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2025 Weibo He
+ * SPDX-FileCopyrightText: 2024-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -34,7 +34,8 @@ namespace Physica {
         TransIsingMatrix(This&&) noexcept = default;
         ~TransIsingMatrix() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
 
         [[nodiscard]] auto operator*(this auto&& self, Vector auto&& v) noexcept;
         /* Operations */

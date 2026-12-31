@@ -12,6 +12,7 @@
 namespace Physica {
     template<Scalar T, unsigned int Dim>
     class MSD {
+        using This = MSD;
         using MDCellType = MDCell<T, Dim>;
         using PositionMatrix = MDCellType::PositionMatrix;
         using VectorType = DenseVector<T, Dim>;
@@ -25,7 +26,8 @@ namespace Physica {
         MSD(MSD&&) noexcept = default;
         ~MSD() = default;
         /* Operators */
-        MSD& operator=(MSD obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void sample(const MDCellType& sample);
         template<size_t NumReplica, class ForceMatrixAllocator>

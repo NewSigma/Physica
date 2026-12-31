@@ -26,7 +26,8 @@ namespace Physica {
         ProcessFuture(This&&) noexcept = default;
         ~ProcessFuture() = default;
         /* Operators */
-        This& operator=(This future) noexcept { swap(future); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] int wait();
         void swap(This& __restrict obj) noexcept;

@@ -16,6 +16,7 @@ namespace Physica {
 
     template<Scalar T, bool isSpinPolarized>
     class BandGrid {
+        using This = BandGrid;
         using KPointGrid = ArrayND<KPoint<T, 0, isSpinPolarized>, 3>;
         using LatticeMatrix = CrystalCell<T>::LatticeMatrix;
 
@@ -29,7 +30,8 @@ namespace Physica {
         BandGrid(BandGrid&&) noexcept = default;
         ~BandGrid() = default;
         /* Operators */
-        BandGrid& operator=(BandGrid band) noexcept { swap(band); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void swap(BandGrid& __restrict band) noexcept;
         /* Getters */

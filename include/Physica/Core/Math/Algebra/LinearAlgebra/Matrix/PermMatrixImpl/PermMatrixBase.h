@@ -23,7 +23,8 @@ namespace Physica {
         PermMatrixBase(This&&) noexcept = default;
         ~PermMatrixBase() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] This inv() const noexcept;
         [[nodiscard]] This transpose() const noexcept;

@@ -44,7 +44,8 @@ namespace Physica {
         FreeModel(This&&) noexcept = default;
         ~FreeModel() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void nve_step(RingPolymerType& ringPolymer, T deltaT);
         void npt_step(MDType& rpmd, auto& barostat, T deltaT);
@@ -142,7 +143,6 @@ namespace Physica {
         for (size_t i = 0; i < dof; ++i)
             do_nve_step_impl(i, ringPolymer, input, output);
     }
-
 
     template<Scalar T, unsigned int Dim, size_t NumReplica, RPMDIntegrator Integrator>
     void FreeModel<T, Dim, NumReplica, Integrator>::pre_nve_step_impl(

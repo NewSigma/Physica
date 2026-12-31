@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024 Weibo He
+ * SPDX-FileCopyrightText: 2024-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -12,6 +12,7 @@
 namespace Physica {
     template<Scalar T, class RandomPoolType>
     class GaussRandomPool {
+        using This = GaussRandomPool;
     public:
         using Generator = RandomPoolType::Generator;
     private:
@@ -22,7 +23,8 @@ namespace Physica {
         GaussRandomPool(GaussRandomPool&&) noexcept = default;
         ~GaussRandomPool() = default;
         /* Operators */
-        GaussRandomPool& operator=(GaussRandomPool obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] T operator()() const noexcept;
         /* Operations */
         template<RNG R>

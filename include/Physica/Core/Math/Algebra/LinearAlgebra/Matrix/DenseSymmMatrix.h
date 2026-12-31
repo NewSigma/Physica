@@ -29,8 +29,11 @@ namespace Physica {
         DenseSymmMatrix(This&&) noexcept = default;
         ~DenseSymmMatrix() = default;
         /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         using Base::operator=;
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const Base&) = delete;
+        This& operator=(Base&&) = delete;
 
         auto operator=(Scalar auto x) noexcept -> This&;
         [[nodiscard]] bool operator==(this const auto& self, const Matrix auto& other) noexcept;

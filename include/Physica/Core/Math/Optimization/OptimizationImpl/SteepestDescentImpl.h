@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2025 Weibo He
+ * SPDX-FileCopyrightText: 2020-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -13,12 +13,6 @@ namespace Physica {
     SteepestDescent<T, Dim>::SteepestDescent(T maxStepSize, T decreaseCondNum, T curvatureCondNum)
             : nowY(std::numeric_limits<T>::max())
             , lineSearch(maxStepSize, decreaseCondNum, curvatureCondNum) {}
-
-    template<Scalar T, size_t Dim>
-    SteepestDescent<T, Dim>& SteepestDescent<T, Dim>::operator=(SteepestDescent obj) noexcept {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T, size_t Dim>
     void SteepestDescent<T, Dim>::init(VectorType initial, std::invocable<VectorType> auto fn, std::invocable<VectorType> auto grad) {

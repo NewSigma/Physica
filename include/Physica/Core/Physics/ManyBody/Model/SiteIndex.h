@@ -21,7 +21,8 @@ namespace Physica {
         SiteIndex(This&&) noexcept = default;
         ~SiteIndex() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] This shift(int shiftDim, ssize_t delta, size_t period) const noexcept;
         [[nodiscard]] size_t toIndex1D(This dims) const noexcept;

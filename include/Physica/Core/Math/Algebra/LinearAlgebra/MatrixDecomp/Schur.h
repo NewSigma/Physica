@@ -40,7 +40,8 @@ namespace Physica {
         Schur(const This&) = default;
         Schur(This&&) noexcept = default;
         /* Operators */
-        This& operator=(This obj) { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<Matrix M>
         void compute(const M& source, bool computeMatrixU_ = false);

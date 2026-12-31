@@ -28,7 +28,8 @@ namespace Physica {
         DiagMatrix(This&&) noexcept = default;
         ~DiagMatrix() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
 
         using Base::operator*;
         void operator*=(const Scalar auto& x);

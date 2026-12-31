@@ -27,7 +27,8 @@ namespace Physica {
         Harmonic(This&&) noexcept = default;
         ~Harmonic() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T potentialV(const MDCellType& cell) const;
 

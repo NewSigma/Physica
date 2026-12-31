@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2024 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #include <iostream>
@@ -9,11 +9,6 @@
 #include "Physica/Core/Exception/BadFileFormatException.h"
 
 using namespace Physica;
-
-PWscfIn& PWscfIn::operator=(PWscfIn obj) noexcept {
-    swap(obj);
-    return *this;
-}
 
 std::ostream& Physica::operator<<(std::ostream& os, const PWscfIn& input) {
     os << "&CONTROL\n";

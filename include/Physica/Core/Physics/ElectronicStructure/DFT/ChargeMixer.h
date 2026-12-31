@@ -17,6 +17,7 @@ namespace Physica {
      */
     template<Scalar T, bool isSpinPolarized>
     class ChargeMixer {
+        using This = ChargeMixer;
         constexpr static size_t DIISBufferSize = 5;
         constexpr static double amix = 0.8; // Refer to [1]
         constexpr static double bmix = 0.8; // Refer to [1]
@@ -39,7 +40,8 @@ namespace Physica {
         ChargeMixer(ChargeMixer&&) noexcept = default;
         ~ChargeMixer() = default;
         /* Operators */
-        ChargeMixer& operator=(ChargeMixer mixer) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void fetchInputDensity(DensityType& input);
         void mix(const DensityType& output);
@@ -56,12 +58,6 @@ namespace Physica {
             , residules(DIISBufferSize, dim)
             , fft(dim, FFTW::Estimate)
             , mixIteration(0) {}
-
-    template<Scalar T, bool isSpinPolarized>
-    ChargeMixer<T, isSpinPolarized>& ChargeMixer<T, isSpinPolarized>::operator=(ChargeMixer mixer) noexcept {
-        swap(mixer);
-        return *this;
-    }
 
     template<Scalar T, bool isSpinPolarized>
     void ChargeMixer<T, isSpinPolarized>::swap(ChargeMixer& __restrict mixer) noexcept {

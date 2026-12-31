@@ -37,7 +37,8 @@ namespace Physica {
         Adadelta(This&&) noexcept = default;
         ~Adadelta() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void step(Diffable auto& target);
         void step(Diffable auto& target, Diffable auto&... targets);
@@ -47,12 +48,6 @@ namespace Physica {
         /* Getters */
         [[nodiscard]] auto&& getLearnRate(this auto&& self) noexcept { return self.lr; }
     };
-
-    template<Scalar T>
-    auto Adadelta<T>::operator=(Adadelta obj) noexcept -> Adadelta& {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T>
     void Adadelta<T>::step(Diffable auto& target) {

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024 Weibo He
+ * SPDX-FileCopyrightText: 2024-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -18,6 +18,7 @@ namespace Physica {
      */
     template<Scalar T, bool IsSmallCell>
     class GaussAngular {
+        using This = GaussAngular;
         using VectorType = VectorND<T>;
         using CellType = PeriodicCell<T, 3>;
 
@@ -29,7 +30,8 @@ namespace Physica {
         GaussAngular(GaussAngular&&) noexcept = default;
         ~GaussAngular() = default;
         /* Operators */
-        GaussAngular& operator=(GaussAngular obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] VectorType calc(const CellType& cell) const;
         void swap(GaussAngular& __restrict obj) noexcept;

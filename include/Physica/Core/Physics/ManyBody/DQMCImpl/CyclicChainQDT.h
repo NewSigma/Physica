@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025 Weibo He
+ * SPDX-FileCopyrightText: 2025-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -34,7 +34,8 @@ namespace Physica {
         CyclicChainQDT(This&&) noexcept = default;
         ~CyclicChainQDT() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] auto& operator[](size_t i) { return leaves[i]; }
         /* Operations */
         [[nodiscard]] const QDTDecomp<T>& multiply(size_t from, size_t to) noexcept;

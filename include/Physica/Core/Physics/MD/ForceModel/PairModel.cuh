@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2025 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -100,7 +100,8 @@ namespace Physica {
         device_obj(const This&) = default;
         device_obj(This&&) noexcept = default;
         /* Operators */
-        This& operator=(device_obj obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         size_t preParallel(
                 const LatticeMatrix& lattice,

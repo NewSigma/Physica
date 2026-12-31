@@ -50,7 +50,8 @@ namespace Physica {
         BandedSolver(This&&) noexcept = default;
         ~BandedSolver() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<ExecutePolicy P = Sequential>
         [[nodiscard]] std::pair<Tr, T> compute(const ActionMatrix<T>& action);
@@ -85,11 +86,6 @@ namespace Physica {
         assert(1 <= cache.maxBoson && cache.maxBoson <= action.getNumFreq() * 2 && "[Error]: Invalid band width");
     }
 
-    template<Scalar T>
-    auto BandedSolver<T>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
-    }
     /**
      * TODO: Bunch-Kaufman (symmetric indefinite) factorization to pivot the band, not only the diagonal blocks.
      * Physica has no such factorization, so the band is eliminated with the diagonal blocks alone pivoted.

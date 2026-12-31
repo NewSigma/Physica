@@ -31,7 +31,8 @@ namespace Physica {
         device_obj(This&&) noexcept = default;
         ~device_obj() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
 
         __host__ __device__ void operator*=(const Scalar auto& x);
         [[nodiscard]] __host__ __device__ auto operator*(Vector auto&& v) const noexcept;

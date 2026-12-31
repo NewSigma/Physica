@@ -37,7 +37,8 @@ namespace Physica {
         SparseDet(This&&) noexcept = default;
         ~SparseDet() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<RNG R, IntegrateMethod IM = IntegrateMethod::Simpson>
         [[nodiscard]] T compute_base(const Matrix auto& matA, Trv stepsize, int64_t numSample);

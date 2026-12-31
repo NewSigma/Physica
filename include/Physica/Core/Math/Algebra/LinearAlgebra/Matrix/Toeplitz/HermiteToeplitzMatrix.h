@@ -24,7 +24,8 @@ namespace Physica {
         HermiteToeplitzMatrix(This&&) noexcept = default;
         ~HermiteToeplitzMatrix() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T calc(size_t row, size_t col) const noexcept;
 

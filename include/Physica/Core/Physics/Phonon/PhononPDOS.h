@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2025 Weibo He
+ * SPDX-FileCopyrightText: 2024-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -31,7 +31,8 @@ namespace Physica {
         PhononPDOS(This&&) noexcept = default;
         ~PhononPDOS() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T calcPDOS(T freq) const;
         [[nodiscard]] T calcPDOS(T freq, size_t band) const;

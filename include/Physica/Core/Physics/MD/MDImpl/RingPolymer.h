@@ -35,7 +35,8 @@ namespace Physica {
         RingPolymer(This&&) noexcept = default;
         ~RingPolymer() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<class KineticModel, RNG R> void initMomentum(T temperatureT);
         template<class KineticModel> void scaleVelocity(T temperatureT);

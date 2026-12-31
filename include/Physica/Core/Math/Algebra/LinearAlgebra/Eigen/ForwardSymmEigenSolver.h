@@ -35,7 +35,8 @@ namespace Physica {
         SymmEigenSolver(This&&) noexcept = default;
         ~SymmEigenSolver() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void compute(const Matrix auto& source);
         void compute_mkl(const Matrix auto& source);

@@ -18,6 +18,7 @@ namespace Physica {
      */
     template<Scalar T, bool UseDynamicPolar>
     class WaterPolarTensor {
+        using This = WaterPolarTensor;
         /* Make curve pos */
         constexpr static double refBondLength = PhyConst<AU>::angstromToBohr(0.95843);
         constexpr static double refBondAngle = PhyConst<SI>::degreeToRadian(104.44);
@@ -48,7 +49,8 @@ namespace Physica {
         WaterPolarTensor(WaterPolarTensor&&) noexcept = default;
         ~WaterPolarTensor() = default;
         /* Operators */
-        WaterPolarTensor& operator=(WaterPolarTensor model) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] Vector3D<T> operator*(const Vector3D<T>& v) const;
         /* Operations */
         void swap(WaterPolarTensor& __restrict model) noexcept;
@@ -84,13 +86,6 @@ namespace Physica {
         x.toUnit();
         y.toUnit();
         z.toUnit();
-    }
-
-    template<Scalar T, bool UseDynamicPolar>
-    WaterPolarTensor<T, UseDynamicPolar>&
-    WaterPolarTensor<T, UseDynamicPolar>::operator=(WaterPolarTensor model) noexcept {
-        swap(model);
-        return *this;
     }
 
     template<Scalar T, bool UseDynamicPolar>

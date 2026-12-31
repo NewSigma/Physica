@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2024 Weibo He
+ * SPDX-FileCopyrightText: 2022-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -12,6 +12,7 @@
 namespace Physica {
     template<Scalar T, size_t NumBand, bool isSpinPolarized>
     class KPoint {
+        using This = KPoint;
     public:
         constexpr static size_t NumSpin = isSpinPolarized ? 2 : 1;
         using ComplexType = Complex<T>;
@@ -28,7 +29,8 @@ namespace Physica {
         KPoint(KPoint&&) noexcept = default;
         ~KPoint() = default;
         /* Operators */
-        KPoint& operator=(KPoint k) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void swap(KPoint& __restrict kPoint) noexcept;
         /* Getters */
@@ -42,12 +44,6 @@ namespace Physica {
     template<Scalar T, size_t NumBand, bool isSpinPolarized>
     KPoint<T, NumBand, isSpinPolarized>::KPoint(Vector3D<T> pos_, T weight_, size_t numBand)
             : pos(std::move(pos_)), weight(std::move(weight_)), bandE(NumSpin, numBand) {}
-
-    template<Scalar T, size_t NumBand, bool isSpinPolarized>
-    KPoint<T, NumBand, isSpinPolarized>& KPoint<T, NumBand, isSpinPolarized>::operator=(KPoint k) noexcept {
-        swap(k);
-        return *this;
-    }
 
     template<Scalar T, size_t NumBand, bool isSpinPolarized>
     void KPoint<T, NumBand, isSpinPolarized>::swap(KPoint& __restrict kPoint) noexcept {

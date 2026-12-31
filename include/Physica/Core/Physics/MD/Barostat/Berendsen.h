@@ -19,6 +19,7 @@ namespace Physica {
      */
     template<Scalar T, size_t NumReplica, BaroType Type>
     class Berendsen {
+        using This = Berendsen;
     public:
         constexpr static unsigned int Dim = 3;
         using MDCellType = MDCell<T, Dim>;
@@ -36,7 +37,8 @@ namespace Physica {
         Berendsen(Berendsen&&) noexcept = default;
         ~Berendsen() = default;
         /* Operators */
-        Berendsen& operator=(Berendsen obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] LatticeMatrix makeDecayMatrix(const LatticeMatrix& stress, T pressPerDOF);
         template<class ForceModel>

@@ -31,7 +31,8 @@ namespace Physica {
         Sobol(This&&) noexcept = default;
         ~Sobol() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void step(int i);
         template<Vector V>

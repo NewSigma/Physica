@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2024 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -16,6 +16,7 @@ namespace Physica {
 
     template<Scalar T, DecisionTreeType Type>
     class RandomForest {
+        using This = RandomForest;
         using TreeType = DecisionTree<T, Type>;
         using VectorType = TreeType::VectorType;
         using MatrixType = TreeType::MatrixType;
@@ -28,7 +29,8 @@ namespace Physica {
         RandomForest(RandomForest&&) noexcept = default;
         ~RandomForest() = default;
         /* Operators */
-        RandomForest& operator=(RandomForest obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T predict(const VectorType& features) const;
         void swap(RandomForest& __restrict obj) noexcept;
@@ -62,12 +64,6 @@ namespace Physica {
 
     template<Scalar T, DecisionTreeType Type>
     RandomForest<T, Type>::RandomForest(Array<TreeType> trees_) : trees(std::move(trees_)) {}
-
-    template<Scalar T, DecisionTreeType Type>
-    RandomForest<T, Type>& RandomForest<T, Type>::operator=(RandomForest obj) noexcept {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T, DecisionTreeType Type>
     T RandomForest<T, Type>::predict(const VectorType& features) const {

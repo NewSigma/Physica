@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2025 Weibo He
+ * SPDX-FileCopyrightText: 2021-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -31,7 +31,8 @@ namespace Physica {
         ConjugateGradient(This&&) noexcept = default;
         ~ConjugateGradient() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void init(VectorType initial, std::invocable<VectorType> auto func, std::invocable<VectorType> auto grad);
         void step(std::invocable<VectorType> auto func, std::invocable<VectorType> auto grad);

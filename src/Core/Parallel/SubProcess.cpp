@@ -26,11 +26,6 @@ SubProcess::SubProcess()
 SubProcess::SubProcess(std::function<void()> task_, int nice_incr_)
         : task(std::move(task_)), pid(handle_t(-1)), nice_incr(nice_incr_) {}
 
-SubProcess& SubProcess::operator=(SubProcess process) noexcept {
-    swap(process);
-    return *this;
-}
-
 ProcessFuture SubProcess::execute() {
     pid = handle_t(fork());
     check_syscall(pid_t(pid) == -1);
@@ -48,7 +43,7 @@ ProcessFuture SubProcess::execute() {
     return ProcessFuture(pid);
 }
 
-void SubProcess::swap(SubProcess& __restrict process) noexcept {
+void SubProcess::swap(This& __restrict process) noexcept {
     assert(this != &process && "[Error]: Self swap is likely a bug");
     task.swap(process.task);
     pid.swap(process.pid);

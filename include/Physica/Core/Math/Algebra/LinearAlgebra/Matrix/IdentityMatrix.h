@@ -26,7 +26,8 @@ namespace Physica {
         IdentityMatrix(This&&) noexcept = default;
         ~IdentityMatrix() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] auto&& operator*(Vector auto&& v) const noexcept;
         [[nodiscard]] auto&& operator*(Matrix auto&& m) const noexcept;
         /* Operations */

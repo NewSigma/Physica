@@ -41,7 +41,8 @@ namespace Physica {
         DenseQR(This&&) noexcept = default;
         ~DenseQR() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<Matrix M>
         void compute(const M& source);

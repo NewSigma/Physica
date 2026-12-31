@@ -39,7 +39,8 @@ namespace Physica {
         GMRES(This&&) noexcept = default;
         ~GMRES() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void solve(const Matrix auto& A, VectorND<T>& b);
         void solve(const Matrix auto& A, const VectorND<T>& b, VectorND<T>& x);
@@ -68,12 +69,6 @@ namespace Physica {
             , coeffs(krylovDim)
             , buffer(size) {
         assert(1 < krylovDim && krylovDim <= size);
-    }
-
-    template<Scalar T>
-    auto GMRES<T>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T>

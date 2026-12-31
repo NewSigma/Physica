@@ -11,6 +11,7 @@
 
 namespace Physica {
     class PHYSICA_API SubProcess {
+        using This = SubProcess;
     public:
         using handle_t = Handle<HandleType::PID>;
     private:
@@ -20,14 +21,15 @@ namespace Physica {
     public:
         SubProcess();
         SubProcess(std::function<void()> task_, int nice_incr_);
-        SubProcess(const SubProcess&) = delete;
-        SubProcess(SubProcess&& process) noexcept = default;
+        SubProcess(const This&) = delete;
+        SubProcess(This&& process) noexcept = default;
         ~SubProcess() = default;
         /* Operators */
-        SubProcess& operator=(SubProcess process) noexcept;
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         ProcessFuture execute();
-        void swap(SubProcess& __restrict process) noexcept;
+        void swap(This& __restrict process) noexcept;
         /* Getters */
         [[nodiscard]] handle_t getPid() const noexcept { return pid; }
     };

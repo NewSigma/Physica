@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2024 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -11,6 +11,7 @@
 namespace Physica {
     template<Scalar T>
     class CuboidLinear : public Element<CuboidLinear<T>> {
+        using This = CuboidLinear;
         using Base = Element<CuboidLinear<T>>;
     public:
         using typename Base::VectorType;
@@ -36,7 +37,8 @@ namespace Physica {
         CuboidLinear(CuboidLinear&&) noexcept = default;
         ~CuboidLinear() = default;
         /* Operators */
-        CuboidLinear& operator=(CuboidLinear obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] bool contains(const VectorType& point) const;
         [[nodiscard]] VectorType getNodePos(size_t localNode) const;
@@ -61,12 +63,6 @@ namespace Physica {
             : Base(std::move(globalNodes))
             , leftFrontBottom(std::move(leftFrontBottom_))
             , rightBehindTop(std::move(rightBehindTop_)) {}
-
-    template<Scalar T>
-    CuboidLinear<T>& CuboidLinear<T>::operator=(CuboidLinear obj) noexcept {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T>
     bool CuboidLinear<T>::contains(const VectorType& point) const {

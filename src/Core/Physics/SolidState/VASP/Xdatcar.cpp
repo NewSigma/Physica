@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022 Weibo He
+ * SPDX-FileCopyrightText: 2022-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #include "Physica/Core/Physics/SolidState/VASP/Xdatcar.h"
@@ -9,15 +9,9 @@
 using namespace Physica;
 
 Xdatcar::Xdatcar(std::ifstream fin_)
-        : data()
-        , fin(std::move(fin_))
+        : fin(std::move(fin_))
         , stepNum(0)
         , init(false) {}
-
-Xdatcar& Xdatcar::operator=(Xdatcar xdatcar) noexcept {
-    swap(xdatcar);
-    return *this;
-}
 /**
  * \returns true if read successfully
  */

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -19,6 +19,7 @@ namespace Physica {
      */
     template<Scalar T>
     class CubeCross {
+        using This = CubeCross;
     public:
         enum CrossType : char {
             Parallelogram,
@@ -37,7 +38,8 @@ namespace Physica {
         CubeCross(CubeCross&&) noexcept = default;
         ~CubeCross() = default;
         /* Operators */
-        CubeCross& operator=(CubeCross obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void swap(CubeCross& __restrict obj) noexcept;
         /* Getters */

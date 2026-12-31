@@ -37,7 +37,8 @@ namespace Physica {
         MatsubaraTail(This&&) noexcept = default;
         ~MatsubaraTail() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] Trv calcLnDet(const MatrixND<Tc>& auxField, int spin);
         [[nodiscard]] auto calcLnDetStatic(const MatrixND<Tc>& auxField, int spin, const Vector auto& omega);
@@ -58,12 +59,6 @@ namespace Physica {
             : action(std::move(action_))
             , numFreq(numFreq_)
             , maxBoson(maxBoson_) {}
-
-    template<Scalar T>
-    auto MatsubaraTail<T>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T>
     auto MatsubaraTail<T>::calcLnDet(const MatrixND<Tc>& auxField, int spin) -> Trv {

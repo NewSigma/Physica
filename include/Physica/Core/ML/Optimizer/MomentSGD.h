@@ -29,7 +29,8 @@ namespace Physica {
         MomentSGD(This&&) noexcept = default;
         ~MomentSGD() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void step(Diffable auto& target);
         void step(Diffable auto& target, Diffable auto&... targets);
@@ -42,12 +43,6 @@ namespace Physica {
             : lr(std::move(learnRate))
             , moment(std::move(moment_)) {
         assert(moment.isPositive() && "[Error]: Invalid moment");
-    }
-
-    template<Scalar T>
-    auto MomentSGD<T>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T>

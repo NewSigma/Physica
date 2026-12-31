@@ -37,7 +37,8 @@ namespace Physica {
         CellList(CellList&&) noexcept = default;
         ~CellList() = default;
         /* Operators */
-        CellList& operator=(CellList obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void update(PositionMatrix pos);
         void update(const MDCellType& mdCell);
@@ -113,12 +114,6 @@ namespace Physica {
     template<Scalar T>
     CellList<T>::CellList(const MDCellType& mdCell, T cutoff_)
             : CellList(mdCell.getLattice(), mdCell.getPos(), std::move(cutoff_)) {}
-
-    template<Scalar T>
-    CellList<T>& CellList<T>::operator=(CellList obj) noexcept {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T>
     void CellList<T>::update(PositionMatrix pos) {

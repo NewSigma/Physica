@@ -15,6 +15,7 @@
 namespace Physica {
     template<Scalar T, bool IsSpinPolarized>
     class KSHamilton {
+        using This = KSHamilton;
         static_assert(!IsSpinPolarized, "[Error]: Not implemented");
     public:
         using ComplexType = Complex<T>;
@@ -41,7 +42,8 @@ namespace Physica {
         KSHamilton(KSHamilton&&) noexcept = default;
         ~KSHamilton() = default;
         /* Operators */
-        KSHamilton& operator=(KSHamilton obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         const HermiteMatrix& operator[]([[maybe_unused]] SpinState spin) const noexcept { return hamiltonH; }
         /* Operations */
         void makeFreeHamilton(Vector3D<T> kPoint);

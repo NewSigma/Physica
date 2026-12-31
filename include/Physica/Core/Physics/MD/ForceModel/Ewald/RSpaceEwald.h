@@ -55,7 +55,8 @@ namespace Physica {
         RSpaceEwald(RSpaceEwald&&) noexcept = default;
         ~RSpaceEwald() = default;
         /* Operator */
-        RSpaceEwald& operator=(RSpaceEwald obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T potentialV(const PositionMatrix& pos) const;
 

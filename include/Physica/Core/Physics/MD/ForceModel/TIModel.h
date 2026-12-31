@@ -39,7 +39,8 @@ namespace Physica {
         TIModel(This&&) noexcept = default;
         ~TIModel() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] ScalarType potentialV(const MDCellType& cell) const;
         [[nodiscard]] ScalarType deltaPotentialV(const MDCellType& cell) const;

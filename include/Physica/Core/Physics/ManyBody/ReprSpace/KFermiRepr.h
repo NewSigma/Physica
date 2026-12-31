@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024 Weibo He
+ * SPDX-FileCopyrightText: 2024-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -30,7 +30,8 @@ namespace Physica {
         KFermiRepr(This&&) noexcept = default;
         ~KFermiRepr() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] StateType operator[](size_t index) const noexcept { return states[index]; }
         [[nodiscard]] size_t operator[](StateType psi) const noexcept;
         /* Operations */

@@ -32,7 +32,8 @@ namespace Physica {
         LinearCG(This&&) noexcept = default;
         ~LinearCG() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void cg(const Matrix auto& A, Vector auto&& b);
         void cg(std::invocable<const VectorND<T>&, VectorND<T>&> auto dotFunc, Vector auto&& b);

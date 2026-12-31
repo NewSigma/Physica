@@ -28,7 +28,8 @@ namespace Physica {
         AdaptiveProcess(This&&) noexcept = default;
         ~AdaptiveProcess() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T calcMean(int from = 0) const;
         [[nodiscard]] T calcDevia(int from = 0) const;
@@ -66,12 +67,6 @@ namespace Physica {
             , vars(std::move(vars))
             , loss(std::move(loss))
             , numSample(numSample) {}
-
-    template<Scalar T, bool TakeLn>
-    auto AdaptiveProcess<T, TakeLn>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T, bool TakeLn>
     T AdaptiveProcess<T, TakeLn>::calcMean(int from) const {

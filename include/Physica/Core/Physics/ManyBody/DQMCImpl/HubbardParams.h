@@ -38,7 +38,8 @@ namespace Physica {
         HubbardParams(This&&) noexcept = default;
         ~HubbardParams() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] Tr calcBetaMu() const noexcept;
         [[nodiscard]] MatrixND<T> calcInvExpT() const;

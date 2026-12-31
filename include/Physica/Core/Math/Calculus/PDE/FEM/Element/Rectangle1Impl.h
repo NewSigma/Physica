@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2022 Weibo He
+ * SPDX-FileCopyrightText: 2021-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -61,12 +61,6 @@ namespace Physica {
                                        VectorType topRight_,
                                        IndexArray globalNodes)
             : Base(std::move(globalNodes)), bottomLeft(bottomLeft_), topRight(topRight_) {}
-
-    template<Scalar T>
-    Rectangle1<T>& Rectangle1<T>::operator=(Rectangle1<T> elem) noexcept {
-        swap(elem);
-        return *this;
-    }
 
     template<Scalar T>
     void Rectangle1<T>::swap(Rectangle1& __restrict obj) noexcept {

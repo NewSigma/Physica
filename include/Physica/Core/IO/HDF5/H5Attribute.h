@@ -22,7 +22,8 @@ namespace Physica {
         H5Attribute(This&&) noexcept = default;
         ~H5Attribute() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void read(auto& value) const;
         void write(const auto& value) const;

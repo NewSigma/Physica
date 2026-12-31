@@ -28,7 +28,8 @@ namespace Physica {
         DensityGrid(DensityGrid&&) noexcept = default;
         ~DensityGrid() = default;
         /* Oprators */
-        DensityGrid& operator=(DensityGrid obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] T operator()(SpinState spin, Vector3D<T> pos) const;
         /* Operations */
         void initDensity(T averageRho);
@@ -45,12 +46,6 @@ namespace Physica {
 
     template<Scalar T, bool IsSpinPolarized>
     DensityGrid<T, IsSpinPolarized>::DensityGrid(Index3D dim) : densityPair(dim) {}
-
-    template<Scalar T, bool IsSpinPolarized>
-    DensityGrid<T, IsSpinPolarized>& DensityGrid<T, IsSpinPolarized>::operator=(DensityGrid obj) noexcept {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T, bool IsSpinPolarized>
     T DensityGrid<T, IsSpinPolarized>::operator()(SpinState spin, Vector3D<T> pos) const {

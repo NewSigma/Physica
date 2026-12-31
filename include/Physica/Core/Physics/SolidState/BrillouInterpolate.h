@@ -40,7 +40,8 @@ namespace Physica {
         BrillouInterpolate(This&& obj) noexcept = default;
         ~BrillouInterpolate() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] T operator()(Vec3D kPoint) const;
         /* Operations */
         Tr calcRoughness() const;

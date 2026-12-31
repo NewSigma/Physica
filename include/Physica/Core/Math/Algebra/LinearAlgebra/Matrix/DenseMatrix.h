@@ -44,7 +44,8 @@ namespace Physica {
         DenseMatrix(const This&) = default;
         DenseMatrix(This&&) noexcept = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         using Base::operator=;
         /* Operations */
         using Base::resize;

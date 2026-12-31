@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2024 Weibo He
+ * SPDX-FileCopyrightText: 2022-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -15,6 +15,7 @@ namespace Physica {
      */
     template<Scalar T>
     class RDF {
+        using This = RDF;
         constexpr static unsigned int Dim = 3;
     private:
         Array<bool> isFromParticle;
@@ -35,7 +36,8 @@ namespace Physica {
         RDF(RDF&&) noexcept = default;
         ~RDF() = default;
         /* Operators */
-        RDF& operator=(RDF obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<Scalar U>
         void sample(const MDCell<U>& cell);

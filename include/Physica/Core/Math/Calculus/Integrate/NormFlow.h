@@ -44,7 +44,8 @@ namespace Physica {
         NormFlow(This&&) noexcept = default;
         ~NormFlow() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<DNN Net, RNG R, ExecutePolicy P = Sequential>
         Trv warmup(Net& nn, int numWarm);

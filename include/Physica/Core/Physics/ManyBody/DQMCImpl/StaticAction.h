@@ -32,7 +32,8 @@ namespace Physica {
         StaticAction(This&&) noexcept = default;
         ~StaticAction() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void compute(const Vector auto& aux, int spin, bool green);
 
@@ -61,12 +62,6 @@ namespace Physica {
             , action(hopping)
             , betaMu(betaMu_) {
         assert(hopping.diag().isZero() && "[Error]: Self-hopping is rejected");
-    }
-
-    template<Scalar T>
-    auto StaticAction<T>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T>

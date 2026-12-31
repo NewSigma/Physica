@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025 Weibo He
+ * SPDX-FileCopyrightText: 2025-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -35,7 +35,8 @@ namespace Physica {
         AndersonMatrix(This&&) noexcept = default;
         ~AndersonMatrix() = default;
         /* Operators */
-        This& operator=(This obj) { swap(obj); return *this; }
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] T calc(size_t row, size_t col) const;
 

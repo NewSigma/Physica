@@ -83,7 +83,8 @@ namespace Physica {
         PairModel(const PairModel&) = default;
         PairModel(PairModel&&) noexcept = default;
         /* Operators */
-        PairModel& operator=(PairModel obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void forPairInCutoff(const LatticeMatrix& lattice, const PositionMatrix& cartesianPos, std::invocable<int, int, Vec3D, T, T> auto fn) const;
     private:

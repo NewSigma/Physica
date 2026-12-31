@@ -6,7 +6,6 @@
  */
 #pragma once
 
-
 #include "MatrixImpl/RValueMatrix.cuh"
 #include "IdentityMatrix.h"
 
@@ -29,7 +28,8 @@ namespace Physica {
         device_obj(This&&) noexcept = default;
         ~device_obj() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         template<Vector V>
         [[nodiscard]] __host__ __device__ V&& operator*(V&& v) const noexcept;
         /* Operations */

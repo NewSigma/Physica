@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2024 Weibo He
+ * SPDX-FileCopyrightText: 2022-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -12,6 +12,7 @@
 namespace Physica {
     template<Scalar T>
     class Triangle1 : public Element<Triangle1<T>> {
+        using This = Triangle1;
     public:
         using Base = Element<Triangle1<T>>;
         using typename Base::VectorType;
@@ -25,7 +26,8 @@ namespace Physica {
         Triangle1(PosArray pos_, IndexArray globalNodes);
         ~Triangle1() = default;
         /* Operators */
-        Triangle1& operator=(Triangle1 elem) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void swap(Triangle1& __restrict elem) noexcept;
         /* Getters */

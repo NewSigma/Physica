@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022 Weibo He
+ * SPDX-FileCopyrightText: 2022-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -26,12 +26,6 @@ namespace Physica {
     template<Scalar T>
     Triangle1<T>::Triangle1(PosArray pos_, IndexArray globalNodes)
             : Base(std::move(globalNodes)), pos(std::move(pos_)) {}
-
-    template<Scalar T>
-    Triangle1<T>& Triangle1<T>::operator=(Triangle1<T> elem) noexcept {
-        swap(elem);
-        return *this;
-    }
 
     template<Scalar T>
     void Triangle1<T>::swap(Triangle1& __restrict obj) noexcept {

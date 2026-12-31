@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2025 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -15,6 +15,7 @@ namespace Physica {
      */
     template<Scalar T, size_t Dim>
     class LineSearch {
+        using This = LineSearch;
     public:
         using VectorType = DenseVector<T, Dim>;
 
@@ -28,7 +29,8 @@ namespace Physica {
         LineSearch(LineSearch&&) noexcept = default;
         ~LineSearch() = default;
         /* Operators */
-        LineSearch& operator=(LineSearch obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T run(
                 std::invocable<VectorType> auto fn,
@@ -69,12 +71,6 @@ namespace Physica {
         assert(decreaseCondNum.isPositive());
         assert(decreaseCondNum < curvatureCondNum);
         assert(curvatureCondNum < T(1));
-    }
-
-    template<Scalar T, size_t Dim>
-    LineSearch<T, Dim>& LineSearch<T, Dim>::operator=(LineSearch<T, Dim> obj) noexcept {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T, size_t Dim>

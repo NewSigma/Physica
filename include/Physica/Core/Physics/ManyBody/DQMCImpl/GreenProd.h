@@ -31,7 +31,8 @@ namespace Physica {
         GreenProd(This&&) noexcept = default;
         ~GreenProd() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void invalidate(int split);
         void invalidates(const MatrixND<Trv>& aux, Tr alpha);

@@ -11,6 +11,7 @@
 namespace Physica {
     template<Scalar T>
     class QuadraticSearch {
+        using This = QuadraticSearch;
         Vector3D<T> x;
         Vector3D<T> y;
     public:
@@ -19,7 +20,8 @@ namespace Physica {
         QuadraticSearch(QuadraticSearch&&) noexcept = default;
         ~QuadraticSearch() = default;
         /* Operators */
-        QuadraticSearch& operator=(QuadraticSearch obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void step(std::invocable<T> auto fn);
         void swap(QuadraticSearch& __restrict obj) noexcept;

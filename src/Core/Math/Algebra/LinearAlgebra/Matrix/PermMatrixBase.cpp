@@ -28,11 +28,6 @@ PermMatrixBase::PermMatrixBase(Array<size_t> indices_) : indices(std::move(indic
         throw std::invalid_argument("[Error]: Duplicate index is not allowed");
 }
 
-auto PermMatrixBase::operator=(This obj) noexcept -> This& {
-    swap(obj);
-    return *this;
-}
-
 auto PermMatrixBase::inv() const noexcept -> This {
     Array<size_t> result(indices.getLength());
     for (size_t i = 0; i < result.getLength(); ++i)

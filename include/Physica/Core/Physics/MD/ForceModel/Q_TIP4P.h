@@ -48,11 +48,12 @@ namespace Physica {
         LJModelType lj_model;
     public:
         Q_TIP4P(const MDCellType& refer_cell, Tv cutoff, EwaldType ewald_);
-        Q_TIP4P(const This&) = default;
+        Q_TIP4P(const This&) = delete;
         Q_TIP4P(This&&) noexcept = default;
         ~Q_TIP4P() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T potentialV(const MDCellType& cell) const;
         [[nodiscard]] T potentialV_unsort(const MDCellType& cell) const;

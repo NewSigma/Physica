@@ -39,7 +39,8 @@ namespace Physica {
         BatchedGEMM(This&&) noexcept = default;
         ~BatchedGEMM() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void batch(size_t index, Array<T*, 3> handles) noexcept;
         void batch(size_t index, const Matrix auto& a, const Matrix auto& b, Matrix auto& c) noexcept;
@@ -81,12 +82,6 @@ namespace Physica {
 
     template<Scalar T>
     BatchedGEMM<T>::BatchedGEMM(const Operands& operands_, PointerTable ptrs_) : ptrs(std::move(ptrs_)), operands(operands_) {}
-
-    template<Scalar T>
-    auto BatchedGEMM<T>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T>
     void BatchedGEMM<T>::batch(size_t index, Array<T*, 3> handles) noexcept {

@@ -27,7 +27,8 @@ namespace Physica {
         PermMatrix(This&&) noexcept = default;
         ~PermMatrix() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         auto operator=(const instanceof_tx<IdentityMatrix> auto& identity) -> This&;
         /* Operations */
         [[nodiscard]] T calc(size_t row, size_t col) const;

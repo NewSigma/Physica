@@ -37,7 +37,8 @@ namespace Physica {
         device_obj(This&&) noexcept = default;
         ~device_obj() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] std::pair<Tr, T> compute(const device_obj<ActionMatrix<T>>& action_);
         [[nodiscard]] const auto& calcFreqSector(int spin);
@@ -61,12 +62,6 @@ namespace Physica {
             , cache(action_)
             , lus(NumSpin, action_.getOrder())
             , solBuffer(action_.getOrder()) {}
-
-    template<Scalar T>
-    auto device_obj<FullSolver<T>>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T>
     auto device_obj<FullSolver<T>>::compute(const device_obj<ActionMatrix<T>>& action_) -> std::pair<Tr, T> {

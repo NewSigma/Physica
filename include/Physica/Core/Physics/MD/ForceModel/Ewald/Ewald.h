@@ -45,7 +45,8 @@ namespace Physica {
         Ewald(Ewald&&) noexcept = default;
         ~Ewald() = default;
         /* Operators */
-        Ewald& operator=(Ewald obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         Ewald& operator=(Base base) noexcept;
         /* Operations */
         [[nodiscard]] T potentialV(const PositionMatrix& pos) const;
@@ -59,7 +60,6 @@ namespace Physica {
         [[nodiscard]] ComplexType forceConst(const PositionMatrix& pos, Vector3D<T> qPoint, size_t dof1, size_t dof2) const;
         [[nodiscard]] ComplexType kSpaceForceConst(const PositionMatrix& pos, Vector3D<T> qPoint, size_t dof1, size_t dof2) const;
         [[nodiscard]] ComplexType rSpaceForceConst(const PositionMatrix& pos, Vector3D<T> qPoint, size_t dof1, size_t dof2) const;
-
 
         [[nodiscard]] LatticeMatrix virial(const PositionMatrix& pos);
         using Base::calcBornCharge;

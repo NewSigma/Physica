@@ -33,7 +33,8 @@ namespace Physica {
         ProbDistribution2D(This&&) noexcept = default;
         ~ProbDistribution2D() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] This operator+(const This& pdf);
         void operator+=(const This& pdf);
         /* Operations */

@@ -28,8 +28,9 @@ namespace Physica {
         DenseTensor(This&&) noexcept = default;
         ~DenseTensor() = default;
         /* Operators */
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         using Base::operator=;
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
         /* Operations */
         using Base::resize;
         void resize(this auto&, IndexType shape);

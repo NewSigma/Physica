@@ -29,7 +29,8 @@ namespace Physica {
         SymmArray(This&&) noexcept = default;
         ~SymmArray() = default;
         /* Operators */
-        SymmArray& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] __host__ __device__ decltype(auto) operator[](this auto&&, size_t row, size_t col) noexcept;
         /* Operations */
         void resize(size_t order_, auto&&... args);

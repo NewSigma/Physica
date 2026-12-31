@@ -24,7 +24,8 @@ namespace Physica {
         Bootstrap(This&&) noexcept = default;
         ~Bootstrap() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<RNG R>
         [[nodiscard]] auto ratio(const VectorND<T>& x, const VectorND<T>& y);

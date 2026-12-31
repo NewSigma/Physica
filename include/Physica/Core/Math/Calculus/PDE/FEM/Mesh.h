@@ -16,6 +16,7 @@ namespace Physica {
 
     template<class T>
     class Mesh {
+        using This = Mesh;
     public:
         using ElementType = T;
         using ScalarType = ElementType::ScalarType;
@@ -30,7 +31,8 @@ namespace Physica {
         Mesh(Mesh&&) noexcept = default;
         ~Mesh() = default;
         /* Operators */
-        Mesh& operator=(Mesh obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         [[nodiscard]] ScalarType operator()(VectorType p) const;
         /* Operations */
         void addDirichletBoundary(std::invocable<VectorType> auto detector, std::invocable<VectorType> auto conditioner);

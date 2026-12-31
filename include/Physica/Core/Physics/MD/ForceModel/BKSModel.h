@@ -56,7 +56,8 @@ namespace Physica {
         BKSModel(This&&) noexcept = default;
         ~BKSModel() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] T pot_functor(size_t i, size_t j, T r, T r2) const;
         [[nodiscard]] T force_functor(size_t i, size_t j, T r, T r2) const;

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2025 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -38,7 +38,8 @@ namespace Physica {
         DoubleThermo(This&&) noexcept = default;
         ~DoubleThermo() = default;
         /* Operators */
-        This& operator=(DoubleThermo obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<RNG R, ExecutePolicy P>
         void step(RingPolymerType& ringPolymer, T deltaT) const;

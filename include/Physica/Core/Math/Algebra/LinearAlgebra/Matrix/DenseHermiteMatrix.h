@@ -32,7 +32,8 @@ namespace Physica {
         DenseHermiteMatrix(This&&) noexcept = default;
         ~DenseHermiteMatrix() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         This& operator=(Tr value);
         [[nodiscard]] bool operator==(this const auto& self, const Matrix auto& other) noexcept;
         [[nodiscard]] decltype(auto) operator[](size_t row, size_t col);

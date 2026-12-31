@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2025 Weibo He
+ * SPDX-FileCopyrightText: 2023-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -20,10 +20,7 @@ namespace Physica {
             , nodeType(nodeType_) {}
 
     template<Scalar T, DecisionTreeType Type>
-    DecisionTree<T, Type>& DecisionTree<T, Type>::operator=(DecisionTree tree) noexcept {
-        swap(tree);
-        return *this;
-    }
+    DecisionTree<T, Type>& DecisionTree<T, Type>::operator=(const This&) noexcept = default;
 
     template<Scalar T, DecisionTreeType Type>
     T DecisionTree<T, Type>::predict(const VectorType& features) const {
@@ -164,7 +161,6 @@ namespace Physica {
         auto pair = selectOptimalFeature(dataset, availableSample, availableFeature, getLossFunctor());
         return doRecursion<TrainFunctor>(dataset, availableSample, availableFeature, pair.first, std::move(pair.second), train);
     }
-
 
     template<Scalar T, DecisionTreeType Type>
     T DecisionTree<T, Type>::findCommonLabel(

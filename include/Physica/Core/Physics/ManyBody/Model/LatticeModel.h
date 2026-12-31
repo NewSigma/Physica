@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2025 Weibo He
+ * SPDX-FileCopyrightText: 2024-2026 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -33,7 +33,8 @@ namespace Physica {
         LatticeModel(This&&) noexcept = default;
         ~LatticeModel() = default;
         /* Operators */
-        LatticeModel& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void forSiteInLattice(std::invocable<IndexType> auto func) const noexcept(std::is_nothrow_invocable<decltype(func), IndexType>::value);
         [[nodiscard]] IndexType calcDims() const noexcept;

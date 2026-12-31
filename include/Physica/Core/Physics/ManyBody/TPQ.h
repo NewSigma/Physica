@@ -45,7 +45,8 @@ namespace Physica {
         TPQ(TPQ&&) noexcept = default;
         ~TPQ() = default;
         /* Operators */
-        TPQ& operator=(TPQ obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<ExecutePolicy P = Sequential>
         void pre_nvt_step(const Matrix auto& hamiltonH, Tr deltaBeta);

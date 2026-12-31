@@ -38,7 +38,8 @@ namespace Physica {
         FullSolver(This&&) noexcept = default;
         ~FullSolver() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         template<ExecutePolicy P = Sequential>
         [[nodiscard]] std::pair<Tr, T> compute(const ActionMatrix<T>& action_);
@@ -58,12 +59,6 @@ namespace Physica {
             , tailForces(NumSpin, action_.getMaxBoson(), action_.getNumSite())
             , cache(action_)
             , lus(NumSpin, action_.getOrder()) {}
-
-    template<Scalar T>
-    auto FullSolver<T>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
-    }
 
     template<Scalar T>
     template<ExecutePolicy P>

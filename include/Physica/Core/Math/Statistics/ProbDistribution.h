@@ -24,7 +24,8 @@ namespace Physica {
         ProbDistribution(This&&) noexcept = default;
         ~ProbDistribution() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         void operator+=(const This& pdf);
         [[nodiscard]] bool operator==(const This& other) const noexcept;
         /* Operations */
@@ -55,12 +56,6 @@ namespace Physica {
             , repDelta(T(numBin) / (to - from)) {
         assert(from < to);
         clear();
-    }
-
-    template<Scalar T>
-    auto ProbDistribution<T>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T>

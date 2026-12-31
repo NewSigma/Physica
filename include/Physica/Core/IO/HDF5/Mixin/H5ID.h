@@ -25,7 +25,7 @@ namespace Physica {
             Datatype,
             Dataspace,
             Dataset,
-            Attribute
+            Attribute,
         };
     public:
         H5ID() = default;

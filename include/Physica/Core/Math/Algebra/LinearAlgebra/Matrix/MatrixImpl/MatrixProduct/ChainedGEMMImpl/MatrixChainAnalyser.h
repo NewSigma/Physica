@@ -28,7 +28,8 @@ namespace Physica {
         MatrixChainAnalyser(This&&) noexcept = default;
         ~MatrixChainAnalyser() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void swap(This& __restrict obj) noexcept;
         /* Getters */

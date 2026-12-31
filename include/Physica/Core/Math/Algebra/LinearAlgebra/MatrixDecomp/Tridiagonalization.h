@@ -45,7 +45,8 @@ namespace Physica {
         Tridiagonalization(This&&) noexcept = default;
         ~Tridiagonalization() = default;
         /* Operators */
-        This& operator=(This obj) noexcept { swap(obj); return *this; }
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         void compute(const Matrix auto& source);
         void swap(This& __restrict obj) noexcept;

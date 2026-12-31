@@ -54,7 +54,8 @@ namespace Physica {
         device_obj(This&&) noexcept = default;
         ~device_obj() = default;
         /* Operators */
-        This& operator=(This obj) noexcept;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
         /* Operations */
         [[nodiscard]] std::pair<Tr, T> compute(const device_obj<ActionMatrix<T>>& action);
         [[nodiscard]] const auto& calcFreqSector(int spin);
@@ -96,12 +97,6 @@ namespace Physica {
             , pivots(cache.numSite, NumSpin * action.getNumFreq() * 2)
             , swaps(NumSpin * action.getNumFreq() * 2) {
         assert(1 <= cache.maxBoson && cache.maxBoson <= action.getNumFreq() * 2 && "[Error]: Invalid band width");
-    }
-
-    template<Scalar T>
-    auto device_obj<BandedSolver<T>>::operator=(This obj) noexcept -> This& {
-        swap(obj);
-        return *this;
     }
 
     template<Scalar T>
