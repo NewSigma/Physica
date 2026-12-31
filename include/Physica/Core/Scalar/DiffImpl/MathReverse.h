@@ -107,12 +107,13 @@ namespace Physica {
     }
 
     template<Scalar T, Scalar U>
-    [[nodiscard]] CoDiff<T> pow(T&& x, U&& n) noexcept requires(ReverseDiff<T>) {
+    [[nodiscard]] CoDiff<T> pow(T&& x, U&& n) noexcept requires(ReverseDiff<T> || ReverseDiff<U>) {
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
         decltype(auto) n_ = decay_rvalue(std::forward<U>(n));
         auto& y = co_yield pow(x_.value(), n_.value());
         const auto& g = y.grad();
-        x_.reverse(y.value() * n_.value() / x_.value(), g);
+        if constexpr (ReverseDiff<T>)
+            x_.reverse(y.value() * n_.value() / x_.value(), g);
         if constexpr (ReverseDiff<U>)
             n_.reverse(y.value() * ln(x_.value()), g);
     }

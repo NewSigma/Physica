@@ -87,6 +87,15 @@ namespace Physica {
     }
 
     template<FloatPrec Prec, int Size>
+    [[nodiscard]] PHYSICA_API auto arcsin(SIMD<Real<Prec>, Size> x) noexcept -> SIMD<Real<Prec>, Size>;
+
+    template<FloatPrec Prec, int Size>
+    [[nodiscard]] PHYSICA_API auto arccos(SIMD<Real<Prec>, Size> x) noexcept -> SIMD<Real<Prec>, Size>;
+
+    template<FloatPrec Prec, int Size>
+    [[nodiscard]] PHYSICA_API auto arctan(SIMD<Real<Prec>, Size> x) noexcept -> SIMD<Real<Prec>, Size>;
+
+    template<FloatPrec Prec, int Size>
     [[nodiscard]] PHYSICA_API auto arctan2(SIMD<Real<Prec>, Size> y, SIMD<Real<Prec>, Size> x) noexcept -> SIMD<Real<Prec>, Size>;
 
     template<FloatPrec Prec, int Size>

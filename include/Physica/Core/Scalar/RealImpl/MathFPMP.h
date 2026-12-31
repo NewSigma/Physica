@@ -27,7 +27,7 @@ namespace Physica {
     PHYSICA_API __host__ __device__ Real<FloatMP> exp(const Real<FloatMP>& s) noexcept;
 
     //!Compute a ^ unit.
-    inline Real<FloatMP> powWord(const Real<FloatMP>& a, MPUnit unit) {
+    __host__ __device__ inline Real<FloatMP> powWord(const Real<FloatMP>& a, MPUnit unit) {
         Real<FloatMP> result(a);
         const auto lastUnitBits = std::countl_zero(unit);
         for(unsigned int j = 0; j < MPUnitWidth - lastUnitBits; ++j) {
@@ -39,7 +39,7 @@ namespace Physica {
         return result;
     }
     //!Compute a ^ unit, the highest bit of unit must be set.
-    inline Real<FloatMP> powFullWord(const Real<FloatMP>& a, MPUnit unit) {
+    __host__ __device__ inline Real<FloatMP> powFullWord(const Real<FloatMP>& a, MPUnit unit) {
         Real<FloatMP> result(a);
         for(int j = 0; j < 64; ++j) {
             result = square(result);
@@ -55,7 +55,7 @@ namespace Physica {
      * Reference:
      * [1] MaTHmu Project Group.计算机代数系统的数学原理[M].Beijing: TsingHua University Press, 2009:45
      */
-    inline Real<FloatMP> powScalar(const Real<FloatMP>& a, const Real<FloatMP>& n) {
+    __host__ __device__ inline Real<FloatMP> powScalar(const Real<FloatMP>& a, const Real<FloatMP>& n) {
         const auto size = n.getSize();
         Real<FloatMP> result(a);
         if(n.getLength() < 0)
@@ -68,7 +68,7 @@ namespace Physica {
     }
 
     template<>
-    inline Real<FloatMP> pow(const Real<FloatMP>& s1, const Real<FloatMP>& s2) noexcept {
+    __host__ __device__ inline Real<FloatMP> pow(const Real<FloatMP>& s1, const Real<FloatMP>& s2) noexcept {
         return s1.isInteger() ? powScalar(s1, s2) : exp(ln(s1) * s2);
     }
 

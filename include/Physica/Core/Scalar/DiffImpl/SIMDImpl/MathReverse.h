@@ -188,6 +188,30 @@ namespace Physica {
     }
 
     template<Packet T>
+    [[nodiscard]] CoDiff<T> arcsin(T&& x) noexcept requires(ReverseDiff<T>) {
+        using Tv = std::remove_cvref_t<T>::ValueType;
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield arcsin(x_.value());
+        x_.reverse(reciprocal(sqrt(Tv(1) - square(x_.value()))), y.grad());
+    }
+
+    template<Packet T>
+    [[nodiscard]] CoDiff<T> arccos(T&& x) noexcept requires(ReverseDiff<T>) {
+        using Tv = std::remove_cvref_t<T>::ValueType;
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield arccos(x_.value());
+        x_.reverse(-reciprocal(sqrt(Tv(1) - square(x_.value()))), y.grad());
+    }
+
+    template<Packet T>
+    [[nodiscard]] CoDiff<T> arctan(T&& x) noexcept requires(ReverseDiff<T>) {
+        using Tv = std::remove_cvref_t<T>::ValueType;
+        decltype(auto) x_ = decay_rvalue(std::forward<T>(x));
+        auto& y = co_yield arctan(x_.value());
+        x_.reverse(reciprocal(Tv(1) + square(x_.value())), y.grad());
+    }
+
+    template<Packet T>
     [[nodiscard]] CoDiff<T> arcsinh(T&& x) noexcept requires(ReverseDiff<T>) {
         using Tv = std::remove_cvref_t<T>::ValueType;
         decltype(auto) x_ = decay_rvalue(std::forward<T>(x));

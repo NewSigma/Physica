@@ -162,6 +162,27 @@ namespace Physica {
     }
 
     template<Packet T>
+    [[nodiscard]] T arcsin(const T& x) noexcept requires(ForwardDiff<T>) {
+        using Grad = T::GradType;
+        const Grad x1 = Grad(x);
+        return T(arcsin(x.value()), x.grad() / sqrt(Grad(1) - square(x1)));
+    }
+
+    template<Packet T>
+    [[nodiscard]] T arccos(const T& x) noexcept requires(ForwardDiff<T>) {
+        using Grad = T::GradType;
+        const Grad x1 = Grad(x);
+        return T(arccos(x.value()), -x.grad() / sqrt(Grad(1) - square(x1)));
+    }
+
+    template<Packet T>
+    [[nodiscard]] T arctan(const T& x) noexcept requires(ForwardDiff<T>) {
+        using Grad = T::GradType;
+        const Grad x1 = Grad(x);
+        return T(arctan(x.value()), x.grad() / (Grad(1) + square(x1)));
+    }
+
+    template<Packet T>
     [[nodiscard]] T arcsinh(const T& x) noexcept requires(ForwardDiff<T>) {
         using Grad = T::GradType;
         const Grad x1 = Grad(x);

@@ -104,7 +104,7 @@ namespace Physica {
     }
 
     template<FloatPrec Prec>
-    [[nodiscard]] Real<Prec> pow(const Real<Prec>& x, const Real<Prec>& a) noexcept {
+    [[nodiscard]] __host__ __device__ Real<Prec> pow(const Real<Prec>& x, const Real<Prec>& a) noexcept {
         assert((!x.isSubNormal() || a.isPositive()) && "[Error]: Invalid param");
         if constexpr (Prec == Float32)
             return Real<Prec>(::powf(x.toMachine(), a.toMachine()));
@@ -203,7 +203,7 @@ namespace Physica {
     }
 
     template<FloatPrec Prec>
-    [[nodiscard]] Real<Prec> sec(const Real<Prec>& x) noexcept {
+    [[nodiscard]] __host__ __device__ Real<Prec> sec(const Real<Prec>& x) noexcept {
         return reciprocal(cos(x));
     }
 

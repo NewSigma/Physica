@@ -64,6 +64,21 @@ namespace Physica {
     }
 
     template<FloatPrec Prec, int Size>
+    auto arcsin(SIMD<Real<Prec>, Size> x) noexcept -> SIMD<Real<Prec>, Size> {
+        return SIMD<Real<Prec>, Size>(VCL::asin(x.toMachine()));
+    }
+
+    template<FloatPrec Prec, int Size>
+    auto arccos(SIMD<Real<Prec>, Size> x) noexcept -> SIMD<Real<Prec>, Size> {
+        return SIMD<Real<Prec>, Size>(VCL::acos(x.toMachine()));
+    }
+
+    template<FloatPrec Prec, int Size>
+    auto arctan(SIMD<Real<Prec>, Size> x) noexcept -> SIMD<Real<Prec>, Size> {
+        return SIMD<Real<Prec>, Size>(VCL::atan(x.toMachine()));
+    }
+
+    template<FloatPrec Prec, int Size>
     auto arctan2(SIMD<Real<Prec>, Size> y, SIMD<Real<Prec>, Size> x) noexcept -> SIMD<Real<Prec>, Size> {
         return VCL::atan2(y.toMachine(), x.toMachine());
     }
@@ -108,6 +123,9 @@ namespace Physica { \
     template auto cos(SIMD<Real<Prec>, Size>) noexcept -> SIMD<Real<Prec>, Size>; \
     template auto sincos(SIMD<Real<Prec>, Size>) noexcept -> std::pair<SIMD<Real<Prec>, Size>, SIMD<Real<Prec>, (Size)>>; \
     template auto tan(SIMD<Real<Prec>, Size>) noexcept -> SIMD<Real<Prec>, Size>; \
+    template auto arcsin(SIMD<Real<Prec>, Size>) noexcept -> SIMD<Real<Prec>, Size>; \
+    template auto arccos(SIMD<Real<Prec>, Size>) noexcept -> SIMD<Real<Prec>, Size>; \
+    template auto arctan(SIMD<Real<Prec>, Size>) noexcept -> SIMD<Real<Prec>, Size>; \
     template auto arctan2(SIMD<Real<Prec>, Size>, SIMD<Real<Prec>, Size>) noexcept -> SIMD<Real<Prec>, Size>; \
     template auto cosh(SIMD<Real<Prec>, Size>) noexcept -> SIMD<Real<Prec>, Size>; \
     template auto sinh(SIMD<Real<Prec>, Size>) noexcept -> SIMD<Real<Prec>, Size>; \
