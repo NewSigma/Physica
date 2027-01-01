@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025-2026 Weibo He
+ * SPDX-FileCopyrightText: 2025-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -27,7 +27,7 @@ namespace Physica {
         void reverse(const auto& grad) const noexcept;
         using Base::reverse;
 
-        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
     };
 
     template<Matrix M>
@@ -52,7 +52,7 @@ namespace Physica {
     }
 
     template<Matrix M>
-    decltype(auto) device_obj<MatrixExpr<ExprID::Square, M>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<MatrixExpr<ExprID::Square, M>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (Base::isDiffable())
             return square_elem(std::forward<Self>(self).getExpr().values());

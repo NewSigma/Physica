@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025-2026 Weibo He
+ * SPDX-FileCopyrightText: 2025-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -27,6 +27,7 @@ namespace Physica {
         /* Operations */
         [[nodiscard]] CoDiff<T> calc(size_t row, size_t col) const;
         void reverse(const auto& grad) const noexcept;
+        void reverse(const Matrix auto& y, const Matrix auto& grad) const noexcept;
         using Base::reverse;
 
         [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
@@ -49,6 +50,13 @@ namespace Physica {
             static_assert(Matrix<Grad>, "[Error]: Unexpected type");
             expr.reverse(hadamard(factor, grad));
         }
+    }
+
+    template<Matrix M>
+    void MatrixExpr<ExprID::Tanh, M>::reverse(const Matrix auto& y, const Matrix auto& grad) const noexcept {
+        static_assert(Base::isReverseDiff());
+        const auto& expr = Base::getExpr();
+        expr.reverse(hadamard(Tv(1) - square_elem(y), grad));
     }
 
     template<Matrix M>

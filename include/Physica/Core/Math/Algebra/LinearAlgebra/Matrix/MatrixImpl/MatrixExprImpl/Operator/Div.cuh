@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025-2026 Weibo He
+ * SPDX-FileCopyrightText: 2025-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -29,7 +29,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const auto& grad) const noexcept;
 
-        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -80,7 +80,7 @@ namespace Physica {
     }
 
     template<class T, class U> requires(Scalar<T> || Scalar<U>)
-    decltype(auto) device_obj<MatrixExpr<ExprID::Div, T, U>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<MatrixExpr<ExprID::Div, T, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (Base::isDiffable()) {
             if constexpr (Matrix<T>)
@@ -110,7 +110,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const auto& grad) const noexcept;
 
-        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -157,7 +157,7 @@ namespace Physica {
     }
 
     template<class T, class U> requires(Vector<T> || Vector<U>)
-    decltype(auto) device_obj<MatrixExpr<ExprID::Div, T, U>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<MatrixExpr<ExprID::Div, T, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (Base::isDiffable())
             return divide_elem(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());
@@ -183,7 +183,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const auto& grad) const noexcept;
 
-        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -214,7 +214,7 @@ namespace Physica {
     }
 
     template<Matrix M, Matrix U>
-    decltype(auto) device_obj<MatrixExpr<ExprID::Div, M, U>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<MatrixExpr<ExprID::Div, M, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (Base::isDiffable())
             return divide_elem(std::forward<Self>(self).getLHS().values(), std::forward<Self>(self).getRHS().values());

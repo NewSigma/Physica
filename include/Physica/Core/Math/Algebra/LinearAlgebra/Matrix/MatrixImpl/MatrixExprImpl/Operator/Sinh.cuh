@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025-2026 Weibo He
+ * SPDX-FileCopyrightText: 2025-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -23,10 +23,10 @@ namespace Physica {
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
 
-        void reverse(const Matrix auto& grad) const noexcept;
         using Base::reverse;
+        void reverse(const auto& grad) const noexcept;
 
-        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
     };
 
     template<Matrix M>
@@ -38,14 +38,21 @@ namespace Physica {
     }
 
     template<Matrix M>
-    void device_obj<MatrixExpr<ExprID::Sinh, M>>::reverse(const Matrix auto& grad) const noexcept {
+    void device_obj<MatrixExpr<ExprID::Sinh, M>>::reverse(const auto& grad) const noexcept {
         static_assert(isReverseDiff());
+        using Grad = decltype(grad);
         const auto& expr = Base::getExpr();
-        expr.reverse(hadamard(cosh_elem(expr.values()), grad));
+        const auto factor = cosh_elem(expr.values());
+        if constexpr (Scalar<Grad>)
+            expr.reverse(factor * grad);
+        else {
+            static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+            expr.reverse(hadamard(factor, grad));
+        }
     }
 
     template<Matrix M>
-    decltype(auto) device_obj<MatrixExpr<ExprID::Sinh, M>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<MatrixExpr<ExprID::Sinh, M>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (Base::isDiffable())
             return sinh_elem(std::forward<Self>(self).getExpr().values());

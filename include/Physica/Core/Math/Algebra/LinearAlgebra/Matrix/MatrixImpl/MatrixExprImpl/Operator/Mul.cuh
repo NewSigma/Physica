@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2026 Weibo He
+ * SPDX-FileCopyrightText: 2024-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -268,7 +268,7 @@ namespace Physica {
     }
 
     template<Matrix M1, Matrix M2>
-    [[nodiscard, gnu::always_inline]] inline auto hadamard(M1&& m1, M2&& m2) noexcept requires(DeviceObj<M1> && DeviceObj<M2>) {
+    [[nodiscard, gnu::always_inline]] __host__ __device__ inline auto hadamard(M1&& m1, M2&& m2) noexcept requires(DeviceObj<M1> && DeviceObj<M2>) {
         if constexpr (Internal::canonicalizable(m1) && Internal::canonicalizable(m2)) {
             if constexpr (!canonicalized(m1, m2))
                 return hadamard(std::forward<M2>(m2), std::forward<M1>(m1));

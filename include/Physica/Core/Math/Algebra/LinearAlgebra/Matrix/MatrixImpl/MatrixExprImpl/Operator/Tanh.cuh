@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025-2026 Weibo He
+ * SPDX-FileCopyrightText: 2025-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -23,8 +23,11 @@ namespace Physica {
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t row, size_t col, instanceof_x<ThreadBlock> auto block) const;
 
+        using Base::reverse;
+        void reverse(const auto& grad) const noexcept;
         void reverse(const Matrix auto& y, const Matrix auto& grad) const noexcept;
-        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
+
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
     };
 
     template<Matrix M>
@@ -36,14 +39,28 @@ namespace Physica {
     }
 
     template<Matrix M>
-    void device_obj<MatrixExpr<ExprID::Tanh, M>>::reverse(const Matrix auto& y, const Matrix auto& grad) const noexcept {
+    void device_obj<MatrixExpr<ExprID::Tanh, M>>::reverse(const auto& grad) const noexcept {
         static_assert(isReverseDiff());
+        using Grad = decltype(grad);
         const auto& expr = Base::getExpr();
-        expr.reverse(hadamard((Tv(1) - square_elem(y)), grad));
+        const auto factor = Tv(1) - square_elem(tanh_elem(expr.values()));
+        if constexpr (Scalar<Grad>)
+            expr.reverse(factor * grad);
+        else {
+            static_assert(Matrix<Grad>, "[Error]: Unexpected type");
+            expr.reverse(hadamard(factor, grad));
+        }
     }
 
     template<Matrix M>
-    decltype(auto) device_obj<MatrixExpr<ExprID::Tanh, M>>::values(this auto&& self) noexcept {
+    void device_obj<MatrixExpr<ExprID::Tanh, M>>::reverse(const Matrix auto& y, const Matrix auto& grad) const noexcept {
+        static_assert(isReverseDiff());
+        const auto& expr = Base::getExpr();
+        expr.reverse(hadamard(Tv(1) - square_elem(y), grad));
+    }
+
+    template<Matrix M>
+    __host__ __device__ decltype(auto) device_obj<MatrixExpr<ExprID::Tanh, M>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (Base::isDiffable())
             return tanh_elem(std::forward<Self>(self).getExpr().values());

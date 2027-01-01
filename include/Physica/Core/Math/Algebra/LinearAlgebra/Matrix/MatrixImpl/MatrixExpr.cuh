@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -153,7 +153,7 @@ namespace Physica {
 }
 
 namespace Physica {
-    template <ExprID ID, class T1, class T2>
+    template<ExprID ID, class T1, class T2>
     class Traits<device_obj<MatrixExpr<ID, T1, T2>>> : public Traits<MatrixExpr<ID, T1, T2>> {};
 }
 
@@ -161,14 +161,30 @@ namespace Physica {
 #include "MatrixExprImpl/Operator/Add.cuh"
 #include "MatrixExprImpl/Operator/Mul.cuh"
 #include "MatrixExprImpl/Operator/Div.cuh"
+#include "MatrixExprImpl/Operator/Reciprocal.cuh"
 #include "MatrixExprImpl/Operator/Sqrt.cuh"
+#include "MatrixExprImpl/Operator/Cbrt.cuh"
 #include "MatrixExprImpl/Operator/Relu.cuh"
+#include "MatrixExprImpl/Operator/Abs.cuh"
 #include "MatrixExprImpl/Operator/Unit.cuh"
 #include "MatrixExprImpl/Operator/Square.cuh"
 #include "MatrixExprImpl/Operator/Ln.cuh"
+#include "MatrixExprImpl/Operator/Ln1p.cuh"
+#include "MatrixExprImpl/Operator/Exp.cuh"
+#include "MatrixExprImpl/Operator/ExpM1.cuh"
+#include "MatrixExprImpl/Operator/Pow.cuh"
 #include "MatrixExprImpl/Operator/Sin.cuh"
 #include "MatrixExprImpl/Operator/Cos.cuh"
-#include "MatrixExprImpl/Operator/Cosh.cuh"
+#include "MatrixExprImpl/Operator/Tan.cuh"
 #include "MatrixExprImpl/Operator/Sinh.cuh"
+#include "MatrixExprImpl/Operator/Cosh.cuh"
 #include "MatrixExprImpl/Operator/Tanh.cuh"
 #include "MatrixExprImpl/Operator/Sech.cuh"
+#include "MatrixExprImpl/Operator/ArcSin.cuh"
+#include "MatrixExprImpl/Operator/ArcCos.cuh"
+#include "MatrixExprImpl/Operator/ArcTan.cuh"
+#include "MatrixExprImpl/Operator/ArcSinh.cuh"
+#include "MatrixExprImpl/Operator/ArcTanh.cuh"
+#include "MatrixExprImpl/Operator/LnCosh.cuh"
+#include "MatrixExprImpl/Operator/Sigmoid.cuh"
+#include "MatrixExprImpl/Operator/Softplus.cuh"

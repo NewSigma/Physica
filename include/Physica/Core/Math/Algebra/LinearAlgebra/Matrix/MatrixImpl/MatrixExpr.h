@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2026 Weibo He
+ * SPDX-FileCopyrightText: 2021-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -398,6 +398,7 @@ namespace Physica {
 #include "MatrixExprImpl/Operator/Div.h"
 #include "MatrixExprImpl/Operator/Reciprocal.h"
 #include "MatrixExprImpl/Operator/Sqrt.h"
+#include "MatrixExprImpl/Operator/Cbrt.h"
 #include "MatrixExprImpl/Operator/Relu.h"
 #include "MatrixExprImpl/Operator/Abs.h"
 #include "MatrixExprImpl/Operator/Unit.h"
@@ -406,9 +407,21 @@ namespace Physica {
 #include "MatrixExprImpl/Operator/Ln1p.h"
 #include "MatrixExprImpl/Operator/Exp.h"
 #include "MatrixExprImpl/Operator/ExpM1.h"
+#include "MatrixExprImpl/Operator/Pow.h"
 #include "MatrixExprImpl/Operator/Sin.h"
 #include "MatrixExprImpl/Operator/Cos.h"
+#include "MatrixExprImpl/Operator/Tan.h"
+#include "MatrixExprImpl/Operator/Sinh.h"
+#include "MatrixExprImpl/Operator/Cosh.h"
 #include "MatrixExprImpl/Operator/Tanh.h"
 #include "MatrixExprImpl/Operator/Sech.h"
+#include "MatrixExprImpl/Operator/ArcSin.h"
+#include "MatrixExprImpl/Operator/ArcCos.h"
+#include "MatrixExprImpl/Operator/ArcTan.h"
+#include "MatrixExprImpl/Operator/ArcSinh.h"
+#include "MatrixExprImpl/Operator/ArcTanh.h"
+#include "MatrixExprImpl/Operator/LnCosh.h"
+#include "MatrixExprImpl/Operator/Sigmoid.h"
+#include "MatrixExprImpl/Operator/Softplus.h"
 
 #include "MatrixExprImpl/Operator/MatrixProduct/GEMV.h"
