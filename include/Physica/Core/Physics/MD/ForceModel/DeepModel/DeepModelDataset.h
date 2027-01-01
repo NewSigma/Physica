@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2026 Weibo He
+ * SPDX-FileCopyrightText: 2024-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -22,8 +22,8 @@ namespace Physica {
         ForceArray forces;
     public:
         DeepModelDataset() = default;
-        DeepModelDataset(const DeepModelDataset&) = default;
-        DeepModelDataset(DeepModelDataset&&) noexcept = default;
+        DeepModelDataset(const This&) = default;
+        DeepModelDataset(This&&) noexcept = default;
         ~DeepModelDataset() = default;
         /* Operators */
         This& operator=(const This&) = default;

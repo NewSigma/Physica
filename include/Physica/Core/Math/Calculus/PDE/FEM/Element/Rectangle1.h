@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2026 Weibo He
+ * SPDX-FileCopyrightText: 2020-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -31,8 +31,8 @@ namespace Physica {
     public:
         Rectangle1() = default;
         Rectangle1(VectorType bottomLeft_, VectorType topRight_, IndexArray globalNodes);
-        Rectangle1(const Rectangle1&) = default;
-        Rectangle1(Rectangle1&&) noexcept = default;
+        Rectangle1(const This&) = default;
+        Rectangle1(This&&) noexcept = default;
         ~Rectangle1() = default;
         /* Operators */
         This& operator=(const This&) = default;

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -33,8 +33,8 @@ namespace Physica {
     public:
         CellList(LatticeMatrix lattice_, PositionMatrix cartesianPos, T cutoff_);
         CellList(const MDCellType& mdCell, T cutoff_);
-        CellList(const CellList&) = default;
-        CellList(CellList&&) noexcept = default;
+        CellList(const This&) = default;
+        CellList(This&&) noexcept = default;
         ~CellList() = default;
         /* Operators */
         This& operator=(const This&) = default;

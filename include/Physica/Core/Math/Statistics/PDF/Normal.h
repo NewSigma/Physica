@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -16,8 +16,8 @@ namespace Physica {
         T deviation;
     public:
         Normal(T mean_ = 0, T deviation_ = 1);
-        Normal(const Normal&) = default;
-        Normal(Normal&&) noexcept = default;
+        Normal(const This&) = default;
+        Normal(This&&) noexcept = default;
         ~Normal() = default;
         /* Operator */
         This& operator=(const This&) = default;

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -22,8 +22,8 @@ namespace Physica {
         size_t toDim;
     public:
         SubDataSpace(DataSpaceMixin<SpaceType>& space_, size_t fromDim_, size_t toDim_);
-        SubDataSpace(const SubDataSpace&) = default;
-        SubDataSpace(SubDataSpace&&) noexcept = default;
+        SubDataSpace(const This&) = default;
+        SubDataSpace(This&&) noexcept = default;
         ~SubDataSpace() = default;
         /* Operations */
         void selectHyperslab(H5S_seloper_t op, const SizeArray& count, const SizeArray& start);

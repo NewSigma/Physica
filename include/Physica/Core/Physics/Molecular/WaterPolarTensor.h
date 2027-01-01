@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -45,8 +45,8 @@ namespace Physica {
         Matrix3D labFrame;
     public:
         WaterPolarTensor(Vector3D<T> posOH1, Vector3D<T> posOH2);
-        WaterPolarTensor(const WaterPolarTensor&) = default;
-        WaterPolarTensor(WaterPolarTensor&&) noexcept = default;
+        WaterPolarTensor(const This&) = default;
+        WaterPolarTensor(This&&) noexcept = default;
         ~WaterPolarTensor() = default;
         /* Operators */
         This& operator=(const This&) = default;

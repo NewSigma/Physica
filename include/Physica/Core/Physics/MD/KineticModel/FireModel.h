@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -42,8 +42,8 @@ namespace Physica {
                   T mixAlpha_ = 0.1,
                   T alphaDecFactor_ = 0.99,
                   unsigned int numLasyStep_ = 5);
-        FireModel(const FireModel&) = default;
-        FireModel(FireModel&&) noexcept = default;
+        FireModel(const This&) = default;
+        FireModel(This&&) noexcept = default;
         ~FireModel() = default;
         /* Operators */
         This& operator=(const This&) = default;

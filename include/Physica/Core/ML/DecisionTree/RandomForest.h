@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -25,8 +25,8 @@ namespace Physica {
     private:
         Array<TreeType> trees;
     public:
-        RandomForest(const RandomForest&) = default;
-        RandomForest(RandomForest&&) noexcept = default;
+        RandomForest(const This&) = default;
+        RandomForest(This&&) noexcept = default;
         ~RandomForest() = default;
         /* Operators */
         This& operator=(const This&) = default;

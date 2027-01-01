@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -23,8 +23,8 @@ namespace Physica {
         using value_type = T;
     public:
         explicit SpinPair(auto... args); //TODO: Use auto&&... may lead to incorrect overload
-        SpinPair(const SpinPair&) = default;
-        SpinPair(SpinPair&&) noexcept = default;
+        SpinPair(const This&) = default;
+        SpinPair(This&&) noexcept = default;
         ~SpinPair() = default;
         /* Operators */
         This& operator=(const This&) = default;

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -18,8 +18,8 @@ namespace Physica {
         std::string title;
     public:
         VTKFile(const MeshType& mesh_, std::string title_);
-        VTKFile(const VTKFile&) = default;
-        VTKFile(VTKFile&&) noexcept = default;
+        VTKFile(const This&) = default;
+        VTKFile(This&&) noexcept = default;
         /* Operators */
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;

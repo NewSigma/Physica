@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -46,8 +46,8 @@ namespace Physica {
         LabelArray testLabels;
     public:
         Mnist(const char* folder = ".");
-        Mnist(const Mnist&) = default;
-        Mnist(Mnist&&) noexcept = default;
+        Mnist(const This&) = default;
+        Mnist(This&&) noexcept = default;
         ~Mnist() = default;
         /* Operators */
         This& operator=(const This&) = default;

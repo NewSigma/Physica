@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2026 Weibo He
+ * SPDX-FileCopyrightText: 2026-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #include <cassert>
@@ -28,7 +28,7 @@ Request::Request() : h(empty_request()) {}
 
 Request::Request(handle_t h) : h(h) {}
 
-Request::Request(Request&& obj) noexcept : h(std::exchange(obj.h, handle_t(empty_request()))) {}
+Request::Request(This&& obj) noexcept : h(std::exchange(obj.h, handle_t(empty_request()))) {}
 
 Request::~Request() {
 #ifdef PHYSICA_MPI

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2026 Weibo He
+ * SPDX-FileCopyrightText: 2020-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -22,12 +22,12 @@ namespace Physica {
         BitArray() = default;
         explicit BitArray(size_t bitCount_);
         BitArray(size_t bitCount_, bool initial);
-        BitArray(const BitArray& array);
-        BitArray(BitArray&& array) noexcept;
+        BitArray(const This& array);
+        BitArray(This&& array) noexcept;
         ~BitArray();
         /* Operators */
-        BitArray& operator=(const BitArray& array);
-        BitArray& operator=(BitArray&& array) noexcept;
+        This& operator=(const This& array);
+        This& operator=(This&& array) noexcept;
         bool operator[](size_t s) const noexcept;
         BitArray operator&(const BitArray& array) const;
         BitArray operator|(const BitArray& array) const;

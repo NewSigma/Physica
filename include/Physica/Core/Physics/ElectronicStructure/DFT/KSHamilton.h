@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -38,8 +38,8 @@ namespace Physica {
         FFT3D fft_xc;
     public:
         KSHamilton(CrystalCell<T> cell_, T cutEnergyPsi_, T cutEnergyRho_);
-        KSHamilton(const KSHamilton&) = default;
-        KSHamilton(KSHamilton&&) noexcept = default;
+        KSHamilton(const This&) = default;
+        KSHamilton(This&&) noexcept = default;
         ~KSHamilton() = default;
         /* Operators */
         This& operator=(const This&) = default;

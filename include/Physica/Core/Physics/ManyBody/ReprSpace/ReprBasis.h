@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024 Weibo He
+ * SPDX-FileCopyrightText: 2024-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -26,11 +26,11 @@ namespace Physica {
         [[nodiscard]] size_t getNumState() const noexcept { return Base::getDerived().getSize(); }
     protected:
         ReprBasis() = default;
-        ReprBasis(const ReprBasis&) = default;
-        ReprBasis(ReprBasis&&) noexcept = default;
+        ReprBasis(const This&) = default;
+        ReprBasis(This&&) noexcept = default;
         /* Operators */
-        ReprBasis& operator=(const ReprBasis&) = default;
-        ReprBasis& operator=(ReprBasis&&) noexcept = default;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     };
 
     template<class T>

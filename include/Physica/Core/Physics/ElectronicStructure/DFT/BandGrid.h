@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2026 Weibo He
+ * SPDX-FileCopyrightText: 2021-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -26,8 +26,8 @@ namespace Physica {
         size_t numBand;
     public:
         BandGrid(LatticeMatrix repLatt_, size_t kPointX, size_t kPointY, size_t kPointZ, size_t electronCount_, size_t numBand_);
-        BandGrid(const BandGrid&) = default;
-        BandGrid(BandGrid&&) noexcept = default;
+        BandGrid(const This&) = default;
+        BandGrid(This&&) noexcept = default;
         ~BandGrid() = default;
         /* Operators */
         This& operator=(const This&) = default;

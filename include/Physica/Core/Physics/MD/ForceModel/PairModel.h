@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -80,8 +80,8 @@ namespace Physica {
     protected:
         PairModel() = default;
         PairModel(Tv cutoff_);
-        PairModel(const PairModel&) = default;
-        PairModel(PairModel&&) noexcept = default;
+        PairModel(const This&) = default;
+        PairModel(This&&) noexcept = default;
         /* Operators */
         This& operator=(const This&) = default;
         This& operator=(This&&) noexcept = default;

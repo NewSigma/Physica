@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2026 Weibo He
+ * SPDX-FileCopyrightText: 2024-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -17,8 +17,8 @@ namespace Physica {
         unsigned char numValenceElectron;
     public:
         explicit Potcar(const char* path);
-        Potcar(const Potcar&) = default;
-        Potcar(Potcar&&) noexcept = default;
+        Potcar(const This&) = default;
+        Potcar(This&&) noexcept = default;
         ~Potcar() = default;
         /* Operators */
         This& operator=(const This&) = default;

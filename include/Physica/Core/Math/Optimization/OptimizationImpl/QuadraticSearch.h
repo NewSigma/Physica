@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -16,8 +16,8 @@ namespace Physica {
         Vector3D<T> y;
     public:
         QuadraticSearch(Vector3D<T> x_, Vector3D<T> y_);
-        QuadraticSearch(const QuadraticSearch&) = default;
-        QuadraticSearch(QuadraticSearch&&) noexcept = default;
+        QuadraticSearch(const This&) = default;
+        QuadraticSearch(This&&) noexcept = default;
         ~QuadraticSearch() = default;
         /* Operators */
         This& operator=(const This&) = default;

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -34,8 +34,8 @@ namespace Physica {
         CrossType type;
     public:
         CubeCross(Vector4D<T> coeff);
-        CubeCross(const CubeCross&) = default;
-        CubeCross(CubeCross&&) noexcept = default;
+        CubeCross(const This&) = default;
+        CubeCross(This&&) noexcept = default;
         ~CubeCross() = default;
         /* Operators */
         This& operator=(const This&) = default;

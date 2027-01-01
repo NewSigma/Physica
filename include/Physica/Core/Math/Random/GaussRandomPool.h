@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2026 Weibo He
+ * SPDX-FileCopyrightText: 2024-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -19,8 +19,8 @@ namespace Physica {
         VectorND<T> rands;
     public:
         GaussRandomPool(size_t size);
-        GaussRandomPool(const GaussRandomPool&) = default;
-        GaussRandomPool(GaussRandomPool&&) noexcept = default;
+        GaussRandomPool(const This&) = default;
+        GaussRandomPool(This&&) noexcept = default;
         ~GaussRandomPool() = default;
         /* Operators */
         This& operator=(const This&) = default;

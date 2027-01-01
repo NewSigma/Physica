@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2025 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -29,8 +29,8 @@ namespace Physica {
         [[nodiscard]] T loss(const auto& dataset) const;
     protected:
         SeqNet() = default;
-        SeqNet(const SeqNet&) = default;
-        SeqNet(SeqNet&&) noexcept = default;
+        SeqNet(const This&) = default;
+        SeqNet(This&&) noexcept = default;
         /* Operators */
         This& operator=(const This&) = default;
         This& operator=(This&&) noexcept = default;

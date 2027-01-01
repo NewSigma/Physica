@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -46,8 +46,8 @@ namespace Physica {
         NodeType nodeType;
     public:
         DecisionTree(const Dataset& dataset);
-        DecisionTree(const DecisionTree&) = default;
-        DecisionTree(DecisionTree&&) noexcept = default;
+        DecisionTree(const This&) = default;
+        DecisionTree(This&&) noexcept = default;
         ~DecisionTree() = default;
         /* Operators */
         This& operator=(const This&) noexcept;

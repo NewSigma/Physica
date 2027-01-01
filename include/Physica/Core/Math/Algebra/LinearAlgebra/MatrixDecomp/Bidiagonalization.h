@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -147,8 +147,8 @@ namespace Physica {
         const Bidiagonalization<M>& bidiag;
     public:
         BiDiagMatrixB(const Bidiagonalization<M>& bidiag_) : bidiag(bidiag_) {}
-        BiDiagMatrixB(const BiDiagMatrixB&) = default;
-        BiDiagMatrixB(BiDiagMatrixB&&) noexcept = default;
+        BiDiagMatrixB(const This&) = default;
+        BiDiagMatrixB(This&&) noexcept = default;
         /* Operators */
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;

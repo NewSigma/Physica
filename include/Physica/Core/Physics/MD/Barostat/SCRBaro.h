@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -28,8 +28,8 @@ namespace Physica {
     public:
         SCRBaro() = default;
         SCRBaro(T compressRate, T tempT, T targetP);
-        SCRBaro(const SCRBaro&) = default;
-        SCRBaro(SCRBaro&&) noexcept = default;
+        SCRBaro(const This&) = default;
+        SCRBaro(This&&) noexcept = default;
         ~SCRBaro() = default;
         /* Operators */
         This& operator=(const This&) = default;

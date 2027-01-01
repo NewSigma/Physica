@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -25,8 +25,8 @@ namespace Physica {
         T delta;
     public:
         SavitzkyGolay(unsigned char lRange_, unsigned char rRange_, size_t order, T delta_);
-        SavitzkyGolay(const SavitzkyGolay&) = default;
-        SavitzkyGolay(SavitzkyGolay&&) noexcept = default;
+        SavitzkyGolay(const This&) = default;
+        SavitzkyGolay(This&&) noexcept = default;
         ~SavitzkyGolay() = default;
         /* Operators */
         This& operator=(const This&) = default;

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2024 Weibo He
+ * SPDX-FileCopyrightText: 2021-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -17,12 +17,12 @@ namespace Physica {
         DenseVector<T, Size> coeffs;
     public:
         GTOnG() = default;
-        GTOnG(const GTOnG& base) = default;
-        GTOnG(GTOnG&& base) noexcept = default;
+        GTOnG(const This& base) = default;
+        GTOnG(This&& base) noexcept = default;
         ~GTOnG() = default;
         /* Operators */
-        GTOnG& operator=(const GTOnG& base) = default;
-        GTOnG& operator=(GTOnG&& base) noexcept = default;
+        This& operator=(const This& base) = default;
+        This& operator=(This&& base) noexcept = default;
         /* Getters */
         [[nodiscard]] static T overlap(const GTOnG& base1, const GTOnG& base2);
         [[nodiscard]] static T kinetic(const GTOnG& base1, const GTOnG& base2);

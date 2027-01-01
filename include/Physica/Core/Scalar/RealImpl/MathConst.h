@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2019-2024 Weibo He
+ * SPDX-FileCopyrightText: 2019-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -43,12 +43,12 @@ namespace Physica {
         T PI_2;
         T Minus_PI_2;
     public:
-        MathConst(const MathConst&) = delete;
-        MathConst(MathConst&&) noexcept = delete;
+        MathConst(const This&) = delete;
+        MathConst(This&&) noexcept = delete;
         ~MathConst() = default;
         /* Operators */
-        MathConst& operator=(const MathConst&) = delete;
-        MathConst& operator=(MathConst&&) noexcept = delete;
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
         [[nodiscard]] static const MathConst& getInstance() noexcept;
     private:

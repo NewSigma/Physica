@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2026 Weibo He
+ * SPDX-FileCopyrightText: 2021-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -41,8 +41,8 @@ namespace Physica {
     public:
         Ewald() = default;
         Ewald(LatticeMatrix lattice, VectorND<T> charges);
-        Ewald(const Ewald&) = default;
-        Ewald(Ewald&&) noexcept = default;
+        Ewald(const This&) = default;
+        Ewald(This&&) noexcept = default;
         ~Ewald() = default;
         /* Operators */
         This& operator=(const This&) = default;

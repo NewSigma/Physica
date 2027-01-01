@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -33,8 +33,8 @@ namespace Physica {
     public:
         Berendsen() = default;
         Berendsen(T compressRate_, T tempT_, T targetP_);
-        Berendsen(const Berendsen&) = default;
-        Berendsen(Berendsen&&) noexcept = default;
+        Berendsen(const This&) = default;
+        Berendsen(This&&) noexcept = default;
         ~Berendsen() = default;
         /* Operators */
         This& operator=(const This&) = default;

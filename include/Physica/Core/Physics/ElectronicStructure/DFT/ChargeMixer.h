@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -36,8 +36,8 @@ namespace Physica {
     public:
         ChargeMixer() = default;
         ChargeMixer(LatticeMatrix repLatt_, Index3D dim);
-        ChargeMixer(const ChargeMixer&) = default;
-        ChargeMixer(ChargeMixer&&) noexcept = default;
+        ChargeMixer(const This&) = default;
+        ChargeMixer(This&&) noexcept = default;
         ~ChargeMixer() = default;
         /* Operators */
         This& operator=(const This&) = default;

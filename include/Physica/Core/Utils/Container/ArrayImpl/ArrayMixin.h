@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2026 Weibo He
+ * SPDX-FileCopyrightText: 2020-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -67,11 +67,11 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static bool isTrivialDefaultConstruct() noexcept;
     protected:
         ArrayMixin() = default;
-        ArrayMixin(const ArrayMixin&) = default;
-        ArrayMixin(ArrayMixin&&) noexcept = default;
+        ArrayMixin(const This&) = default;
+        ArrayMixin(This&&) noexcept = default;
         /* Operators */
-        ArrayMixin& operator=(const ArrayMixin&) = default;
-        ArrayMixin& operator=(ArrayMixin&&) noexcept = default;
+        This& operator=(const This&) = default;
+        This& operator=(This&&) noexcept = default;
     };
 
     template<class Derived, class Allocator>

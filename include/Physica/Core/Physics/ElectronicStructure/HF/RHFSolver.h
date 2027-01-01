@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2026 Weibo He
+ * SPDX-FileCopyrightText: 2021-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -47,12 +47,12 @@ namespace Physica {
         size_t iteration = 0;
     public:
         RHFSolver(const Molecular<T>& m, ElectronConfig electronConfig_, size_t baseSetSize);
-        RHFSolver(const RHFSolver&) = delete;
-        RHFSolver(RHFSolver&&) noexcept = delete;
+        RHFSolver(const This&) = delete;
+        RHFSolver(This&&) noexcept = delete;
         ~RHFSolver() = default;
         /* Operators */
-        RHFSolver& operator=(const RHFSolver& base) = delete;
-        RHFSolver& operator=(RHFSolver&& base) noexcept = delete;
+        This& operator=(const This& base) = delete;
+        This& operator=(This&& base) noexcept = delete;
         /* Operations */
         bool compute(const T& criteria, size_t maxIte);
         /* Getters */

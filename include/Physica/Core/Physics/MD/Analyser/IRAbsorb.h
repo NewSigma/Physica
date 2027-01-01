@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -31,8 +31,8 @@ namespace Physica {
                  T volume,
                  uint8_t filterRange,
                  size_t filterOrder);
-        IRAbsorb(const IRAbsorb&) = default;
-        IRAbsorb(IRAbsorb&&) noexcept = default;
+        IRAbsorb(const This&) = default;
+        IRAbsorb(This&&) noexcept = default;
         ~IRAbsorb() = default;
         /* Operators */
         This& operator=(const This&) = default;

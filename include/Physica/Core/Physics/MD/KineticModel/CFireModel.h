@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -28,8 +28,8 @@ namespace Physica {
         T normLattF;
     public:
         CFireModel(Base fire, T targetP, T lattMass_);
-        CFireModel(const CFireModel&) = default;
-        CFireModel(CFireModel&&) noexcept = default;
+        CFireModel(const This&) = default;
+        CFireModel(This&&) noexcept = default;
         ~CFireModel() = default;
         /* Operators */
         This& operator=(const This&) = default;

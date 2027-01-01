@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -15,8 +15,8 @@ namespace Physica {
         Normal<T> normal;
     public:
         LogNormal(T logMean, T logDevia);
-        LogNormal(const LogNormal&) = default;
-        LogNormal(LogNormal&&) noexcept = default;
+        LogNormal(const This&) = default;
+        LogNormal(This&&) noexcept = default;
         ~LogNormal() = default;
         /* Operators */
         This& operator=(const This&) = default;

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #include <cassert>
@@ -16,7 +16,7 @@ CUDAStream::CUDAStream() {
 
 CUDAStream::CUDAStream(std::nullptr_t) {}
 
-CUDAStream::CUDAStream(CUDAStream&& obj) noexcept : stream(obj.stream) {
+CUDAStream::CUDAStream(This&& obj) noexcept : stream(obj.stream) {
     obj.stream = nullptr;
 }
 

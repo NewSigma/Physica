@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -25,8 +25,8 @@ namespace Physica {
     public:
         KPoint() = default;
         KPoint(Vector3D<T> pos_, T weight_, size_t numBand);
-        KPoint(const KPoint&) = default;
-        KPoint(KPoint&&) noexcept = default;
+        KPoint(const This&) = default;
+        KPoint(This&&) noexcept = default;
         ~KPoint() = default;
         /* Operators */
         This& operator=(const This&) = default;

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -47,8 +47,8 @@ namespace Physica {
         FFT3D fft;
     public:
         KSSolver(CrystalCell<T> cell_, T cutEnergyPsi_, T cutEnergyRho_, BandType band_, size_t numBand);
-        KSSolver(const KSSolver&) = default;
-        KSSolver(KSSolver&&) noexcept = default;
+        KSSolver(const This&) = default;
+        KSSolver(This&&) noexcept = default;
         ~KSSolver() = default;
         /* Operators */
         This& operator=(const This&) = default;

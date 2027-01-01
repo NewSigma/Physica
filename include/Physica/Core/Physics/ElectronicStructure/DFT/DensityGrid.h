@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -24,8 +24,8 @@ namespace Physica {
     public:
         DensityGrid() = default;
         DensityGrid(Index3D dim);
-        DensityGrid(const DensityGrid&) = default;
-        DensityGrid(DensityGrid&&) noexcept = default;
+        DensityGrid(const This&) = default;
+        DensityGrid(This&&) noexcept = default;
         ~DensityGrid() = default;
         /* Oprators */
         This& operator=(const This&) = default;

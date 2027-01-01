@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2021 Weibo He
+ * SPDX-FileCopyrightText: 2020-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -19,7 +19,7 @@ namespace Physica {
         std::ostream& os;
     public:
         StdLogger() = delete;
-        StdLogger(const StdLogger&) = delete;
+        StdLogger(const This&) = delete;
         ~StdLogger() override = default;
         /* Operators */
         This& operator=(const This&) = delete;

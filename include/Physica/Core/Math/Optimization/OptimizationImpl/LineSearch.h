@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -25,8 +25,8 @@ namespace Physica {
         size_t maxIteration;
     public:
         LineSearch(T maxStepSize_, T decreaseCondNum_ = 1E-4, T curvatureCondNum_ = 0.1, size_t maxIteration_ = 100);
-        LineSearch(const LineSearch&) = default;
-        LineSearch(LineSearch&&) noexcept = default;
+        LineSearch(const This&) = default;
+        LineSearch(This&&) noexcept = default;
         ~LineSearch() = default;
         /* Operators */
         This& operator=(const This&) = default;

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2026 Weibo He
+ * SPDX-FileCopyrightText: 2020-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -23,8 +23,8 @@ namespace Physica {
         LineSearch<T, Dim> lineSearch;
     public:
         SteepestDescent(T maxStepSize, T decreaseCondNum_, T curvatureCondNum_);
-        SteepestDescent(const SteepestDescent&) = default;
-        SteepestDescent(SteepestDescent&&) noexcept = default;
+        SteepestDescent(const This&) = default;
+        SteepestDescent(This&&) noexcept = default;
         ~SteepestDescent() = default;
         /* Operators */
         This& operator=(const This&) = default;

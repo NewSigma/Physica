@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2026 Weibo He
+ * SPDX-FileCopyrightText: 2024-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -28,8 +28,8 @@ namespace Physica {
         bool valid;
     public:
         TempDir(const char (&name_template)[N]);
-        TempDir(const TempDir&) = delete;
-        TempDir(TempDir&& obj) noexcept;
+        TempDir(const This&) = delete;
+        TempDir(This&& obj) noexcept;
         ~TempDir();
         /* Operators */
         TempDir& operator=(TempDir obj) noexcept { swap(obj); return *this; }
@@ -62,7 +62,7 @@ namespace Physica {
     }
 
     template<size_t N>
-    TempDir<N>::TempDir(TempDir&& obj) noexcept : valid(std::exchange(obj.valid, false)) {
+    TempDir<N>::TempDir(This&& obj) noexcept : valid(std::exchange(obj.valid, false)) {
         std::memcpy(name.data(), obj.name.data(), N);
     }
 

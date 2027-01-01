@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2026 Weibo He
+ * SPDX-FileCopyrightText: 2021-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -26,8 +26,8 @@ namespace Physica {
     public:
         PlainWaveBasis() = default;
         PlainWaveBasis(T cutEnergyPsi_, LatticeMatrix repLatt_);
-        PlainWaveBasis(const PlainWaveBasis&) = default;
-        PlainWaveBasis(PlainWaveBasis&&) noexcept = default;
+        PlainWaveBasis(const This&) = default;
+        PlainWaveBasis(This&&) noexcept = default;
         ~PlainWaveBasis() = default;
         /* Operators */
         This& operator=(const This&) = default;

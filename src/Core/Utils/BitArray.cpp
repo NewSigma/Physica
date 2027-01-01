@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2025 Weibo He
+ * SPDX-FileCopyrightText: 2020-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #include "Physica/Core/Utils/Container/BitArray.h"
@@ -26,7 +26,7 @@ BitArray::BitArray(size_t bitCount_, bool initial) : BitArray(bitCount_) {
     memset(arr, init, getLength());
 }
 
-BitArray::BitArray(const BitArray& array)
+BitArray::BitArray(const This& array)
         : bitCount(array.bitCount) {
     const size_t length = getLength();
     arr = new unsigned char[length];
@@ -34,7 +34,7 @@ BitArray::BitArray(const BitArray& array)
         arr[i] = array.arr[i];
 }
 
-BitArray::BitArray(BitArray&& array) noexcept
+BitArray::BitArray(This&& array) noexcept
         : arr(array.arr), bitCount(array.bitCount) {
     array.arr = nullptr;
 }
@@ -43,7 +43,7 @@ BitArray::~BitArray() {
     delete[] arr;
 }
 
-BitArray& BitArray::operator=(const BitArray& array) {
+auto BitArray::operator=(const This& array) -> This& {
     if (this != &array) {
         this->~BitArray();
         bitCount = array.bitCount;
@@ -55,7 +55,7 @@ BitArray& BitArray::operator=(const BitArray& array) {
     return *this;
 }
 
-BitArray& BitArray::operator=(BitArray&& array) noexcept {
+auto BitArray::operator=(This&& array) noexcept -> This& {
     if (this != &array)
         this->~BitArray();
     bitCount = array.bitCount;

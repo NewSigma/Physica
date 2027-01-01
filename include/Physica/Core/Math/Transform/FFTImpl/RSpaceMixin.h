@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -26,7 +26,7 @@ namespace Physica {
     public:
         ~RSpaceMixin() = default;
         /* Operators */
-        RSpaceMixin& operator=(const RSpaceMixin& obj);
+        This& operator=(const This& obj);
         using VectorBase::operator=;
         using VectorBase::operator[];
         /* Operations */
@@ -43,12 +43,12 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static size_t getSizeAtCompile() noexcept { return Dynamic; }
     protected:
         RSpaceMixin() = default;
-        RSpaceMixin(const RSpaceMixin&) = default;
-        RSpaceMixin(RSpaceMixin&&) noexcept = default;
+        RSpaceMixin(const This&) = default;
+        RSpaceMixin(This&&) noexcept = default;
     };
 
     template<class Derived>
-    auto RSpaceMixin<Derived, 1>::operator=(const RSpaceMixin<Derived, 1>& obj) -> This& {
+    auto RSpaceMixin<Derived, 1>::operator=(const This& obj) -> This& {
         resize(obj.getLength());
         obj.assign(*this);
         return *this;
@@ -81,7 +81,7 @@ namespace Physica {
     public:
         ~RSpaceMixin() = default;
         /* Operators */
-        RSpaceMixin& operator=(const RSpaceMixin& obj);
+        This& operator=(const This& obj);
         using MatrixBase::operator=;
         using MatrixBase::operator[];
         /* Operations */
@@ -101,12 +101,12 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static size_t getColStrideAtCompile() noexcept { return 1; }
     protected:
         RSpaceMixin() = default;
-        RSpaceMixin(const RSpaceMixin&) = default;
-        RSpaceMixin(RSpaceMixin&&) noexcept = default;
+        RSpaceMixin(const This&) = default;
+        RSpaceMixin(This&&) noexcept = default;
     };
 
     template<class Derived>
-    auto RSpaceMixin<Derived, 2>::operator=(const RSpaceMixin<Derived, 2>& obj) -> This& {
+    auto RSpaceMixin<Derived, 2>::operator=(const This& obj) -> This& {
         resize(obj.getRow(), obj.getCol());
         obj.assign(*this);
         return *this;
@@ -153,7 +153,7 @@ namespace Physica {
     public:
         ~RSpaceMixin() = default;
         /* Operators */
-        RSpaceMixin& operator=(const RSpaceMixin& obj);
+        This& operator=(const This& obj);
         using TensorBase::operator=;
         using TensorBase::operator[];
         /* Operations */
@@ -176,12 +176,12 @@ namespace Physica {
         [[nodiscard]] __host__ __device__ consteval static IndexType getStrideAtCompile() noexcept;
     protected:
         RSpaceMixin() = default;
-        RSpaceMixin(const RSpaceMixin&) = default;
-        RSpaceMixin(RSpaceMixin&&) noexcept = default;
+        RSpaceMixin(const This&) = default;
+        RSpaceMixin(This&&) noexcept = default;
     };
 
     template<class Derived>
-    auto RSpaceMixin<Derived, 3>::operator=(const RSpaceMixin<Derived, 3>& obj) -> This& {
+    auto RSpaceMixin<Derived, 3>::operator=(const This& obj) -> This& {
         resize(obj.getDim());
         obj.assign(*this);
         return *this;

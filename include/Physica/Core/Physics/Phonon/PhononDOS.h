@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -31,8 +31,8 @@ namespace Physica {
         CoeffVector diffCoeffZ;
     public:
         PhononDOS(MDCellType unitCell, Index3D superSize, const KSpaceFCGrid& forceConstants, Index3D gridDim);
-        PhononDOS(const PhononDOS&) = default;
-        PhononDOS(PhononDOS&&) noexcept = default;
+        PhononDOS(const This&) = default;
+        PhononDOS(This&&) noexcept = default;
         ~PhononDOS() = default;
         /* Operators */
         This& operator=(const This&) = default;
