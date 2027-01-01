@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2026 Weibo He
+ * SPDX-FileCopyrightText: 2024-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -60,7 +60,7 @@ namespace Physica {
     }
 
     template<Vector V>
-    [[nodiscard, gnu::always_inline]] inline auto cbrt(V&& v) noexcept {
+    [[nodiscard, gnu::always_inline]] inline auto cbrt(V&& v) noexcept requires(!DeviceObj<V>) {
         return VectorExpr<ExprID::Cbrt, V&&>(std::forward<V>(v));
     }
 }

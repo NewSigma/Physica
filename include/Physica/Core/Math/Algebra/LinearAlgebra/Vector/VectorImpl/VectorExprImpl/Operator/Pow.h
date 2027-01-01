@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2026 Weibo He
+ * SPDX-FileCopyrightText: 2024-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -65,12 +65,17 @@ namespace Physica {
         static_assert(Base::isReverseDiff());
         const auto& expr = Base::getLHS();
         const auto& n = Base::getRHS();
-        const auto factor = n * pow(expr.values(), n - Tv(1));
-        if constexpr (Scalar<decltype(grad)>)
+        const auto factor = n.value() * pow(expr.values(), n.value() - Tv(1));
+        if constexpr (Scalar<decltype(grad)>) {
             expr.reverse(factor * grad.value());
+            if constexpr (ReverseDiff<U>)
+                n.reverse(hadamard(pow(expr.values(), n.value()), ln(expr.values())).sum() * grad.value());
+        }
         else {
             static_assert(Vector<decltype(grad)>, "[Error]: Unexpected type");
             expr.reverse(hadamard(factor, grad.values()));
+            if constexpr (ReverseDiff<U>)
+                n.reverse(hadamard(hadamard(pow(expr.values(), n.value()), ln(expr.values())), grad.values()).sum());
         }
     }
 

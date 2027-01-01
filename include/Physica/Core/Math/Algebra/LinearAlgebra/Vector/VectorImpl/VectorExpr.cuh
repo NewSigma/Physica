@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -115,14 +115,30 @@ namespace Physica {
 #include "VectorExprImpl/Operator/Minus.cuh"
 #include "VectorExprImpl/Operator/Reciprocal.cuh"
 #include "VectorExprImpl/Operator/Sqrt.cuh"
+#include "VectorExprImpl/Operator/Cbrt.cuh"
 #include "VectorExprImpl/Operator/Relu.cuh"
 #include "VectorExprImpl/Operator/Abs.cuh"
 #include "VectorExprImpl/Operator/Unit.cuh"
 #include "VectorExprImpl/Operator/Square.cuh"
 #include "VectorExprImpl/Operator/Ln.cuh"
+#include "VectorExprImpl/Operator/Ln1p.cuh"
 #include "VectorExprImpl/Operator/Exp.cuh"
+#include "VectorExprImpl/Operator/ExpM1.cuh"
+#include "VectorExprImpl/Operator/Pow.cuh"
 #include "VectorExprImpl/Operator/Sin.cuh"
 #include "VectorExprImpl/Operator/Cos.cuh"
 #include "VectorExprImpl/Operator/Tan.cuh"
+#include "VectorExprImpl/Operator/Sec.cuh"
+#include "VectorExprImpl/Operator/Sinh.cuh"
+#include "VectorExprImpl/Operator/Cosh.cuh"
+#include "VectorExprImpl/Operator/Tanh.cuh"
+#include "VectorExprImpl/Operator/Sech.cuh"
+#include "VectorExprImpl/Operator/ArcSin.cuh"
+#include "VectorExprImpl/Operator/ArcCos.cuh"
+#include "VectorExprImpl/Operator/ArcTan.cuh"
+#include "VectorExprImpl/Operator/ArcSinh.cuh"
+#include "VectorExprImpl/Operator/ArcTanh.cuh"
 #include "VectorExprImpl/Operator/LnCosh.cuh"
 #include "VectorExprImpl/Operator/Softmax.cuh"
+#include "VectorExprImpl/Operator/Sigmoid.cuh"
+#include "VectorExprImpl/Operator/Softplus.cuh"

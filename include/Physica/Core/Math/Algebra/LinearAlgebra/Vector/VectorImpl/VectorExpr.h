@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2020-2026 Weibo He
+ * SPDX-FileCopyrightText: 2020-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -274,9 +274,13 @@ namespace Physica {
 #include "VectorExprImpl/Operator/Cos.h"
 #include "VectorExprImpl/Operator/Tan.h"
 #include "VectorExprImpl/Operator/Sec.h"
+#include "VectorExprImpl/Operator/Sinh.h"
 #include "VectorExprImpl/Operator/Cosh.h"
 #include "VectorExprImpl/Operator/Tanh.h"
 #include "VectorExprImpl/Operator/Sech.h"
+#include "VectorExprImpl/Operator/ArcSin.h"
+#include "VectorExprImpl/Operator/ArcCos.h"
+#include "VectorExprImpl/Operator/ArcTan.h"
 #include "VectorExprImpl/Operator/ArcSinh.h"
 #include "VectorExprImpl/Operator/ArcTanh.h"
 #include "VectorExprImpl/Operator/LnCosh.h"

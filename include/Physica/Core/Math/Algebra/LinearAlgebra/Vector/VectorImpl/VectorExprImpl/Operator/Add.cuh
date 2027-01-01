@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2026 Weibo He
+ * SPDX-FileCopyrightText: 2024-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -33,7 +33,7 @@ namespace Physica {
         using Base::reverse;
         void reverse(const Vector auto& grad) const noexcept;
 
-        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -76,7 +76,7 @@ namespace Physica {
     }
 
     template<Vector V, Scalar U>
-    decltype(auto) device_obj<VectorExpr<ExprID::Add, V, U>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<VectorExpr<ExprID::Add, V, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (Base::isDiffable())
             return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().value();
@@ -107,7 +107,7 @@ namespace Physica {
 
         using Base::reverse;
         void reverse(const Vector auto& grad) const noexcept;
-        [[nodiscard]] decltype(auto) values(this auto&&) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&&) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -153,7 +153,7 @@ namespace Physica {
     }
 
     template<Vector V1, Vector V2>
-    decltype(auto) device_obj<VectorExpr<ExprID::Add, V1, V2>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<VectorExpr<ExprID::Add, V1, V2>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (Base::isDiffable())
             return std::forward<Self>(self).getLHS().values() + std::forward<Self>(self).getRHS().values();

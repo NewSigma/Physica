@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2022-2026 Weibo He
+ * SPDX-FileCopyrightText: 2022-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -153,12 +153,12 @@ namespace Physica {
     }
 
     template<class Derived, Scalar ScalarT>
-    __host__ __device__ constexpr KernelConfig  device_obj<RValueMatrix<Derived, ScalarT>>::makeKernelConfig() const noexcept {
+    __host__ __device__ constexpr KernelConfig device_obj<RValueMatrix<Derived, ScalarT>>::makeKernelConfig() const noexcept {
         constexpr size_t MaxThread = CUDADevAttr::DefaultThreadsPerBlock;
         const uint32_t numThread = std::min<uint32_t>(getMaxMinor(), MaxThread);
         const uint32_t numBlockX = (getMaxMinor() + numThread - 1) / numThread;
         const uint32_t numBlockY = getMaxMajor();
-        return KernelConfig ({numBlockX, numBlockY}, numThread);
+        return KernelConfig({numBlockX, numBlockY}, numThread);
     }
 
     template<class Derived, Scalar ScalarT>
@@ -607,7 +607,7 @@ namespace Physica {
 
     template<class Derived, Scalar ScalarT>
     __host__ __device__ void device_obj<RValueMatrix<Derived, ScalarT>>::checkBlock(
-            const Matrix auto& m, size_t fromRow, size_t rowCount, size_t fromCol, size_t colCount) noexcept {
+        const Matrix auto& m, size_t fromRow, size_t rowCount, size_t fromCol, size_t colCount) noexcept {
         RValueMatrix<Derived, ScalarT>::checkBlock(m, fromRow, rowCount, fromCol, colCount);
     }
 }

@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2024-2026 Weibo He
+ * SPDX-FileCopyrightText: 2024-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -42,7 +42,7 @@ namespace Physica {
 
         [[nodiscard]] __host__ __device__ T sum() const { return getLHS().sum() * getRHS(); }
 
-        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
         /* Getters */
         using Base::getLHS;
         using Base::getRHS;
@@ -156,7 +156,7 @@ namespace Physica {
     }
 
     template<Vector V, Scalar U>
-    decltype(auto) device_obj<VectorExpr<ExprID::Mul, V, U>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<VectorExpr<ExprID::Mul, V, U>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (Base::isDiffable())
             return std::forward<Self>(self).getLHS().values() * std::forward<Self>(self).getRHS().value();

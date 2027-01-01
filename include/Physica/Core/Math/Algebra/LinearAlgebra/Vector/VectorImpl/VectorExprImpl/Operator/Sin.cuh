@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025-2026 Weibo He
+ * SPDX-FileCopyrightText: 2025-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -21,7 +21,7 @@ namespace Physica {
         /* Operations */
         using Base::calc;
         [[nodiscard]] __device__ T calc(size_t index, instanceof_x<ThreadBlock> auto block) const;
-        [[nodiscard]] decltype(auto) values(this auto&& self) noexcept;
+        [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
     };
 
     template<Vector V>
@@ -33,7 +33,7 @@ namespace Physica {
     }
 
     template<Vector V>
-    decltype(auto) device_obj<VectorExpr<ExprID::Sin, V>>::values(this auto&& self) noexcept {
+    __host__ __device__ decltype(auto) device_obj<VectorExpr<ExprID::Sin, V>>::values(this auto&& self) noexcept {
         using Self = decltype(self);
         if constexpr (Base::isDiffable())
             return sin(std::forward<Self>(self).getExpr().values());
