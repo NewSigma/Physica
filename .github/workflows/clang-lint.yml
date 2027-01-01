@@ -1,6 +1,6 @@
 # This file is part of Physica.
 #
-# SPDX-FileCopyrightText: 2026 Weibo He
+# SPDX-FileCopyrightText: 2026-2027 Weibo He
 # SPDX-License-Identifier: MPL-2.0
 name: clang-lint
 
@@ -30,14 +30,17 @@ jobs:
   clang-lint:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    env:
+      CLANG_VERSION: '23'
 
     steps:
     - uses: actions/checkout@v7.0.1
 
     - name: Install clang
+      id: setup_clang
       uses: egor-tensin/setup-clang@v2.3
       with:
-        version: '23'
+        version: ${{ env.CLANG_VERSION }}
 
     - name: Install conda
       uses: conda-incubator/setup-miniconda@v4.0.1
@@ -54,17 +57,16 @@ jobs:
       run: >
         cmake --preset cuda -S .
         -DCMAKE_BUILD_TYPE=Release
-        -DCMAKE_C_COMPILER=clang-23
-        -DCMAKE_CXX_COMPILER=clang++-23
-        -DCMAKE_CUDA_COMPILER=clang++-23
-        -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        -DCMAKE_C_COMPILER=${{ steps.setup_clang.outputs.clang }}
+        -DCMAKE_CXX_COMPILER=${{ steps.setup_clang.outputs.clangxx }}
+        -DCMAKE_CUDA_COMPILER=${{ steps.setup_clang.outputs.clangxx }}
 
     - name: cpp-linter
       uses: cpp-linter/cpp-linter-action@v3.0.3
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
-        version: '23'
+        version: ${{ env.CLANG_VERSION }}
         style: 'file'
         tidy-checks: ''
         extensions: 'c,cc,cp,cpp,c++,cxx,h,hh,hpp,hxx,inc,ccm,cppm,cxxm,c++m,cu,cuh'

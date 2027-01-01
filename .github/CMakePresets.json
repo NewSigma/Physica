@@ -11,6 +11,7 @@
       "cacheVariables": {
         "CMAKE_INSTALL_PREFIX": "${sourceDir}/dist",
         "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX};$env{CONDA_PREFIX}/Library",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
         "PHYSICA_FFTW": "ON",
         "PHYSICA_CCACHE": "ON",
         "BUILD_EXAMPLES": "ON",
