@@ -1,16 +1,62 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
 
 #include "Physica/Core/Math/Algebra/ExprID.h"
 #include "Physica/Core/Math/Algebra/LinearAlgebra/ExprTraits.h"
-#include "Physica/Core/Math/Algebra/LinearAlgebra/Tensor/Tensor.h"
+#include "RValueTensor.h"
 
 namespace Physica {
+    template<ExprID ID, Tensor X>
+    class UnaryTensorExpr : public RValueTensor<TensorExpr<ID, X>> {
+        using This = UnaryTensorExpr<ID, X>;
+        using Base = RValueTensor<TensorExpr<ID, X>>;
+    public:
+        using Base::isReverseDiff;
+        using typename Base::IndexType;
+    private:
+        decay_rvalue_t<X> expr;
+    public:
+        explicit UnaryTensorExpr(X expr_) noexcept : expr(std::forward<X>(expr_)) {}
+        UnaryTensorExpr(const This&) = default;
+        UnaryTensorExpr(This&&) noexcept = default;
+        ~UnaryTensorExpr() = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
+        /* Getters */
+        [[nodiscard]] constexpr auto&& getExpr(this auto&&) noexcept;
+        [[nodiscard]] constexpr decltype(auto) getShape() const noexcept;
+        /* Static members */
+        [[nodiscard]] __host__ __device__ constexpr static ExprID getExprID() noexcept { return ID; }
+        [[nodiscard]] __host__ __device__ consteval static bool isStaticShape() noexcept;
+        [[nodiscard]] __host__ __device__ consteval static IndexType getShapeAtCompile() noexcept;
+    };
+
+    template<ExprID ID, Tensor X>
+    constexpr decltype(auto) UnaryTensorExpr<ID, X>::getShape() const noexcept {
+        return getExpr().getShape();
+    }
+
+    template<ExprID ID, Tensor X>
+    constexpr auto&& UnaryTensorExpr<ID, X>::getExpr(this auto&& self) noexcept {
+        return propagate_rvalue_reference<decltype(self), X>(self.expr);
+    }
+
+    template<ExprID ID, Tensor X>
+    __host__ __device__ consteval bool UnaryTensorExpr<ID, X>::isStaticShape() noexcept {
+        return std::remove_cvref_t<X>::isStaticShape();
+    }
+
+    template<ExprID ID, Tensor X>
+    __host__ __device__ consteval auto UnaryTensorExpr<ID, X>::getShapeAtCompile() noexcept -> IndexType {
+        return std::remove_cvref_t<X>::getShapeAtCompile();
+    }
+
     template<ExprID ID, class LHS, class RHS>
     class BinaryTensorExpr : public RValueTensor<TensorExpr<ID, LHS, RHS>> {
         static_assert(Tensor<LHS> || Tensor<RHS>, "[Error]: Either type should be Tensor");
@@ -108,4 +154,35 @@ namespace Physica {
 }
 
 #include "TensorExprImpl/Operator/Add.h"
+#include "TensorExprImpl/Operator/Sub.h"
 #include "TensorExprImpl/Operator/Mul.h"
+#include "TensorExprImpl/Operator/Div.h"
+#include "TensorExprImpl/Operator/Minus.h"
+#include "TensorExprImpl/Operator/Reciprocal.h"
+#include "TensorExprImpl/Operator/Sqrt.h"
+#include "TensorExprImpl/Operator/Cbrt.h"
+#include "TensorExprImpl/Operator/Relu.h"
+#include "TensorExprImpl/Operator/Abs.h"
+#include "TensorExprImpl/Operator/Unit.h"
+#include "TensorExprImpl/Operator/Square.h"
+#include "TensorExprImpl/Operator/Ln.h"
+#include "TensorExprImpl/Operator/Ln1p.h"
+#include "TensorExprImpl/Operator/Exp.h"
+#include "TensorExprImpl/Operator/ExpM1.h"
+#include "TensorExprImpl/Operator/Pow.h"
+#include "TensorExprImpl/Operator/Sin.h"
+#include "TensorExprImpl/Operator/Cos.h"
+#include "TensorExprImpl/Operator/Tan.h"
+#include "TensorExprImpl/Operator/Sec.h"
+#include "TensorExprImpl/Operator/Sinh.h"
+#include "TensorExprImpl/Operator/Cosh.h"
+#include "TensorExprImpl/Operator/Tanh.h"
+#include "TensorExprImpl/Operator/Sech.h"
+#include "TensorExprImpl/Operator/ArcSin.h"
+#include "TensorExprImpl/Operator/ArcCos.h"
+#include "TensorExprImpl/Operator/ArcTan.h"
+#include "TensorExprImpl/Operator/ArcSinh.h"
+#include "TensorExprImpl/Operator/ArcTanh.h"
+#include "TensorExprImpl/Operator/LnCosh.h"
+#include "TensorExprImpl/Operator/Sigmoid.h"
+#include "TensorExprImpl/Operator/Softplus.h"

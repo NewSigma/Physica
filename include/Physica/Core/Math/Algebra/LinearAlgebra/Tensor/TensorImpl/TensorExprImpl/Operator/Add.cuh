@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2026 Weibo He
+ * SPDX-FileCopyrightText: 2026-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -12,13 +12,23 @@ namespace Physica {
     template<Tensor X1, Tensor X2>
     class device_obj<TensorExpr<ExprID::Add, X1, X2>>
             : public device_obj<BinaryTensorExpr<ExprID::Add, X1, X2>> {
+        using This = device_obj<TensorExpr<ExprID::Add, X1, X2>>;
         using Base = device_obj<BinaryTensorExpr<ExprID::Add, X1, X2>>;
+    public:
+        using typename Base::IndexType;
+        using Base::isReverseDiff;
     protected:
         using typename Base::T;
     public:
         using Base::Base;
+        device_obj(const This&) = default;
+        device_obj(This&&) noexcept = default;
+        ~device_obj() = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
-        [[nodiscard]] __device__ T calc(const typename Base::IndexType& indices) const;
+        [[nodiscard]] __device__ T calc(const IndexType& indices) const;
         void reverse(const Tensor auto& grad) const noexcept;
         using Base::reverse;
         /* Getters */
@@ -27,8 +37,11 @@ namespace Physica {
     };
 
     template<Tensor X1, Tensor X2>
-    __device__ auto device_obj<TensorExpr<ExprID::Add, X1, X2>>::calc(const typename Base::IndexType& indices) const -> T {
-        return Base::getLHS().calc(indices) + Base::getRHS().calc(indices);
+    __device__ auto device_obj<TensorExpr<ExprID::Add, X1, X2>>::calc(const IndexType& indices) const -> T {
+        if constexpr (isReverseDiff())
+            return Base::getLHS().values().calc(indices) + Base::getRHS().values().calc(indices);
+        else
+            return Base::getLHS().calc(indices) + Base::getRHS().calc(indices);
     }
 
     template<Tensor X1, Tensor X2>
@@ -45,13 +58,23 @@ namespace Physica {
     template<Tensor X, Scalar U>
     class device_obj<TensorExpr<ExprID::Add, X, U>>
             : public device_obj<BinaryTensorExpr<ExprID::Add, X, U>> {
+        using This = device_obj<TensorExpr<ExprID::Add, X, U>>;
         using Base = device_obj<BinaryTensorExpr<ExprID::Add, X, U>>;
+    public:
+        using typename Base::IndexType;
+        using Base::isReverseDiff;
     protected:
         using typename Base::T;
     public:
         using Base::Base;
+        device_obj(const This&) = default;
+        device_obj(This&&) noexcept = default;
+        ~device_obj() = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
         /* Operations */
-        [[nodiscard]] __device__ T calc(const typename Base::IndexType& indices) const;
+        [[nodiscard]] __device__ T calc(const IndexType& indices) const;
         void reverse(const Tensor auto& grad) const noexcept;
         using Base::reverse;
         [[nodiscard]] __host__ __device__ decltype(auto) values(this auto&& self) noexcept;
@@ -61,8 +84,11 @@ namespace Physica {
     };
 
     template<Tensor X, Scalar U>
-    __device__ auto device_obj<TensorExpr<ExprID::Add, X, U>>::calc(const typename Base::IndexType& indices) const -> T {
-        return Base::getLHS().calc(indices) + Base::getRHS();
+    __device__ auto device_obj<TensorExpr<ExprID::Add, X, U>>::calc(const IndexType& indices) const -> T {
+        if constexpr (isReverseDiff())
+            return Base::getLHS().values().calc(indices) + Base::getRHS().value();
+        else
+            return Base::getLHS().calc(indices) + Base::getRHS();
     }
 
     template<Tensor X, Scalar U>

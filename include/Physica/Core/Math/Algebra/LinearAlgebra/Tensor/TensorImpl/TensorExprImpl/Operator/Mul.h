@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2025-2026 Weibo He
+ * SPDX-FileCopyrightText: 2025-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -16,19 +16,20 @@ namespace Physica {
         using Base = BinaryTensorExpr<ExprID::Mul, X, U>;
     public:
         using typename Base::IndexType;
+        using Base::isReverseDiff;
     protected:
         using typename Base::T;
     public:
         using Base::Base;
-        TensorExpr(const TensorExpr&) = default;
-        TensorExpr(TensorExpr&&) noexcept = default;
+        TensorExpr(const This&) = default;
+        TensorExpr(This&&) noexcept = default;
         /* Operators */
         This& operator=(const This&) = delete;
         This& operator=(This&&) noexcept = delete;
         [[nodiscard]] auto operator*(Scalar auto x) const noexcept;
         [[nodiscard]] auto operator-(this auto&&) noexcept;
         /* Operations */
-        [[nodiscard]] T calc(const IndexType& indices) const;
+        [[nodiscard]] CoDiff<T> calc(const IndexType& indices) const;
         void reverse(const Tensor auto& grad) const noexcept;
         using Base::reverse;
         /* Getters */
@@ -48,7 +49,7 @@ namespace Physica {
     }
 
     template<Tensor X, Scalar U>
-    auto TensorExpr<ExprID::Mul, X, U>::calc(const IndexType& indices) const -> T {
+    auto TensorExpr<ExprID::Mul, X, U>::calc(const IndexType& indices) const -> CoDiff<T> {
         return getLHS().calc(indices) * getRHS();
     }
 
@@ -70,12 +71,13 @@ namespace Physica {
         using Base = BinaryTensorExpr<ExprID::Mul, X1, X2>;
     public:
         using typename Base::IndexType;
+        using Base::isReverseDiff;
     protected:
         using typename Base::T;
     public:
         using Base::Base;
         /* Operations */
-        [[nodiscard]] T calc(const IndexType& indices) const;
+        [[nodiscard]] CoDiff<T> calc(const IndexType& indices) const;
         void reverse(const Tensor auto& grad) const noexcept;
         using Base::reverse;
         /* Getters */
@@ -84,7 +86,7 @@ namespace Physica {
     };
 
     template<Tensor X1, Tensor X2>
-    auto TensorExpr<ExprID::Mul, X1, X2>::calc(const IndexType& indices) const -> T {
+    auto TensorExpr<ExprID::Mul, X1, X2>::calc(const IndexType& indices) const -> CoDiff<T> {
         return getLHS().calc(indices) * getRHS().calc(indices);
     }
 

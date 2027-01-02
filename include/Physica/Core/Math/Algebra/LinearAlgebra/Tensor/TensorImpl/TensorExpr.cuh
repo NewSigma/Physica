@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2026 Weibo He
+ * SPDX-FileCopyrightText: 2026-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -10,6 +10,45 @@
 #include "TensorExpr.h"
 
 namespace Physica {
+    template<ExprID ID, Tensor X>
+    class device_obj<UnaryTensorExpr<ID, X>> : public device_obj<RValueTensor<TensorExpr<ID, X>>> {
+        using host_obj = UnaryTensorExpr<ID, X>;
+        using This = device_obj<host_obj>;
+        using Base = device_obj<RValueTensor<TensorExpr<ID, X>>>;
+
+        using Ref = add_device_obj_t<X>;
+    public:
+        using typename Base::IndexType;
+    private:
+        PlainStruct<add_device_obj_t<std::remove_reference_t<X>>> expr;
+    public:
+        __host__ __device__ device_obj(Ref expr_) noexcept;
+        device_obj(const This&) = default;
+        device_obj(This&&) noexcept = default;
+        ~device_obj() = default;
+        /* Operators */
+        This& operator=(const This&) = delete;
+        This& operator=(This&&) noexcept = delete;
+        /* Getters */
+        [[nodiscard]] __host__ __device__ auto&& getExpr(this auto&&) noexcept;
+        [[nodiscard]] __host__ __device__ constexpr IndexType getShape() const noexcept;
+        /* Static members */
+        [[nodiscard]] __host__ __device__ constexpr static ExprID getExprID() noexcept { return ID; }
+    };
+
+    template<ExprID ID, Tensor X>
+    __host__ __device__ device_obj<UnaryTensorExpr<ID, X>>::device_obj(Ref expr_) noexcept : expr(asStruct(expr_)) {}
+
+    template<ExprID ID, Tensor X>
+    __host__ __device__ constexpr auto device_obj<UnaryTensorExpr<ID, X>>::getShape() const noexcept -> IndexType {
+        return getExpr().getShape();
+    }
+
+    template<ExprID ID, Tensor X>
+    __host__ __device__ auto&& device_obj<UnaryTensorExpr<ID, X>>::getExpr(this auto&& self) noexcept {
+        return propagate_rvalue_reference<decltype(self), Ref>(self.expr.getDerived());
+    }
+
     template<ExprID ID, class LHS, class RHS>
     class device_obj<BinaryTensorExpr<ID, LHS, RHS>> : public device_obj<RValueTensor<TensorExpr<ID, LHS, RHS>>> {
         static_assert(Tensor<LHS> || Tensor<RHS>, "[Error]: Either type should be Tensor");
@@ -77,4 +116,35 @@ namespace Physica {
 }
 
 #include "TensorExprImpl/Operator/Add.cuh"
+#include "TensorExprImpl/Operator/Sub.h"
 #include "TensorExprImpl/Operator/Mul.cuh"
+#include "TensorExprImpl/Operator/Div.cuh"
+#include "TensorExprImpl/Operator/Minus.cuh"
+#include "TensorExprImpl/Operator/Reciprocal.cuh"
+#include "TensorExprImpl/Operator/Sqrt.cuh"
+#include "TensorExprImpl/Operator/Cbrt.cuh"
+#include "TensorExprImpl/Operator/Relu.cuh"
+#include "TensorExprImpl/Operator/Abs.cuh"
+#include "TensorExprImpl/Operator/Unit.cuh"
+#include "TensorExprImpl/Operator/Square.cuh"
+#include "TensorExprImpl/Operator/Ln.cuh"
+#include "TensorExprImpl/Operator/Ln1p.cuh"
+#include "TensorExprImpl/Operator/Exp.cuh"
+#include "TensorExprImpl/Operator/ExpM1.cuh"
+#include "TensorExprImpl/Operator/Pow.cuh"
+#include "TensorExprImpl/Operator/Sin.cuh"
+#include "TensorExprImpl/Operator/Cos.cuh"
+#include "TensorExprImpl/Operator/Tan.cuh"
+#include "TensorExprImpl/Operator/Sec.cuh"
+#include "TensorExprImpl/Operator/Sinh.cuh"
+#include "TensorExprImpl/Operator/Cosh.cuh"
+#include "TensorExprImpl/Operator/Tanh.cuh"
+#include "TensorExprImpl/Operator/Sech.cuh"
+#include "TensorExprImpl/Operator/ArcSin.cuh"
+#include "TensorExprImpl/Operator/ArcCos.cuh"
+#include "TensorExprImpl/Operator/ArcTan.cuh"
+#include "TensorExprImpl/Operator/ArcSinh.cuh"
+#include "TensorExprImpl/Operator/ArcTanh.cuh"
+#include "TensorExprImpl/Operator/LnCosh.cuh"
+#include "TensorExprImpl/Operator/Sigmoid.cuh"
+#include "TensorExprImpl/Operator/Softplus.cuh"
