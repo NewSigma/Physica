@@ -102,6 +102,11 @@ jobs:
         environment-file: ${{ env.PHYSICA_SRC }}/.github/env/${{ inputs.features }}.yml
         channels: conda-forge
 
+    - name: Clean conda caches
+      run: |
+        conda clean --all -y
+        df -h
+
     - name: Install minimum CMake
       run: |
         conda install -y --freeze-installed "cmake=$(python3 "$PHYSICA_SRC/.github/scripts/cmake_version.py").*"
@@ -151,7 +156,7 @@ jobs:
       if: ${{ inputs.install }}
       run: |
         mkdir -p artifact
-        cp -a ${{ env.PHYSICA_SRC }}/dist artifact/dist
+        mv ${{ env.PHYSICA_SRC }}/dist artifact/dist
         cp ${{ env.PHYSICA_SRC }}/.github/env/${{ inputs.features }}.yml artifact/physica-env.yml
 
     - name: Upload artifact
