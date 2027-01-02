@@ -1,6 +1,6 @@
 # This file is part of Physica.
 #
-# SPDX-FileCopyrightText: 2026 Weibo He
+# SPDX-FileCopyrightText: 2026-2027 Weibo He
 # SPDX-License-Identifier: MPL-2.0
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD 23)
@@ -45,6 +45,12 @@ else()
         # [1] GH56671; https://github.com/llvm/llvm-project/issues/56671
         add_compile_options(-fcoro-aligned-allocation)
         add_compile_options(-Werror=literal-conversion)
+        # Workaround: -fextend-variable-liveness miscompiles coroutines under -Og
+        #
+        # Reference:
+        # [1] GH163007; https://github.com/llvm/llvm-project/issues/163007
+        # [2] GH192351; https://github.com/llvm/llvm-project/issues/192351
+        add_compile_options(-fextend-variable-liveness=none)
 
         if (CMAKE_CXX_COMPILER_ID MATCHES IntelLLVM)
             find_package(IntelSYCL REQUIRED)

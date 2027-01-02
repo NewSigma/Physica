@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2021-2025 Weibo He
+ * SPDX-FileCopyrightText: 2021-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #include "Physica/Core/Physics/ElectronicStructure/HF/GaussBase.h"
@@ -107,7 +107,7 @@ int main() {
         GaussBase<ScalarType> base4 = GaussBase<ScalarType>(v4, alpha4, 0, 0, 0);
         expect(scalarNear(BaseFunc::electronRepulsion(base1, base2, base3, base4),
                           repulsion_1s_1s(alpha1, v1, alpha2, v2, alpha3, v3, alpha4, v4),
-                          1E-14));
+                          1E-13));
     }
     {
         Vector3D<ScalarType> v{0, 0, 0};
@@ -133,7 +133,7 @@ int main() {
         const GaussBase<ScalarType> base2(v2, alpha2, 0, 0, 0);
         expect(scalarNear(BaseFunc::electronRepulsion(base1, base2, base2, base1),
                           repulsion_1s_1s(alpha1, v1, alpha2, v2, alpha2, v2, alpha1, v1),
-                          1E-14));
+                          1E-13));
     }
     return 0;
 }

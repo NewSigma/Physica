@@ -1,7 +1,7 @@
 /*
  * This file is part of Physica.
  *
- * SPDX-FileCopyrightText: 2023-2026 Weibo He
+ * SPDX-FileCopyrightText: 2023-2027 Weibo He
  * SPDX-License-Identifier: MPL-2.0
  */
 #pragma once
@@ -64,7 +64,7 @@ namespace Physica {
                 return T(lhs.values() * rhs.values(), rhs.template grads_mask<Order>() * lhs.grads() + lhs.template grads_mask<Order>() * rhs.grads());
             }
         }
-        else if constexpr (HasMKL() && Internal::EnableLAPACK<LHS, RHS>::value)
+        else if constexpr (HasMKL() && T::isComplex() && Internal::EnableLAPACK<LHS, RHS>::value)
             return self.useMKL() ? self.calc_mkl() : std::forward<Self>(self).calc_base();
         else
             return std::forward<Self>(self).calc_base();
@@ -105,21 +105,15 @@ namespace Physica {
         using Pack = Internal::EnableSIMD<LHS, RHS>::PacketType;
         constexpr int Size = Pack::size();
         const size_t length = lhs.getLength();
-        const size_t to = length / Size * Size;
-        size_t i = 0;
-        auto buffer = Pack::zeros();
-        auto it = zip(lhs.view(), rhs.view()).begin();
-        for (; i < to; i += Size) {
-            auto [v1, v2] = it + i;
-            buffer = fma(v1.template load<Size>(), v2.template load<Size>(), buffer);
-        }
+        auto unroller = Unroller<Pack, HostDevAttr::NumUnrollDefault>::zeros();
+        size_t i = unroller.loop_recursive([lhs = lhs.view().begin(), rhs = rhs.view().begin()](Pack buffer, size_t index) noexcept {
+            return fma((lhs + index).template load<Size>(), (rhs + index).template load<Size>(), buffer);
+        }, length);
 
-        if (to != length) {
-            auto [v1, v2] = it + i;
-            const size_t count = length - i;
-            buffer = fma(v1.template load<Size>(count), v2.template load<Size>(count), buffer);
-        }
-        return buffer.sum();
+        T result = unroller.sum().sum();
+        for (; i < length; ++i)
+            result = fma(lhs.calc(i), rhs.calc(i), result);
+        return result;
     }
 
     template<Vector LHS, Vector RHS>
